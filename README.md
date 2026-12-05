@@ -23,7 +23,21 @@
 - **PWA**：manifest + Service Worker（网络优先导航 + 离线回退 + version.json 自动更新）
 - 字体子集化：霞鹜文楷 / 思源宋体 / 朱雀仿宋，fontTools 按 GB2312 + 页面字符裁剪为独立 woff2
 - 主页面仅 ~730KB，字体按需并行加载并长期缓存
+本地修改 → push 到本仓库
+↓ 自动触发
+├─→ 腾讯云 EdgeOne Pages ─→ kanxiqu.top （国内裸连可访问）
+└─→ Cloudflare Pages ────→ 看戏去 （海外备用线路）
 
+纯静态托管，零构建、零月费；更新已安装 PWA 的用户会在下次打开时自动收到新版本。
+
+## 📦 文件结构
+
+├── index.html # 首页跳转
+├── 看戏去.html # 主应用（单文件）
+├── manifest.json # PWA 清单
+├── sw.js # Service Worker（离线缓存 + 网络优先）
+├── version.json # 版本号（PWA 自动更新比对用）
+└── fonts/ # 三套中文字体（woff2 子集）
 
 ## 💡 本地使用
 
