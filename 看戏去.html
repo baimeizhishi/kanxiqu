@@ -8,7 +8,7 @@
 <script data-page-node-id="8fQtfNeg3GGkdziHacpx23" data-pnid-children="uFqzGalrCrtd9aDMNT18zp">
 /* 构建版本自检：版本变化时以新参数重载一次，绕开浏览器对旧 HTML 的缓存 */
 (function(){
-  var V='v26.12.2';
+  var V='v26.12.3';
   try{
     var u=new URL(location.href);
     if(!u.searchParams.has('__v')){
@@ -3243,8 +3243,15 @@ achA('eggAge3','egg','戏龄三年','首场观演距今满 3 周年',3,'<circle 
 achA('eggRich','egg','一掷千金','单场花费超过 ¥1000',1,'<path d="M4.5 15.5h15c0 2.5-2.5 4-7.5 4s-7.5-1.5-7.5-4z"/><path d="M7 15.5c0-4 2-6.5 5-6.5s5 2.5 5 6.5"/><path d="M18.5 4.5l.9 1.8M20.3 6.3l-1.8.9"/>',c=>{ const r=c.w.find(x=>c.cost(x)>1000); return r?{cur:1,date:c.d(r)}:{cur:0,date:null}; },true),
 ];
 
-const CHANGELOG_VERSION = 'v26.12.2';
+const CHANGELOG_VERSION = 'v26.12.3';
 const CHANGELOG = [
+  { ver:'v26.12.3', date:'2026-12-05 11:40', title:'🎉 正式发布：固定域名 kanxiqu.top', groups:[
+    { name:'公告', lines:[
+      {k:'公告', t:'今天起「看戏去」正式发布并固定于独立域名 https://kanxiqu.top ——后续所有版本更新都将在此域名发布，不再依托 WorkBuddy 分享链接。请收藏新地址，并将应用重新安装（添加到主屏幕）到新域名下。'},
+      {k:'公告', t:'项目源码现已开源托管于 GitHub：https://github.com/baimeizhishi/kanxiqu ——使用中遇到 bug 或有功能建议，欢迎到仓库 Issues 提交反馈。'},
+      {k:'公告', t:'数据迁移提示：观演数据保存在浏览器本地、按域名隔离。此前通过旧分享链接使用并积累数据的用户，请先在旧页面「设置 → 导出 JSON」备份，再到 https://kanxiqu.top 打开「设置 → 导入 JSON」完成迁移，之后统一使用新域名。'},
+    ]},
+  ]},
   { ver:'v26.12.2', date:'2026-12-05 10:50', title:'首屏提速：字体拆分为独立文件', groups:[
     { name:'优化', lines:[
       {k:'优化', t:'三套内嵌字体拆分为独立 woff2 文件（霞鹜文楷 / 思源宋体 / 朱雀仿宋）：主页面体积从 8.5MB 瘦身至 0.7MB，首屏打开速度大幅提升；字体由浏览器并行加载并长期缓存，离线打开同样生效。'},
