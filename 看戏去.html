@@ -8,7 +8,7 @@
 <script data-page-node-id="8fQtfNeg3GGkdziHacpx23" data-pnid-children="uFqzGalrCrtd9aDMNT18zp">
 /* 构建版本自检：版本变化时以新参数重载一次，绕开浏览器对旧 HTML 的缓存 */
 (function(){
-  var V='v26.12.4';
+  var V='v26.12.5';
   try{
     var u=new URL(location.href);
     if(!u.searchParams.has('__v')){
@@ -625,6 +625,8 @@ mark.hl-q{background:#FFE9A8;color:#6b4b00;border-radius:2px;padding:0 1px}
 .dash-view .actor-rank-row:hover{transform:translateX(3px);background:var(--surface-2)}
 .dash-view .rank-num{transition:transform .2s var(--ease)}
 .dash-view .actor-rank-row:hover .rank-num{transform:scale(1.12)}
+.stat-range-bar{background:var(--surface-2);border:1px solid var(--border);border-radius:12px;padding:.55rem .8rem}
+.stat-range-bar .chip{padding:.28rem .75rem}
 /* ===== 编辑弹窗：内容区滚动，取消/保存固定在右下角 ===== */
 .form-scroll{min-height:0;overflow-y:auto;overscroll-behavior:contain}
 .form-foot{flex:none;padding-top:.75rem;padding-bottom:.85rem;border-top:1px solid var(--border);background:var(--surface);border-radius:0 0 16px 16px}
@@ -782,6 +784,10 @@ body.pane-open #fab{opacity:1;pointer-events:auto}
 .cl-grp h4::before{content:'';width:12px;height:2px;border-radius:2px;background:var(--accent)}
 .cl-line{display:flex;gap:.55rem;font-size:.83rem;line-height:1.8;margin-bottom:.45rem}
 .cl-line b{flex:none;font-size:.62rem;font-weight:600;color:var(--accent);background:var(--accent-soft);border-radius:5px;padding:1px 7px;height:fit-content;margin-top:.2rem}
+.cl-feedback{margin-top:1.4rem;padding-top:1rem;border-top:1px dashed var(--border)}
+.cl-feedback-t{font-size:.78rem;color:var(--muted)}
+.cl-fb-btn{display:inline-flex;align-items:center;gap:.35rem;padding:.35rem .7rem;border:1px solid var(--border);border-radius:8px;font-size:.78rem;color:var(--fg);text-decoration:none;transition:all .18s;background:var(--surface)}
+.cl-fb-btn:hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
 @media(max-width:640px){
   .cl-box{grid-template-columns:1fr;height:min(680px,calc(100vh - 2rem))}
   .cl-side{display:flex;gap:.4rem;overflow-x:auto;border-right:0;border-bottom:1px solid var(--border);padding:.6rem}
@@ -848,6 +854,12 @@ body.pane-open #fab{opacity:1;pointer-events:auto}
   .mobile-header button{width:36px;height:36px;display:inline-flex;align-items:center;justify-content:center;border-radius:50%;color:#4A4A4E}
   .mobile-header button:active{background:var(--surface-2)}
   main.app-main{padding:6px 10px 5.5rem!important;max-width:none!important}
+  /* 卡片模式观演页：左右贴边、撑满屏宽（参考小红书沉浸式瀑布流） */
+  body.card-mode main.app-main{padding-left:0!important;padding-right:0!important}
+  body.card-mode .card-waterfall{gap:6px!important;padding:0 5px!important}
+  body.card-mode .show-card{border-radius:10px!important}
+  /* 卡片详情弹窗移动端全屏 */
+  .xhs-detail{width:100vw!important;height:100dvh!important;max-height:none!important;border-radius:0!important;margin:0!important}
   .lyric-bar{background:var(--bg)!important;border-radius:0;padding:4px 2px 8px!important;margin-bottom:2px!important;box-shadow:none!important}
   .lyric-text{font-size:.72rem!important;color:var(--muted)}
   .card{box-shadow:var(--shadow);border-color:var(--border)}
@@ -1012,6 +1024,8 @@ h1,h2,h3,h4,.serif,.amgr-row-tier,.cal-num-input,.wenkai-title{font-family:var(-
 @media(min-width:768px){
   .split-left{height:var(--list-h,auto);overflow-x:hidden;overflow-y:auto}
   .card-waterfall{height:var(--list-h,auto);overflow-x:hidden;overflow-y:auto}
+  /* 列表/卡片页锁定页面级滚动，只允许列表区域内部滚动 */
+  body.list-lock{overflow:hidden;height:100vh}
 }
 .img-thumb.drag-over,.actor-draggable.drag-over{background:var(--accent-soft)!important}
 /* 键盘可访问性：仅聚焦瞬间保留焦点环，常态无任何细线 */
@@ -1026,7 +1040,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <link rel="icon" type="image/png" href="icon-192.png">
 </head>
 <body data-page-node-id="nw59FJb06J74bftm6A3TAT" class="min-h-screen">
-<div data-page-node-id="NIm1NaL1SgftMdSP5ytBSS" id="app" v-cloak>
+<div data-page-node-id="NIm1NaL1SgftMdSP5ytBSS" id="app" v-cloak @touchstart.passive="onBackTouchStart" @touchend.passive="onBackTouchEnd">
 
 <!--pnid:5l2OFVUKZmQNnorLmgOHFb--><!-- ==================== 移动端顶部栏 ==================== -->
 <header data-page-node-id="5gd3nVZvjrjsdY6Na0t9Lc" class="mobile-header">
@@ -1179,8 +1193,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   </div>
 
   <!--pnid:hkDYl441h8mG1QwmKmA9Zm--><!-- 高级筛选面板 -->
-  <Transition data-page-node-id="s7vOeOGlIOrhRoypcV5WfK" name="fade">
-  <div data-page-node-id="NCslBfBO5u7ve1SJUATSg8" class="card p-4 mb-4" v-if="showFilters">
+  <Transition data-page-node-id="s7vOeOGlIOrhRoypcV5WfK" name="fade" @after-enter="onFilterAnimDone" @after-leave="onFilterAnimDone">
+  <div data-page-node-id="NCslBfBO5u7ve1SJUATSg8" class="card p-4 mb-4 filter-panel" v-if="showFilters">
     <div data-page-node-id="Z8mrOpIVEY8c0FInLm41jg" class="grid grid-cols-2 md:grid-cols-4 gap-3">
       <div data-page-node-id="Nc7X2ciYds3wV67yhARyJO" class="col-span-2">
         <label data-page-node-id="pXxA8ZOuDHyvniszKvR1Z4" class="lab"><!--pnid:wgZRVy1rkuTGSEitkBdthT-->曲种（多选 Tag，可筛选多标签演出）</label>
@@ -1523,6 +1537,11 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
 <!--pnid:hf7n04YIqNMIuxMropdRZH--><!-- ==================== 统计视图 ==================== -->
 <section data-page-node-id="W3wrqPretftOheAurdusaG" class="dash-view" v-if="view==='dashboard'">
+  <!-- 统计时间区间：作用于本页所有排行与图表 -->
+  <div class="flex items-center gap-2 flex-wrap mb-3 stat-range-bar">
+    <span class="text-xs muted serif">统计范围</span>
+    <button v-for="y in statRangeYears" :key="'sr'+y" @click="statRange=y;scheduleCharts()" :class="{on:statRange===y}" class="chip">{{ y==='all'?'全部（迄今）':(y+' 年') }}</button>
+  </div>
   <div data-page-node-id="pFEtYUeJS7Z1ACZGIMm4Xo" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
     <div data-page-node-id="YWawWgbbWNYxGVHQ5HD3ae" class="card p-4"><div data-page-node-id="nAJXm4gtdDziHETIOOmLjr" class="text-xs muted mb-1"><!--pnid:KPDQ3gV37iMw4ycjkuLVFP-->总场次</div>
       <div data-page-node-id="STA5gpADiJdYdkmQV1qotA" class="serif text-3xl font-bold"><!--pnid:8t5MbUsm0cYpr5UkzbZNsa-->{{ stats.total }}</div>
@@ -1971,9 +1990,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </Transition>
 
 <!--pnid:fLQELT8njhbp0E4Q0fVmZu--><!-- 右下角 FAB -->
-<button data-page-node-id="dAVFbEsmRKWSM5KhvLb2Y5" @click="openForm()" class="btn-accent rounded-full pl-4 pr-5 py-3 flex items-center gap-1.5 font-medium" id="fab">
-  <svg data-page-node-id="Y8jFCoKBf5kDGqJWjjQ9jA" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="PswB6GNbbeq2wHkR4sMnBh" d="M12 4.5v15m7.5-7.5h-15" stroke-linecap="round" stroke-linejoin="round"/></svg><!--pnid:6aJOXzJB7SmvjTW5hH2wKQ-->
-  添加演出
+<button data-page-node-id="dAVFbEsmRKWSM5KhvLb2Y5" @click="openForm()" class="btn-accent rounded-full w-14 h-14 flex items-center justify-center" id="fab" title="添加演出" aria-label="添加演出">
+  <svg data-page-node-id="Y8jFCoKBf5kDGqJWjjQ9jA" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path data-page-node-id="PswB6GNbbeq2wHkR4sMnBh" d="M12 4.5v15m7.5-7.5h-15" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </button>
 
 <!--pnid:0xCsCg7eOczkBiSLDk84ea--><!-- ==================== 移动端底部导航 ==================== -->
@@ -2006,7 +2024,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <div data-page-node-id="NIfecVIzWREOYoETQP441i" class="ms-grid">
       <div data-page-node-id="aZW7iU5C21DDSzkUopvY0h" @click="switchView('achievements')" class="ms-item"><div data-page-node-id="ER7jO16vk9k7bdqiD9dfr7" class="ms-ico"><svg data-page-node-id="OkRoQakZPBhNxA38QTv9jU" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="SqCGRWp6uXTSs13siLtroS" d="M16.5 18h-9m10.5 2.25h-12a1.5 1.5 0 01-1.5-1.5v-6a1.5 1.5 0 011.5-1.5h12a1.5 1.5 0 011.5 1.5v6a1.5 1.5 0 01-1.5 1.5zM8.25 11.25V4.5A.75.75 0 019 3.75h.75a3 3 0 013 3v.75m0 0v4.5m0-4.5a3 3 0 013-3h.75a.75.75 0 01.75.75v6.75" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span data-page-node-id="zuvICRDWGEcpiAMrMT6SOT"><!--pnid:o2MLWnJwNv3Mx6ruuXmNA6-->里程碑成就</span></div>
       <div data-page-node-id="fDros0yscjRVSD51bHwGaf" @click="openCsvSync" class="ms-item"><div data-page-node-id="4tpgoETmpdmoVbUPle7RhK" class="ms-ico"><svg data-page-node-id="Jfr3L4cMfzUVTyt4Cd7pYh" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="i5ke4iMJnrEYOQb1P1JE7y" d="M4 8h12m0 0-3-3m3 3-3 3M20 16H8m0 0 3-3m-3 3 3 3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span data-page-node-id="um4uwRLA0MbzBmzCD4YkiO"><!--pnid:cOaw7Fhp8shDTYHVMqWPVI-->CSV 同步</span></div>
-      <div data-page-node-id="yc2KRleWbQ21bqesizbBt7" @click="openMobileSettings('data')" class="ms-item"><div data-page-node-id="Vkxtxhr6jD6zrQ3LSlxAz5" class="ms-ico"><svg data-page-node-id="gu9GVKhwYVcQEWCyyHMoHP" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="fECEOceLHQCYEhpO91MZbJ" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span data-page-node-id="HIEcJeOsArbj8xggGk8rpz"><!--pnid:3JJWMbQDq6YQNpMmKFi49J-->数据管理</span></div>
+      <div data-page-node-id="yc2KRleWbQ21bqesizbBt7" @click="openDataCenter" class="ms-item"><div data-page-node-id="Vkxtxhr6jD6zrQ3LSlxAz5" class="ms-ico"><svg data-page-node-id="gu9GVKhwYVcQEWCyyHMoHP" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="fECEOceLHQCYEhpO91MZbJ" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span data-page-node-id="HIEcJeOsArbj8xggGk8rpz"><!--pnid:3JJWMbQDq6YQNpMmKFi49J-->数据管理</span></div>
       <div data-page-node-id="Ddm4zKeIV3GcmGiGj8EcGC" @click="openMobileItem('aiImport')" class="ms-item"><div data-page-node-id="rXes6jDh87OmdcGzCBBf7Z" class="ms-ico"><svg data-page-node-id="n7tWFUEArsLkGPbCl8P7DW" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="ZURa8M4QoLk9ZlHVggQRAy" d="M9.813 15.904L9 18.75l-.813-2.846a4.5 4.5 0 00-3.09-3.09L2.25 12l2.846-.813a4.5 4.5 0 003.09-3.09L9 5.25l.813 2.846a4.5 4.5 0 003.09 3.09L15.75 12l-2.846.813a4.5 4.5 0 00-3.09 3.09z" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span data-page-node-id="GvTvDl3ETJZoxZy2xSGQi5"><!--pnid:5qfzGIoesoPVgrkAXLFDAj-->AI 导入</span></div>
       <div data-page-node-id="2zV0q7mWOGKP9rpb9DiJqW" @click="openMobileItem('actorMgr')" class="ms-item"><div data-page-node-id="txhJnMmiPFZ48KuuM7y8U5" class="ms-ico"><svg data-page-node-id="rE6nqkY0qnjoRx01THlwcd" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="j8FjeAbgj3hEJfpQLbRzp1" d="M12 4.75a3.75 3.75 0 100 7.5 3.75 3.75 0 000-7.5zM4.5 20.25a7.5 7.5 0 0115 0" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span data-page-node-id="HZwVQ051MyhTLIhBKJimyr"><!--pnid:Jj5zEo1ctEAbiKK6P7Qlgz-->演员档案</span></div>
       <div data-page-node-id="qAn2uNh1nbTdrkcR1K6WW5" @click="openMobileSettings('alias')" class="ms-item"><div data-page-node-id="K74pOmRTUOxulgCI45esrK" class="ms-ico"><svg data-page-node-id="XSzFlpV0zGsnP0KrUfDLyT" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="Orooz0o3S31Z6F6BalawwI" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span data-page-node-id="NDEFslLNL3YE44nKAoLvbK"><!--pnid:P6pwMWbNE3zmU5kM5pikU3-->演员管理</span></div>
@@ -2233,7 +2251,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
           <button data-page-node-id="GTtVnEFtwnZDPcj3B0H3cy" @click="setGalleryPage(galleryPage-1)" class="gallery-nav prev hover-ui" title="上一张"><!--pnid:UyvA7nqJQw5ezTevgVGvmU-->‹</button>
           <button data-page-node-id="YwqIExzwrBVY34R0wyc9Tq" @click="setGalleryPage(galleryPage+1)" class="gallery-nav next hover-ui" title="下一张"><!--pnid:trE0n88Q4Zg5SQ8pIrNaT9-->›</button>
         </template>
-        <button data-page-node-id="ILSCtdOY87SFs5Jefezave" @click="downloadImage(galleryImages[galleryPage],detail.name)" class="dl-btn hover-ui absolute top-3 right-3 w-9 h-9 rounded-lg flex items-center justify-center" title="下载当前图片（原图）" v-if="galleryImages.length">
+        <button data-page-node-id="ILSCtdOY87SFs5Jefezave" @click="downloadImage(galleryImages[galleryPage],detail.name)" class="dl-btn hover-ui absolute bottom-3 right-3 w-9 h-9 rounded-lg flex items-center justify-center" title="下载当前图片（原图）" v-if="galleryImages.length">
           <svg data-page-node-id="757LVTJe4kE5I9MecM5L03" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path data-page-node-id="vMeYy0V2Oy31Stognl0eDN" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5M12 3v12m0 0l-4.5-4.5M12 15l4.5-4.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
         </button>
       </div>
@@ -2395,7 +2413,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         <svg data-page-node-id="GfFpXjkR6LSEw038FF2CAr" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="EumgXIwpJTKRdNX0o1Zq0R" d="M14.74 9l-.35 9m-4.79 0L9.26 9m9.97-3.21c.34.05.68.11 1.02.17m-1.02-.17L18.16 19.67a2.25 2.25 0 01-2.24 2.08H8.08a2.25 2.25 0 01-2.24-2.08L4.77 5.79m14.46 0a48.1 48.1 0 00-3.48-.4m-12 .56c.34-.06.68-.11 1.02-.17m0 0a48.1 48.1 0 013.48-.4m7.5 0v-.92c0-1.18-.91-2.16-2.09-2.2a52 52 0 00-3.32 0c-1.18.04-2.09 1.03-2.09 2.2v.92m7.5 0a48.67 48.67 0 00-7.5 0" stroke-linecap="round" stroke-linejoin="round"/></svg><!--pnid:L3PymRAuRDzPJY3WM5PjV4-->
         清空回收站
       </button>
-      <span data-page-node-id="efWVcZycbNIBh9lQjHxawo" class="text-xs muted self-center"><!--pnid:KLPuUn1SjQehTd5EJ09kSi-->彻底删除后不可恢复，需二次确认</span>
+      <span data-page-node-id="efWVcZycbNIBh9lQjHxawo" class="text-xs muted self-center"><!--pnid:KLPuUn1SjQehTd5EJ09kSi-->彻底删除后不可恢复，请谨慎操作</span>
     </div>
     <div data-page-node-id="13XTHQ06jrEWs9I1Rs1nWj" :key="r.id" class="flex items-center gap-3 py-2.5 border-b" v-for="r in trash" style="border-color:var(--border)">
       <span data-page-node-id="MDtMmJ0NWhI5xgFlmS3BCy" :key="'tg'+g" :style="tagChipStyle('genres',g)" class="chip !cursor-default !text-[.68rem]" v-for="g in genresOf(r)"><!--pnid:LiCALePQkMbezDPowrkue6-->{{ g }}</span>
@@ -2474,6 +2492,145 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </div>
 </Transition>
 
+<!-- ==================== 数据中心（导航栏同步按钮打开）：左栏分类右栏内容 ==================== -->
+<Transition name="modal">
+<div @click.self="closeModal" class="fixed inset-0 z-50 flex items-center justify-center p-3" v-if="modal==='dataCenter'">
+  <div @click="closeModal" class="absolute inset-0" style="background:rgba(0,0,0,.5)"></div>
+  <div class="modal-box set-box relative">
+    <button @click="closeModal" aria-label="关闭数据中心" class="absolute top-2 right-2 z-10 p-1.5 btn-ghost rounded-lg"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="set-side">
+      <div class="set-side-hd">数据同步</div>
+      <button :class="{on:dcTab==='sync'}" @click="openDcTab('sync')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M4 8h12m0 0-3-3m3 3-3 3M20 16H8m0 0 3-3m-3 3 3 3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>本地 CSV 同步</span></button>
+      <button :class="{on:dcTab==='baidu'}" @click="openDcTab('baidu')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M7 18a4 4 0 01-.5-7.97A6 6 0 0118 11a3.5 3.5 0 01-.5 7H7z" stroke-linecap="round" stroke-linejoin="round"/></svg><span>百度网盘</span><span class="ml-auto text-[.6rem] px-1 rounded" style="background:var(--accent-soft);color:var(--accent)">即将推出</span></button>
+      <div class="set-side-hd" style="padding-top:1rem">导入 / 导出</div>
+      <button :class="{on:dcTab==='io'}" @click="openDcTab('io')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>导出与备份</span></button>
+      <button :class="{on:dcTab==='ai'}" @click="openDcTab('ai')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3zM18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8L18 15z" stroke-linecap="round" stroke-linejoin="round"/></svg><span>AI 一键导入</span></button>
+      <div class="set-side-hd" style="padding-top:1rem">安全</div>
+      <button :class="{on:dcTab==='snapshot'}" @click="openDcTab('snapshot')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M4 7h4l2-2h4l2 2h4v12H4V7z" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="13" r="3"/></svg><span>快照恢复</span></button>
+      <button :class="{on:dcTab==='trash'}" @click="openDcTab('trash')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13" stroke-linecap="round" stroke-linejoin="round"/></svg><span>回收站设置</span></button>
+      <button :class="{on:dcTab==='danger'}" @click="openDcTab('danger')" class="set-item" style="color:#B91C1C"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3zM12 9v5m0 3h.01" stroke-linecap="round" stroke-linejoin="round"/></svg><span>危险操作</span></button>
+    </div>
+    <div class="set-main">
+      <!-- 本地 CSV 同步 -->
+      <template v-if="dcTab==='sync'">
+        <h3 class="serif">本地 CSV 自动同步</h3>
+        <p class="set-sub">编辑后立即自动写入，无需手动操作。选定一个本地 CSV 文件作为同步目标，数据每次变更都会即时写回；打开页面时自动读取。</p>
+        <div class="set-card">
+          <h4>同步开关与状态</h4>
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <div class="text-xs muted leading-relaxed">当前状态：<b :style="{color:csvSyncColor}">{{ csvSyncLabel }}</b>。数据编辑后立即同步写入（实时模式）。</div>
+            <button @click="toggleCsvSync" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">{{ csvSyncEnabled?'关闭同步':'开启同步' }}</button>
+          </div>
+          <div class="flex flex-wrap gap-2 mt-3">
+            <button @click="chooseCsvFile" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">选择同步文件</button>
+            <button @click="syncCSVNow" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">立即同步</button>
+          </div>
+          <div class="flex items-center gap-2 mt-3 text-xs muted" v-if="csvSyncMsg">
+            <span>同步状态：</span><span style="color:var(--text)">{{ csvSyncMsg }}</span>
+          </div>
+        </div>
+        <div class="set-card">
+          <h4>冲突处理</h4>
+          <p class="text-xs muted leading-relaxed">当云端 / 文件数据与本地数据不一致时，会自动弹出对比窗口，显示两边的最后编辑时间、总条目数、最近未观看与刚看完的演出名称，由你决定保留哪一份。</p>
+        </div>
+      </template>
+      <!-- 百度网盘（草案占位） -->
+      <template v-else-if="dcTab==='baidu'">
+        <h3 class="serif">百度网盘同步 <span class="text-xs muted">（即将推出）</span></h3>
+        <p class="set-sub">登录后即可把自己的数据自动同步到自己的百度网盘，与本地 CSV 同步互不冲突。功能正在设计中，正式上线前不会改动任何现有数据。</p>
+        <div class="set-card" style="opacity:.75">
+          <h4>连接百度网盘</h4>
+          <p class="text-xs muted leading-relaxed mb-3">规划中的能力：在此登录百度网盘账号 → 授权应用专属目录 → 每次编辑后自动上传数据快照，多设备间通过网盘互通。</p>
+          <button disabled class="btn-ghost rounded-lg px-3 py-1.5 text-sm" style="opacity:.5;cursor:not-allowed">登录百度网盘（即将推出）</button>
+        </div>
+      </template>
+      <!-- 导出与备份 -->
+      <template v-else-if="dcTab==='io'">
+        <h3 class="serif">导出与备份</h3>
+        <p class="set-sub">JSON 为完整备份，CSV 便于表格查看。建议定期导出留档。</p>
+        <div class="set-card">
+          <h4>导出</h4>
+          <div class="flex flex-wrap gap-2">
+            <button @click="exportJSON" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">导出 JSON</button>
+            <button @click="exportCSV" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">导出 CSV</button>
+            <button @click="copyBackup" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">复制 JSON 到剪贴板</button>
+          </div>
+        </div>
+        <div class="set-card">
+          <h4>导入</h4>
+          <div class="flex flex-wrap gap-2 mb-2">
+            <label class="btn-ghost rounded-lg px-3 py-1.5 text-sm cursor-pointer">上传 CSV 导入<input @change="onCSVImport" accept=".csv" class="hidden" type="file"></label>
+            <button @click="downloadTemplate" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">下载 CSV 模板</button>
+          </div>
+          <details class="text-xs muted">
+            <summary class="cursor-pointer text-sm" style="color:var(--text)">CSV / JSON 模板说明</summary>
+            <p class="mt-1.5 leading-relaxed">首行为表头，共 21 列：演出名称、曲种、曲种标签、日期时间、城市、剧场、演出团体、演员、演员评分、演员头像、原价、实付价、出票/退票价、其他费用、费用明细、来凿了指数、状态、一句话简评、备注、图片URL、票根剧照。名称与日期时间必填；多值用「、」分隔；状态为「未观看/已看/取消」。</p>
+            <p class="mt-1.5 leading-relaxed">JSON 导出为完整备份，含多曲种标签、演员评分、头像、票根剧照、别名、回收站、戏词与主题配色偏好；旧版格式也能识别导入。</p>
+          </details>
+          <textarea class="input mt-2 text-xs font-mono" placeholder="或在此粘贴 JSON（导出格式 / 记录数组），然后选择方式导入" rows="3" v-model="importText"></textarea>
+          <div class="flex gap-2 mt-2" v-if="importText.trim()">
+            <button @click="importJSON('merge')" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">JSON 合并导入</button>
+            <button @click="importJSON('replace')" class="rounded-lg px-3 py-1.5 text-sm text-white" style="background:var(--accent)">JSON 覆盖导入</button>
+          </div>
+        </div>
+      </template>
+      <!-- AI 一键导入 -->
+      <template v-else-if="dcTab==='ai'">
+        <h3 class="serif">AI 一键导入</h3>
+        <p class="set-sub">把购票截图或文字丢给 AI，自动识别为演出记录。点击下方按钮配置服务商与 API Key（仅存本机浏览器）。</p>
+        <div class="set-card">
+          <button @click="openModal('aiImport')" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">打开 AI 一键导入 →</button>
+        </div>
+      </template>
+      <!-- 快照恢复 -->
+      <template v-else-if="dcTab==='snapshot'">
+        <h3 class="serif">快照恢复</h3>
+        <p class="set-sub">数据每次变更会自动在浏览器数据库里留一份完整快照（最多 5 份，间隔 30 分钟），不占用本地存储配额。覆盖导入、清空数据前也会先强制留档，误操作可从这里找回。</p>
+        <div class="set-card">
+          <div class="space-y-1.5" v-if="snapshotsInfo.length">
+            <div :key="s.at" class="flex items-center gap-2 py-1.5 px-2 rounded-lg text-sm" v-for="(s,i) in snapshotsInfo" style="background:var(--surface)">
+              <span class="text-xs muted mr-auto">{{ dayjs(s.at).format('YYYY-MM-DD HH:mm:ss') }} · {{ s.count }} 条记录</span>
+              <button @click="restoreSnapshotAsk(i)" class="btn-ghost rounded-lg px-2.5 py-1 text-xs">恢复此快照</button>
+            </div>
+          </div>
+          <p class="text-xs muted" v-else>暂无快照，编辑数据后会自动生成。</p>
+        </div>
+      </template>
+      <!-- 回收站设置 -->
+      <template v-else-if="dcTab==='trash'">
+        <h3 class="serif">回收站设置</h3>
+        <div class="set-card">
+          <h4>自动清理</h4>
+          <div class="flex items-center justify-between gap-3 flex-wrap">
+            <div class="text-xs muted leading-relaxed">超过保留天数的回收站记录会在打开页面时提示永久清除（一次确认后删除），也可随时在回收站还原。</div>
+            <select @change="saveTrashCfg" aria-label="回收站保留天数" class="input !w-auto text-sm" v-model.number="trashKeepDays">
+              <option :value="7">保留 7 天</option><option :value="30">保留 30 天</option><option :value="90">保留 90 天</option><option :value="0">永不自动清理</option>
+            </select>
+          </div>
+          <div class="text-xs muted mt-1.5">当前回收站 {{ trash.length }} 条。</div>
+        </div>
+      </template>
+      <!-- 危险操作 -->
+      <template v-else-if="dcTab==='danger'">
+        <h3 class="serif" style="color:#B91C1C">危险操作</h3>
+        <div class="set-card">
+          <button @click="clearArmed=true; clearConfirmText=''" class="rounded-lg px-3 py-1.5 text-sm text-white" v-if="!clearArmed" style="background:#B91C1C">清空全部数据</button>
+          <div class="p-3 rounded-lg" v-else style="background:var(--surface); border:1px solid #B91C1C">
+            <p class="text-xs mb-2" style="color:#B91C1C">此操作将删除全部 {{ records.length }} 条记录、别名、头像与戏词，且不可恢复！请先导出备份。</p>
+            <label class="lab">请手动输入「我要清空全部数据」以确认</label>
+            <input class="input text-sm" placeholder="我要清空全部数据" v-model.trim="clearConfirmText">
+            <div class="flex gap-2 mt-2">
+              <button :disabled="clearConfirmText!=='我要清空全部数据'" :style="clearConfirmText==='我要清空全部数据'?'background:#B91C1C':'background:#B91C1C;opacity:.45;cursor:not-allowed'" @click="doClear" class="rounded-lg px-3 py-1.5 text-sm text-white">确认清空</button>
+              <button @click="clearArmed=false; clearConfirmText=''" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">取消</button>
+            </div>
+          </div>
+        </div>
+      </template>
+    </div>
+  </div>
+</div>
+</Transition>
+
 <!--pnid:wU9Hfhl8fUn8b8rB0T3NbS--><!-- ==================== 演员详情：参演的演出 ==================== -->
 <Transition data-page-node-id="8c0VpEFqhEtcLC4nq77OAx" name="modal">
 <div data-page-node-id="1fCVHaLXXUaqihxdRGi9G5" @click.self="backModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" v-if="modal==='actor' && actorPersonName">
@@ -2529,8 +2686,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       <div data-page-node-id="YzRB1Fu0rFqp1QpVcdHHUp" class="set-side-hd"><!--pnid:uZ3FUvNqBYaoNA04yDo0hx-->偏好设置</div>
       <button data-page-node-id="pT3D5AZC6pUZUOMLzTqbNX" :class="{on:settingsTab==='theme'}" @click="openSettingsTab('theme')" class="set-item"><svg data-page-node-id="KgliAn2192ZkWIzGmf1GPR" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="Btbyb2E7i8CozTHMgt7S4j" d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6l2.1 2.1m0-12.8l-2.1 2.1M7.7 16.3l-2.1 2.1M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-page-node-id="CEeUdkYwFOsR196gHo1pSM"><!--pnid:78XF5lO849efR75O7fc5Z4-->外观主题</span></button>
       <button data-page-node-id="TpR4zPQ0u0m4hGcTEHl3wD" :class="{on:settingsTab==='lyrics'}" @click="openSettingsTab('lyrics')" class="set-item"><svg data-page-node-id="Hv5dYojoP4cWoD8tfbnjwh" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="NqQursjIxIEwLNbDa34pDg" d="M5 4.5h14v15H5zM8.5 9h7M8.5 12.5h7M8.5 16h4" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-page-node-id="tiZNJkjgwlGFj4y6m5MsRO"><!--pnid:f01uaBvnpJmYz61fgLeIBd-->戏词签名</span></button>
-      <div data-page-node-id="ulIcQDzRM7HZ9TNc2t023j" class="set-side-hd" style="padding-top:1rem"><!--pnid:ZUebxFnGJBUjAfzDMuOIEM-->数据</div>
-      <button data-page-node-id="eZjxXSIAgBBmh0X8jZvjO9" :class="{on:settingsTab==='data'}" @click="openSettingsTab('data')" class="set-item"><svg data-page-node-id="bGs4BmDf8jrcN29gZSmFkV" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="GqOsLbAW6kKpaSV4vv4mT8" d="M4 7c0-1.7 3.6-3 8-3s8 1.3 8 3-3.6 3-8 3-8-1.3-8-3zm0 0v10c0 1.7 3.6 3 8 3s8-1.3 8-3V7M4 12c0 1.7 3.6 3 8 3s8-1.3 8-3" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-page-node-id="bD2rPgz0cX3NXNmcIJFO4v"><!--pnid:zQlmjgA6jp2eZzKFTVyKjc-->数据管理</span></button>
       <div data-page-node-id="6JNjL6510s9FuiPRjA5WM2" class="set-side-hd" style="padding-top:1rem"><!--pnid:m0UV8dqIJKH3lX2qjVpDbo-->管理入口</div>
       <button data-page-node-id="iNxBcXR0TIvSSjbBofsWvc" :class="{on:settingsTab==='genres'}" @click="openSettingsTab('genres')" class="set-item"><svg data-page-node-id="CxSRi3Crm07P7df9YiYY01" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="8qUL8QGUUEYEL6zXJxPUye" d="M4 5.5h6l9.5 9.5-6 6L4 11.5v-6zM8 9h.01" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-page-node-id="yTiw9dPXu4q9Zs6EAOZBKi"><!--pnid:S0b281T98Fsm8KCuJUPbFA-->戏曲种类</span></button>
       <button data-page-node-id="31mHTWpnxAa2ALILrZuGgk" :class="{on:settingsTab==='programs'}" @click="openSettingsTab('programs')" class="set-item"><svg data-page-node-id="TIzAKVp9qW4H4A7hrv4uMv" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="zkjYRfqPDJvcpQNBx1qjRy" d="M5 4.5h11.5L19 7v12.5H5zM8.5 9h7M8.5 12h7M8.5 15h4.5" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-page-node-id="IeeaKr4H0Rh5FzHiSA8N5i"><!--pnid:U3WUMn4dV4i70Kc7iwplNl-->演出剧目</span></button>
@@ -2634,69 +2789,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
               </div>
             </template>
             <div data-page-node-id="F2tYGmjGLJnhI07latqPMG" class="tag-empty" v-if="!tagFiltered(settingsTab).length"><!--pnid:XrfviV8oIOAUtUQxtaYwSn-->没有匹配的标签</div>
-          </div>
-        </div>
-      </template>
-      <template data-page-node-id="E3JhtbHuHzHN6beljbJF9s" v-else-if="settingsTab==='data'">
-        <h3 data-page-node-id="rilNmNVGjVhkmC9QpCibFa" class="serif"><!--pnid:1ILYSP25qm9jnjGety8su2-->数据管理</h3>
-        <p data-page-node-id="6slVlbvoE7ynE4JP5b7bPP" class="set-sub"><!--pnid:2W6qAhi5IASO3WoMjNIzE1-->JSON / CSV 导入导出与数据备份，全部在当前设置窗口内完成。本地 CSV 自动同步已移至顶部导航栏最左侧。</p>
-        <div data-page-node-id="lrgoWWwhCEMM0nJhc8rDQb" class="set-card">
-          <h4 data-page-node-id="D9BAyZhEI7RuxqZeUKN3KZ"><!--pnid:LD2QnxLu7x6kRp6GZUrfmx-->导出</h4>
-          <div data-page-node-id="1zugdOEaNBqZxV1fWQNcUO" class="flex flex-wrap gap-2">
-            <button data-page-node-id="4PrekHpPkL76jueChzjPCd" @click="exportJSON" class="btn-ghost rounded-lg px-3 py-1.5 text-sm"><!--pnid:CyyvwuJW3QaGE4363f7nan-->导出 JSON</button>
-            <button data-page-node-id="34wU39IPeteCVKEOOIcsnS" @click="exportCSV" class="btn-ghost rounded-lg px-3 py-1.5 text-sm"><!--pnid:Nl8rGvzoKKHgKQXthexjpm-->导出 CSV</button>
-            <button data-page-node-id="gTE5Uf2VJDd6iHYIjxlMYo" @click="copyBackup" class="btn-ghost rounded-lg px-3 py-1.5 text-sm"><!--pnid:DYHUfoqvlEu5TLNx8jdKIv-->复制 JSON 到剪贴板备份</button>
-          </div>
-        </div>
-        <div data-page-node-id="yUI1zyXvDZrtP1a3yrKPQu" class="set-card">
-          <h4 data-page-node-id="XCUpGCjNSC0PEYowGxyhbe"><!--pnid:w3ijEBuieHXXIaHjkRImR7-->导入</h4>
-          <div data-page-node-id="o9mZjoYNnNfjwoh7KsEMqQ" class="flex flex-wrap gap-2 mb-2">
-            <label data-page-node-id="vgpXKFCHSkWHlUwl1NpQV2" class="btn-ghost rounded-lg px-3 py-1.5 text-sm cursor-pointer"><!--pnid:73NBubZspcaQdXMSaliwCY-->上传 CSV 导入<input data-page-node-id="RZAVwFK4CqBNBKWQkUi6r8" @change="onCSVImport" accept=".csv" class="hidden" type="file"></label>
-            <button data-page-node-id="zo5nl0vCGD2JvHpMYZNSa9" @click="downloadTemplate" class="btn-ghost rounded-lg px-3 py-1.5 text-sm"><!--pnid:C1FXmowotBX4j9GCpcp4Ql-->下载 CSV 模板</button>
-          </div>
-          <details data-page-node-id="8RotP6RYXN07YXpto9Cvsn" class="text-xs muted">
-            <summary data-page-node-id="mtDTpdjfKJ3CpGQLzGPxxW" class="cursor-pointer text-sm" style="color:var(--text)"><!--pnid:H77GgaOc8slxFwNr7Hm9fI-->CSV / JSON 模板说明</summary>
-            <p data-page-node-id="0jVOPAoK61XYd8pQ1MQ3Qa" class="mt-1.5 leading-relaxed"><!--pnid:DscolCrekQwUPzCv9BKpWF-->首行为表头，共 21 列：演出名称、曲种、曲种标签、日期时间、城市、剧场、演出团体、演员、演员评分、演员头像、原价、实付价、出票/退票价、其他费用、费用明细、来凿了指数、状态、一句话简评、备注、图片URL、票根剧照。名称与日期时间必填；多值用「、」分隔；状态为「未观看/已看/取消」。</p>
-            <p data-page-node-id="Yaj0JJyDs6PNKhExszdLPM" class="mt-1.5 leading-relaxed"><!--pnid:YO9Qf3F94xnN42m8LPUTBm-->JSON 导出为完整备份，含多曲种标签、演员评分、头像、票根剧照、别名、回收站、戏词与主题配色偏好；旧版格式也能识别导入。</p>
-          </details>
-          <textarea data-page-node-id="ZroU5hy32YTTypiDTgj8Tp" class="input mt-2 text-xs font-mono" placeholder="或在此粘贴 JSON（导出格式 / 记录数组），然后选择方式导入" rows="3" v-model="importText"></textarea>
-          <div data-page-node-id="2B9er5OVAfXFStVKy1mPB8" class="flex gap-2 mt-2" v-if="importText.trim()">
-            <button data-page-node-id="bhZtCj8xke8uB4co8rWZkK" @click="importJSON('merge')" class="btn-ghost rounded-lg px-3 py-1.5 text-sm"><!--pnid:kUnBEZq9aiURGjAlQMSfq4-->JSON 合并导入</button>
-            <button data-page-node-id="HnzaAapXnoOgo1g399wfP4" @click="importJSON('replace')" class="rounded-lg px-3 py-1.5 text-sm text-white" style="background:var(--accent)"><!--pnid:lY7qOllJuHU9xOs6HWwdnj-->JSON 覆盖导入</button>
-          </div>
-        </div>
-        <div data-page-node-id="5jJ7YafMB15clBMzts3tQO" class="set-card">
-          <h4 data-page-node-id="PGfECgkGeELIoYKv7p8GWf"><!--pnid:sUbsbULxuauaYLPHLyEvgC-->自动快照</h4>
-          <p data-page-node-id="V4BhzCtxomDt7AyH16bzwh" class="text-xs muted mb-2 leading-relaxed"><!--pnid:fXvIPb29VpLnTJvrqua31f-->数据每次变更会自动在浏览器数据库里留一份完整快照（最多 5 份，间隔 30 分钟），不占用本地存储配额。覆盖导入、清空数据前也会先强制留档，误操作可从这里找回。</p>
-          <div data-page-node-id="FpyxvQrSrPvdx9t3oDQhOr" class="space-y-1.5" v-if="snapshotsInfo.length">
-            <div data-page-node-id="EZleckOAadlLF4dDfei85r" :key="s.at" class="flex items-center gap-2 py-1.5 px-2 rounded-lg text-sm" v-for="(s,i) in snapshotsInfo" style="background:var(--surface)">
-              <span data-page-node-id="rY9YUJf4l8MWIbQamlycfi" class="text-xs muted mr-auto"><!--pnid:xAgZp5oqLksRrgZSkhpQbs-->{{ dayjs(s.at).format('YYYY-MM-DD HH:mm:ss') }} · {{ s.count }} 条记录</span>
-              <button data-page-node-id="AYWxhAH3Qi06ne6oBld4bp" @click="restoreSnapshotAsk(i)" class="btn-ghost rounded-lg px-2.5 py-1 text-xs"><!--pnid:L1zRCRuK3jSILtJ2F8Hu3L-->恢复此快照</button>
-            </div>
-          </div>
-          <p data-page-node-id="WQw1Oy313ptRIjtNwJ7oWy" class="text-xs muted" v-else><!--pnid:RGy5kr7svsnlPJtfXypin2-->暂无快照，编辑数据后会自动生成。</p>
-        </div>
-        <div data-page-node-id="J6LOtSAGyojm1VXMvSPGjC" class="set-card">
-          <h4 data-page-node-id="KSk9SHK29hyRQrZXdEn90S"><!--pnid:R4J3auSFqZFPG1ctV1ngXT-->回收站自动清理</h4>
-          <div data-page-node-id="Uk5Qcg6wUbqsw2MTExcGEj" class="flex items-center justify-between gap-3 flex-wrap">
-            <div data-page-node-id="7xuxPJDIr6Uktxy0z8U8ZF" class="text-xs muted leading-relaxed"><!--pnid:wcUHsZR6DcZVBXx2XBSutL-->超过保留天数的回收站记录会在打开页面时提示永久清除（确认后才删除），也可随时在回收站还原。</div>
-            <select data-page-node-id="JWm6ZNPTDkVNgfC5zqCg6b" @change="saveTrashCfg" aria-label="回收站保留天数" class="input !w-auto text-sm" v-model.number="trashKeepDays">
-              <option data-page-node-id="V8Taj6hM6MJo2OtBasQ6Ib" :value="7"><!--pnid:v9WKPjKbm1Sqwpji8BcO2y-->保留 7 天</option><option data-page-node-id="gapVIFNHx9VtxhMRbRpjQ0" :value="30"><!--pnid:w3kPblObsYcICKtUS6PbK6-->保留 30 天</option><option data-page-node-id="wTxmOzeM5CKfmILZoG6GE9" :value="90"><!--pnid:FIBvyX2glUvDlhU28ceMFQ-->保留 90 天</option><option data-page-node-id="cLJ70l3OvLVLQLPoypn3xl" :value="0"><!--pnid:NhAgi0e0CHBwslMWObmNUQ-->永不自动清理</option>
-            </select>
-          </div>
-          <div data-page-node-id="GJnnDFBZ41QXABJpiHd5RC" class="text-xs muted mt-1.5"><!--pnid:pgM1q2ztllka8g6BHJlW1v-->当前回收站 {{ trash.length }} 条。</div>
-        </div>
-        <div data-page-node-id="jpUt5QS9xuR8QHviu8gBKp" class="set-card">
-          <h4 data-page-node-id="n9nZmrMk3IJgjsRMFIg2LD"><!--pnid:tRrl7PfZcotYkkWRa6meJv-->危险操作</h4>
-          <button data-page-node-id="KEwwF4tHvizXLkBIFyrC7O" @click="clearArmed=true; clearConfirmText=''" class="rounded-lg px-3 py-1.5 text-sm text-white" v-if="!clearArmed" style="background:#B91C1C"><!--pnid:a25L1qFTMhBYwJOWCEeAsB-->清空全部数据</button>
-          <div data-page-node-id="yQY30EHthTU9lsjGGyRQlz" class="p-3 rounded-lg" v-else style="background:var(--surface); border:1px solid #B91C1C">
-            <p data-page-node-id="1BOx134nIoKSfW9OQs0oUp" class="text-xs mb-2" style="color:#B91C1C"><!--pnid:zA7QaZpWuA1eWgOorAj6Rr-->此操作将删除全部 {{ records.length }} 条记录、别名、头像与戏词，且不可恢复！请先导出备份。</p>
-            <label data-page-node-id="8wrPAqnqlGsMkzSuiWovYI" class="lab"><!--pnid:5VFzh8FVxya3qyQV8YUYMt-->请手动输入「我要清空全部数据」以确认</label>
-            <input data-page-node-id="3d599RgobfWwRmSzKkGTZb" class="input text-sm" placeholder="我要清空全部数据" v-model.trim="clearConfirmText">
-            <div data-page-node-id="hDFzH1AKGca2rZBAf0DQVW" class="flex gap-2 mt-2">
-              <button data-page-node-id="03tv2B0hNiI4HFsJ1LX2Am" :disabled="clearConfirmText!=='我要清空全部数据'" :style="clearConfirmText==='我要清空全部数据'?'background:#B91C1C':'background:#B91C1C;opacity:.45;cursor:not-allowed'" @click="doClear" class="rounded-lg px-3 py-1.5 text-sm text-white"><!--pnid:cKdNKZFNOfvsW5AHo9NP0l-->确认清空</button>
-              <button data-page-node-id="Vxq8Go0yblwNCdzQQj2Urf" @click="clearArmed=false; clearConfirmText=''" class="btn-ghost rounded-lg px-3 py-1.5 text-sm"><!--pnid:LsXHyF0LdTwkxdQQTVKyzC-->取消</button>
-            </div>
           </div>
         </div>
       </template>
@@ -2997,6 +3089,46 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </div>
 </Transition>
 
+<!-- ==================== CSV / 云端数据冲突对比窗口 ==================== -->
+<Transition name="modal">
+<div @click.self="csvConflict=null" class="fixed inset-0 z-[65] flex items-center justify-center p-3" v-if="csvConflict">
+  <div @click="csvConflict=null" class="absolute inset-0" style="background:rgba(0,0,0,.55)"></div>
+  <div class="modal-box card relative w-full sm:max-w-2xl max-h-[90vh] overflow-y-auto p-5">
+    <div class="flex items-center justify-between gap-3 mb-2">
+      <h2 class="serif text-lg font-bold" style="color:var(--accent)">检测到数据不一致</h2>
+      <button @click="csvConflict=null" aria-label="关闭" class="p-1.5 btn-ghost rounded-lg"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <p class="text-sm muted mb-4">同步文件与当前浏览器数据存在差异，请选择如何处理（建议先看完两边的对比）：</p>
+    <div class="grid sm:grid-cols-2 gap-3">
+      <div class="set-card" style="border:1px solid var(--border)">
+        <h4 class="serif" style="color:var(--accent)">同步文件（CSV）</h4>
+        <div class="text-xs muted space-y-1 mt-2">
+          <div>最后编辑：<b style="color:var(--text)">{{ csvConflict.fileInfo.savedAt }}</b></div>
+          <div>总条目数：<b style="color:var(--text)">{{ csvConflict.fileInfo.count }} 条</b></div>
+          <div>最近未观看：<b style="color:var(--text)">{{ csvConflict.fileInfo.wish || '无' }}</b></div>
+          <div>刚看完：<b style="color:var(--text)">{{ csvConflict.fileInfo.watched || '无' }}</b></div>
+        </div>
+      </div>
+      <div class="set-card" style="border:1px solid var(--border)">
+        <h4 class="serif" style="color:var(--accent)">当前浏览器数据</h4>
+        <div class="text-xs muted space-y-1 mt-2">
+          <div>最后编辑：<b style="color:var(--text)">{{ csvConflict.localInfo.savedAt }}</b></div>
+          <div>总条目数：<b style="color:var(--text)">{{ csvConflict.localInfo.count }} 条</b></div>
+          <div>最近未观看：<b style="color:var(--text)">{{ csvConflict.localInfo.wish || '无' }}</b></div>
+          <div>刚看完：<b style="color:var(--text)">{{ csvConflict.localInfo.watched || '无' }}</b></div>
+        </div>
+      </div>
+    </div>
+    <div class="flex flex-wrap gap-2 justify-end mt-4">
+      <button @click="resolveCsvConflict('cancel')" class="btn-ghost rounded-lg px-4 py-2 text-sm">暂不处理</button>
+      <button @click="resolveCsvConflict('local')" class="btn-ghost rounded-lg px-4 py-2 text-sm">保留浏览器数据（覆盖文件）</button>
+      <button @click="resolveCsvConflict('merge')" class="btn-ghost rounded-lg px-4 py-2 text-sm">合并两边</button>
+      <button @click="resolveCsvConflict('file')" class="btn-accent rounded-lg px-4 py-2 text-sm">采用文件内容</button>
+    </div>
+  </div>
+</div>
+</Transition>
+
 <!--pnid:0lcjJ9M455h0TsQ1sfGCha--><!-- ==================== 首次进入：基础功能教学 ==================== -->
 <Transition data-page-node-id="YNMmGC5I5n17FWqeNi95KX" name="modal">
 <div data-page-node-id="SXQz7JuNuLkXqQb7KK3d3M" class="ui-modal-layer fixed inset-0 z-[70] flex items-center justify-center p-4" v-if="tutorialOpen">
@@ -3044,6 +3176,19 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       <div data-page-node-id="g1lNe7csJf2M65tI2uQE2h" :key="gi" class="cl-grp" v-for="(g,gi) in changelogGroups(CHANGELOG[changelogIdx])">
         <h4 data-page-node-id="Lg0NFbVBMdfi2gDKAf0bUl"><!--pnid:tIAsfMNgmuH83NLwvVnEc5-->{{ g.name }}</h4>
         <div data-page-node-id="AiWDe9dCHS55szEuPPmlL0" :key="li" class="cl-line" v-for="(line,li) in g.lines"><b data-page-node-id="ALvxe6naVjGIZ8oTBAUvWE"><!--pnid:BVN3FR1WAMtmiKuuU58r6n-->{{ li+1 }}</b><span data-page-node-id="ygJ7ztHsGlAeMmN5fACLSe"><!--pnid:ugvqueOraZIjrJMKnO6CrN-->{{ line.t }}</span></div>
+      </div>
+      <div class="cl-feedback">
+        <div class="cl-feedback-t">发现问题或有建议？欢迎反馈</div>
+        <div class="flex flex-wrap items-center gap-2 mt-2">
+          <a href="https://github.com/baimeizhishi/kanxiqu/issues" target="_blank" rel="noopener" class="cl-fb-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:15px;height:15px"><path d="M12 2C6.48 2 2 6.58 2 12.25c0 4.53 2.87 8.37 6.84 9.73.5.09.68-.22.68-.49v-1.7c-2.78.62-3.37-1.37-3.37-1.37-.45-1.18-1.11-1.49-1.11-1.49-.91-.64.07-.62.07-.62 1 .07 1.53 1.06 1.53 1.06.89 1.56 2.34 1.11 2.91.85.09-.66.35-1.11.63-1.37-2.22-.26-4.56-1.14-4.56-5.06 0-1.12.39-2.03 1.03-2.75-.1-.26-.45-1.3.1-2.71 0 0 .84-.28 2.75 1.05A9.4 9.4 0 0 1 12 6.99c.85 0 1.71.12 2.51.35 1.91-1.33 2.75-1.05 2.75-1.05.55 1.41.2 2.45.1 2.71.64.72 1.03 1.63 1.03 2.75 0 3.93-2.34 4.8-4.57 5.05.36.32.68.94.68 1.9v2.81c0 .27.18.58.69.49A10.26 10.26 0 0 0 22 12.25C22 6.58 17.52 2 12 2z"/></svg>
+            GitHub 提交反馈
+          </a>
+          <a href="mailto:1463644347@qq.com" class="cl-fb-btn">
+            <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" style="width:15px;height:15px"><rect x="2" y="4" width="20" height="16" rx="2"/><path d="m2 6 10 7 10-7"/></svg>
+            1463644347@qq.com
+          </a>
+        </div>
       </div>
     </div>
   </div>
@@ -3243,8 +3388,30 @@ achA('eggAge3','egg','戏龄三年','首场观演距今满 3 周年',3,'<circle 
 achA('eggRich','egg','一掷千金','单场花费超过 ¥1000',1,'<path d="M4.5 15.5h15c0 2.5-2.5 4-7.5 4s-7.5-1.5-7.5-4z"/><path d="M7 15.5c0-4 2-6.5 5-6.5s5 2.5 5 6.5"/><path d="M18.5 4.5l.9 1.8M20.3 6.3l-1.8.9"/>',c=>{ const r=c.w.find(x=>c.cost(x)>1000); return r?{cur:1,date:c.d(r)}:{cur:0,date:null}; },true),
 ];
 
-const CHANGELOG_VERSION = 'v26.12.4';
+const CHANGELOG_VERSION = 'v26.12.5';
 const CHANGELOG = [
+  { ver:'v26.12.5', date:'2026-12-13 22:30', title:'数据中心整合、移动端沉浸体验与统计筛选升级', groups:[
+    { name:'新增', lines:[
+      {k:'新增', t:'数据管理全新整合：从设置中独立出来，统一收纳到导航栏「数据同步」按钮打开的数据中心，左栏分类右栏内容——含本地 CSV 同步、百度网盘（即将推出）、导入导出、AI 一键导入、快照恢复、回收站设置与危险操作。'},
+      {k:'新增', t:'数据冲突智能提示：同步文件与浏览器数据不一致时自动弹出对比窗口，显示双方最后编辑时间、总条目数、最近未观看与刚看完的演出名称，可选择采用文件 / 保留本地 / 合并 / 暂不处理。'},
+      {k:'新增', t:'统计界面新增时间区间选择：全部（迄今）与近三年任意年份，一键作用于总览、曲种分布、剧团 / 城市 / 剧场排行、演员 TOP20、常搭档与全部图表。'},
+      {k:'新增', t:'更新日志新增「GitHub 提交反馈」按钮与邮箱 1463644347@qq.com，发现问题可一键反馈。'},
+    ]},
+    { name:'优化', lines:[
+      {k:'优化', t:'移动端观演页沉浸式改造：卡片模式左右贴边撑满屏宽、卡片详情全屏显示（100dvh），观演信息界面参考小红书风格。'},
+      {k:'优化', t:'移动端新增左边缘右滑返回手势，并接入 Android / APK WebView 返回键：优先逐级关闭弹窗、详情、筛选与抽屉，不再直接退出应用。'},
+      {k:'优化', t:'本地 CSV 改为编辑后立即同步写出（实时模式）。'},
+      {k:'优化', t:'筛选面板演员 / 城市 / 剧场 / 团体 / 曲种标签默认按拼音音序排列。'},
+      {k:'优化', t:'右下角「添加演出」按钮简化为圆形「+」。'},
+      {k:'优化', t:'卡片观演详情的海报下载按钮移至右下角。'},
+    ]},
+    { name:'修正', lines:[
+      {k:'修正', t:'修复点击筛选面板后回退，列表 / 卡片裁剪区域高度减半的 bug（动画结束后重测高度，且测量时排除筛选面板占位）。'},
+      {k:'修正', t:'锁定列表 / 卡片页页面级滚动，只允许列表区域内部滚动。'},
+      {k:'修正', t:'演员 TOP20 自动隐藏既未打六维分、也未打演出分的演员，不计入排行。'},
+      {k:'修正', t:'回收站清空与过期清理改为一次确认即可（原为二次确认）。'},
+    ]},
+  ]},
   { ver:'v26.12.4', date:'2026-12-05 12:30', title:'修正：三套字体引用失效导致回退系统字体', groups:[
     { name:'修正', lines:[
       {k:'修正', t:'修复 v26.12.2 字体拆分时 @font-face 引用语法写坏的问题：霞鹜文楷 / 思源宋体 / 朱雀仿宋此前会静默回退到系统字体（表现为标题字体「不太对」），现已恢复正确的独立字体加载。'},
@@ -4170,6 +4337,8 @@ const app = createApp({
       /* 页面内确认弹窗：steps 为多步确认，替代浏览器原生 confirm */
       confirmDialog: { show:false, steps:[], step:0, action:'', payload:null },
       batchRecords: [], batchBusy: false, batchProgress: '',
+      dcTab: 'sync',  // 数据中心左栏当前分类
+      csvConflict: null,  // CSV 冲突对比数据：{ fileInfo, localInfo, fileText }
       /* 多选模式：搜索栏左侧「选择」图标进入，可多选后导出卡片或批量删除 */
       selectMode: false, selectedIds: [],
       actorPersonName: '',
@@ -4197,6 +4366,8 @@ const app = createApp({
       formSnap: '', formConfirm: false,
       /* 统计 */
       actorSort: 'overall', actorDir: 'desc', citySort: 'count', theaterSort: 'count', troupeSort: 'count', summaryYear: 'all',
+      /* 统计时间区间：all 或具体年份（近三年）；作用于统计页所有排行与图表 */
+      statRange: 'all',
       cityMapMode: false, mapView: { k:1, tx:0, ty:0 }, mapHover: '', mapDrag: null,
       /* 演员管理弹窗排序：field=count|scoreSum|scoreAvg|cost|name，dir=asc|desc */
       actorManageSort: { field:'count', dir:'desc' },
@@ -4232,15 +4403,16 @@ const app = createApp({
     /** 通过下拉框选择排序时，清除表头排序状态 */
     'filters.sort'(){ if(this._headDriving) return; this.headSort.field=''; },
     /** 面板开合时挤压页面内容；移动端改为全宽抽屉，不挤压；卡片模式下视为关闭 */
-    paneOpen(v){ document.body.classList.toggle('pane-open', !!(v && !this.isMobile && this.listMode==='list')); },
-    isMobile(){ document.body.classList.toggle('pane-open', !!(this.paneOpen && !this.isMobile && this.listMode==='list')); },
+    paneOpen(v){ document.body.classList.toggle('pane-open', !!(v && !this.isMobile && this.listMode==='list')); this.syncBackState(); },
+    modal(){ this.syncBackState(); },
+    isMobile(){ document.body.classList.toggle('pane-open', !!(this.paneOpen && !this.isMobile && this.listMode==='list')); this.syncBodyLock(); },
     /** 列表/卡片切换时同步 body 状态，并回到列表后恢复原详情 */
-    listMode(){ document.body.classList.toggle('pane-open', !!(this.paneOpen && !this.isMobile && this.listMode==='list')); this.$nextTick(()=>this.updateListH()); },
+    listMode(){ document.body.classList.toggle('pane-open', !!(this.paneOpen && !this.isMobile && this.listMode==='list')); document.body.classList.toggle('card-mode', this.listMode==='card'); this.$nextTick(()=>this.updateListH()); },
     /** 视图切换 / 筛选面板与多选栏开合会改变列表区顶部位置，需重测滚动区域高度 */
-    view(){ this.$nextTick(()=>this.updateListH()); },
-    showFilters(){ this.$nextTick(()=>this.updateListH()); },
-    selectMode(){ this.$nextTick(()=>this.updateListH()); },
-    detailId(){ if(this.galleryPage>=this.galleryImages.length) this.galleryPage=0; },
+    view(){ this.syncBodyLock(); this.$nextTick(()=>this.updateListH()); },
+    showFilters(){ this.$nextTick(()=>this.updateListH()); this.syncBackState(); },
+    selectMode(){ this.$nextTick(()=>this.updateListH()); this.syncBackState(); },
+    detailId(){ if(this.galleryPage>=this.galleryImages.length) this.galleryPage=0; this.syncBackState(); },
     /** 详情存在期间保持双栏骨架，面板开关只改变右列宽度 */
     detail(v){ document.body.classList.toggle('pane-detail', !!v); },
     /** 成就解锁检测：以观演日期为准记录解锁时间；新解锁弹庆祝提示 */
@@ -4257,6 +4429,18 @@ const app = createApp({
   computed: {
     /** 参与剧场/演员/团体统计的记录：已取消演出不计入 */
     statRecords(){ return this.records.filter(r=>r.status!=='取消'); },
+    /** 统计时间区间可选年份：全部 + 近三年（按数据里的年份） */
+    statRangeYears(){
+      const now=new Date().getFullYear();
+      const ys=new Set(this.records.map(r=>String(r.date||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)));
+      for(let i=0;i<3;i++) ys.add(String(now-i));
+      return ['all',...[...ys].sort((a,b)=>b.localeCompare(a))];
+    },
+    /** 统计页统一数据源：按时间区间过滤后的有效记录（作用于所有排行与图表） */
+    statRangeRecords(){
+      const base=this.statRecords;
+      return this.statRange==='all' ? base : base.filter(r=>String(r.date||'').slice(0,4)===String(this.statRange));
+    },
     /** v26.12.5 年历（北昆购票指南风格）：逐月按周分行的日卡看板数据，含每日观演事件 */
     yearMonths(){
       const raw=Number(this.calYear);
@@ -4389,10 +4573,10 @@ const app = createApp({
       else{ s.top=p.y+'px'; s.bottom='auto'; }
       return s;
     },
-    allCities(){ return [...new Set(this.records.flatMap(r=>this.tagsOf(r,'cities')))].sort(); },
-    allTheaters(){ return [...new Set(this.records.flatMap(r=>this.tagsOf(r,'theaters')))].sort(); },
-    allTroupes(){ return [...new Set(this.records.flatMap(r=>this.tagsOf(r,'troupes')))].sort(); },
-    allActors(){ return [...new Set(this.records.flatMap(r=>r.actors||[]))].sort(); },
+    allCities(){ return [...new Set(this.records.flatMap(r=>this.tagsOf(r,'cities')))].sort((a,b)=>String(a).localeCompare(String(b),'zh-Hans-CN',{numeric:true})); },
+    allTheaters(){ return [...new Set(this.records.flatMap(r=>this.tagsOf(r,'theaters')))].sort((a,b)=>String(a).localeCompare(String(b),'zh-Hans-CN',{numeric:true})); },
+    allTroupes(){ return [...new Set(this.records.flatMap(r=>this.tagsOf(r,'troupes')))].sort((a,b)=>String(a).localeCompare(String(b),'zh-Hans-CN',{numeric:true})); },
+    allActors(){ return [...new Set(this.records.flatMap(r=>r.actors||[]))].sort((a,b)=>String(a).localeCompare(String(b),'zh-Hans-CN',{numeric:true})); },
     /** 演员管理列表：按次数/总分/平均分/花费/姓名音序排序（支持正倒序） */
     managedActors(){
       const map={};
@@ -4441,7 +4625,7 @@ const app = createApp({
     /** 全部出现过的曲种标签（含自定义），预设曲种在前 */
     allGenres(){
       const used=new Set(this.records.flatMap(r=>this.genresOf(r)));
-      return [...GENRES.filter(g=>used.has(g)), ...[...used].filter(g=>!GENRES.includes(g)).sort()];
+      return [...GENRES.filter(g=>used.has(g)), ...[...used].filter(g=>!GENRES.includes(g)).sort((a,b)=>String(a).localeCompare(String(b),'zh-Hans-CN',{numeric:true}))];
     },
     usedGenres(){ return this.allGenres; },
     /** 全部出现过的演出剧目（折子戏）标签 */
@@ -4660,7 +4844,7 @@ const app = createApp({
         .sort((a,b)=>a.date.localeCompare(b.date));
     },
     stats(){
-      const rs=this.records, cost=r=>this.costOf(r), num=this.num;
+      const rs=this.statRangeRecords, cost=r=>this.costOf(r), num=this.num;
       return {
         total: rs.length,
         watched: rs.filter(r=>r.status==='已看').length,
@@ -4677,7 +4861,7 @@ const app = createApp({
     },
     actorStats(){
       const map={};
-      this.statRecords.forEach(r=>{
+      this.statRangeRecords.forEach(r=>{
         const c=this.costOf(r);
         [...new Set(r.actors||[])].forEach(a=>{
           map[a] ||= {name:a,count:0,cost:0,scoreSum:0,scoreCnt:0,scoreAvg:0,overall:0,tier:'？'};
@@ -4686,7 +4870,8 @@ const app = createApp({
           if(this.num(sc)!==0){ map[a].scoreSum+=this.num(sc); map[a].scoreCnt++; }
         });
       });
-      const arr=Object.values(map);
+      // 隐藏「既未打六维分、也未打任何演出分」的演员，使其不计入 TOP 排行
+      const arr=Object.values(map).filter(a=> a.scoreCnt>0 || this.num(this.actorDimTotalOf(a.name))>0 );
       arr.forEach(a=>{ a.scoreAvg=a.scoreCnt?a.scoreSum/a.scoreCnt:0; const o=this.actorOverallOf(a.name); a.overall=o.score; a.tier=o.tier; });
       const s=this.actorSort, sign=this.actorDir==='asc'?-1:1;
       return arr.sort((a,b)=>{
@@ -4703,7 +4888,7 @@ const app = createApp({
     /** 剧团排行：与演员排行同口径，分数取该场演出的「来凿了指数」 */
     troupeStats(){
       const map={};
-      this.statRecords.forEach(r=>{
+      this.statRangeRecords.forEach(r=>{
         const c=this.costOf(r), sc=this.num(r.rating);
         [...new Set(this.tagsOf(r,'troupes'))].forEach(t=>{
           if(!t) return;
@@ -4830,7 +5015,7 @@ const app = createApp({
     /** 常搭档：对每条记录的演员做两两组合计数（同台次数） */
     pairStats(){
       const map={};
-      this.statRecords.forEach(r=>{
+      this.statRangeRecords.forEach(r=>{
         const as=[...new Set(r.actors||[])].sort();
         for(let i=0;i<as.length;i++) for(let j=i+1;j<as.length;j++){
           const k=as[i]+'|'+as[j];
@@ -5209,6 +5394,7 @@ const app = createApp({
         this.closeTagMenus(); this.paneMenuOpen=false;
         if(this.tutorialOpen) this.finishTutorial();
         else if(this.changelogOpen) this.closeChangelog();
+        else this.handleBack(); // 统一回退：详情弹窗 / 筛选 / 抽屉等
       }
     },
     recentTags(field){
@@ -5856,14 +6042,13 @@ const app = createApp({
       this.trash=this.trash.filter(x=>x.id!==id);
       this.saveData(); this.toast('已彻底删除');
     },
-    /** 清空回收站：页面内二次确认 */
+    /** 清空回收站：一次确认即可（无需二次确认） */
     clearTrash(){
       if(!this.trash.length) return;
       const n=this.trash.length;
       this.askConfirm({
         steps:[
-          { title:'清空回收站', message:`确定清空回收站（共 ${n} 条）吗？此操作不可恢复。`, confirmText:'继续', danger:true },
-          { title:'再次确认清空', message:`真的要彻底清空回收站中的 ${n} 条演出吗？清空后无法还原。`, confirmText:'确认清空', danger:true }
+          { title:'清空回收站', message:`确定彻底清空回收站（共 ${n} 条）吗？此操作不可恢复。`, confirmText:'确认清空', danger:true }
         ],
         action:'clearTrash'
       });
@@ -6233,6 +6418,7 @@ const app = createApp({
       root.style.setProperty('--sticky-y',stickyY+'px');
       root.style.setProperty('--pane-top',visible?stickyY+'px':'min(11.5rem,24vh)');
       this.updateListH();
+      this.syncBodyLock();
     },
     /** v26.12.2：测量列表 / 卡片滚动区域高度——内容只在框选区域内滚动，超出部分裁剪 */
     updateListH(){
@@ -6244,11 +6430,23 @@ const app = createApp({
       if(el && el.getClientRects().length){
         const scrollY=window.scrollY||document.documentElement.scrollTop||0;
         top=el.getBoundingClientRect().top+scrollY; // 文档相对位置：按滚动回到顶部后的视口计算
+        // 筛选面板展开会把容器下推：减去面板占位高度，保证开合面板时高度稳定（修复「回退后面板高度减半」）
+        if(this.showFilters){
+          const fp=document.querySelector('.filter-panel');
+          if(fp) top-=fp.getBoundingClientRect().height+16;
+        }
       }
       if(top==null || !isFinite(top) || top<=0){
         top=parseFloat(getComputedStyle(root).getPropertyValue('--sticky-y'))||0;
       }
       root.style.setProperty('--list-h',Math.max(220,window.innerHeight-top-40)+'px');
+    },
+    /** 筛选面板展开/收起动画结束后重测列表高度，避免过渡期间测量导致高度卡在半程 */
+    onFilterAnimDone(){ this.$nextTick(()=>this.updateListH()); },
+    /** 桌面端列表/卡片页锁定 body 滚动，只允许列表区域内部滚动；其它视图/移动端放开 */
+    syncBodyLock(){
+      const lock = window.innerWidth>=768 && this.view==='list';
+      document.body.classList.toggle('list-lock', lock);
     },
     calMove(n){
       if(this.calMode==='year'){ this.calYear+=n; return; }
@@ -6305,7 +6503,7 @@ const app = createApp({
     },
     tagStatsFor(key,sort){
       const map={};
-      this.statRecords.forEach(r=>{
+      this.statRangeRecords.forEach(r=>{
         const c=this.costOf(r);
         [...new Set(this.tagsOf(r,key))].forEach(name=>{
           map[name] ||= {name,count:0,cost:0}; map[name].count++; map[name].cost+=c;
@@ -6828,6 +7026,11 @@ const app = createApp({
         }catch(pe){}
         const file=await this._csvHandle.getFile();
         const text=await file.text();
+        // 冲突检测：文件内容与本地数据不一致时弹对比窗口，暂停本次同步等用户选择
+        if(this.detectCsvConflict(text, file)){
+          this.csvSyncState='synced'; this.csvSyncMsg='检测到数据差异，等待选择';
+          this._csvWriting=false; return false;
+        }
         this.applyCsvText(text); // 合并 CSV 内容到当前数据（不弹 toast）
         // 写回：以 CSV 为唯一权威源写回（CSV 内容即当前合并后的记录）
         const csv=this.csvText();
@@ -6844,14 +7047,11 @@ const app = createApp({
     },
     /** 同步间隔（毫秒）：默认 5 分钟，避免频繁写盘与网盘冲突 */
     csvSyncIntervalMs(){ return Math.max(1,this.num(this.csvSyncIntervalMin)||5)*60*1000; },
-    /** 数据变更后按间隔节流写回 CSV：距上次写回满间隔 → 短防抖写回；否则在剩余时间到点写回。避免高频修改反复写盘 */
+    /** 数据变更后立即写回 CSV：编辑后短防抖即同步写出（默认实时模式，不再等间隔） */
     scheduleCsvWrite(){
       if(!this.csvSyncEnabled||!this._csvHandle||this._csvWriting) return;
       clearTimeout(this._csvWriteTimer);
-      const elapsed=Date.now()-(this._csvLastWrite||0);
-      const gap=this.csvSyncIntervalMs();
-      const delay=elapsed>=gap?900:(gap-elapsed+900);
-      this._csvWriteTimer=setTimeout(()=>this.csvWriteBack(),delay);
+      this._csvWriteTimer=setTimeout(()=>this.csvWriteBack(),400);
     },
     async csvWriteBack(){
       if(!this._csvHandle||this._csvWriting) return;
@@ -7097,6 +7297,63 @@ const app = createApp({
       if(extIdx>=0) rows.slice(1).forEach(cols=>{ if(cols[extIdx]) this.applyCsvExtras(cols[extIdx]); });
       this.saveData();
       this.migrateCompressImages(); // CSV 同步进来的旧大图自动压缩
+    },
+    /* ---------- 数据冲突对比 ---------- */
+    /** 提取一份数据的对比摘要：最后编辑时间、条目数、最近未观看、刚看完 */
+    dataSummary(records, savedAt){
+      const rs=(records||[]).filter(r=>r&&r.status!=='取消');
+      const byDate=[...rs].sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')));
+      const wish=rs.filter(r=>r.status==='未观看').sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];
+      const watched=rs.filter(r=>r.status==='已看').sort((a,b)=>String(b.date||'').localeCompare(String(a.date||'')))[0];
+      return {
+        count:rs.length,
+        savedAt:savedAt?dayjs(savedAt).format('YYYY-MM-DD HH:mm:ss'):'未知',
+        wish:wish?wish.name:'',
+        watched:watched?watched.name:''
+      };
+    },
+    /** 解析 CSV 文本为记录数组（复用 buildRecord，不改动当前数据） */
+    parseCsvRecords(text){
+      const rows=this.parseCSV ? this.parseCSV(text) : null;
+      if(!rows||rows.length<2) return [];
+      const head=rows[0].map(h=>h.trim()), idx=n=>this.csvColIdx(head,n);
+      const out=[];
+      rows.slice(1).forEach(cols=>{
+        const rateIdx=idx('来凿了指数')>=0?idx('来凿了指数'):idx('评分');
+        const rec=this.buildRecord({
+          name:cols[idx('演出名称')], genre:cols[idx('曲种')], genres:cols[idx('曲种标签')],
+          programs:cols[idx('演出剧目')], date:this.normDate(cols[idx('日期时间')]),
+          cities:cols[idx('城市')], theaters:cols[idx('剧场')], troupes:cols[idx('演出团体')], actors:cols[idx('演员')],
+          priceOriginal:cols[idx('原价')], priceActual:cols[idx('实付价')], resalePrice:cols[idx('出票/退票价')],
+          rating:cols[rateIdx], status:cols[idx('状态')], brief:cols[idx('一句话简评')], note:cols[idx('备注')], image:cols[idx('图片URL')],
+          images:cols[idx('票根剧照')], actorScoreText:cols[idx('演员评分')]
+        });
+        if(rec) out.push(rec);
+      });
+      return out;
+    },
+    /** 检测冲突：文件 CSV 与本地数据不一致时弹对比窗口，返回 true 表示已拦截（等待用户选择） */
+    detectCsvConflict(text, file){
+      const localCsv=this.csvText();
+      if(text && text.trim()===localCsv.trim()) return false; // 完全一致，无需提示
+      const fileRecs=this.parseCsvRecords(text);
+      const fileInfo=this.dataSummary(fileRecs, file&&file.lastModified);
+      const localInfo=this.dataSummary(this.records, this._localSavedAt||Date.now());
+      // 仅条目数不同即视为有实质差异；条目数相同但内容不同也提示
+      const countDiff=fileInfo.count!==localInfo.count;
+      const contentDiff=text.trim()!==localCsv.trim();
+      if(!countDiff && !contentDiff) return false;
+      this.csvConflict={ fileInfo, localInfo, fileText:text, fileRecs };
+      return true;
+    },
+    /** 用户选择冲突处理方案 */
+    resolveCsvConflict(choice){
+      const c=this.csvConflict; if(!c) return;
+      this.csvConflict=null;
+      if(choice==='cancel'){ this.toast('已跳过本次同步'); return; }
+      if(choice==='file'){ this.applyCsvText(c.fileText); this.csvWriteBack(); this.toast('已采用文件内容'); return; }
+      if(choice==='local'){ this.csvWriteBack(); this.toast('已用浏览器数据覆盖文件'); return; }
+      if(choice==='merge'){ this.applyCsvText(c.fileText); this.csvWriteBack(); this.toast('已合并两边数据'); return; }
     },
     /* ---------- 通知 ---------- */
     async toggleNotify(){
@@ -7514,11 +7771,14 @@ const app = createApp({
     },
     openModal(m){
       this.modal=m; this.modalStack=[];
-      if(m==='data'){ this.clearArmed=false; this.clearConfirmText=''; this.loadSnapshots(); }
       if(m==='settings'){ this.lyricDraft=this.lyrics.join('\n'); this.settingsTab='theme'; }
     },
-    /** 从导航栏最左侧独立入口打开 CSV 自动同步弹窗 */
-    openCsvSync(){ this.mobileMenu=false; this.openModal('csvSync'); },
+    /** 导航栏同步按钮：打开统一数据中心（CSV 同步 / 百度网盘 / 导入导出 / 快照 / 回收站 / 危险操作） */
+    openCsvSync(){ this.mobileMenu=false; this.openDataCenter(); },
+    /** 打开数据中心，默认停在 CSV 同步分类 */
+    openDataCenter(){ this.dcTab='sync'; this.clearArmed=false; this.clearConfirmText=''; this.loadSnapshots(); this.openModal('dataCenter'); },
+    /** 数据中心左栏分类切换 */
+    openDcTab(k){ this.dcTab=k; if(k==='snapshot') this.loadSnapshots(); if(k==='danger'){ this.clearArmed=false; this.clearConfirmText=''; } },
     closeModal(){ this.modal=null; this.editingId=null; this.modalStack=[]; },
     /* ---------- 设置：分类切换与标签库 ---------- */
     openSettingsTab(k){ this.settingsTab=k; },
@@ -7678,6 +7938,58 @@ const app = createApp({
         this.closeModal();
       }
     },
+    /* ---------- 统一返回逻辑（手机手势 / Android 返回键 / APK WebView，参考小红书） ---------- */
+    /** 是否有可回退的 UI 层：弹窗栈 / 当前弹窗 / 详情面板 / 筛选面板 / 抽屉 */
+    hasOverlay(){
+      return !!(this.modal || this.modalStack.length || this.detailId || this.paneOpen || this.showFilters || this.mobileMenu || this.cardSetOpen || this.selectMode || this.csvConflict);
+    },
+    /** 统一回退：按最上层优先逐级关闭。返回 true 表示消费了这次返回 */
+    handleBack(){
+      if(this.confirmDialog && this.confirmDialog.show){ this.cancelConfirm(); return true; }
+      if(this.csvConflict){ this.csvConflict=null; return true; }
+      if(this.modalStack.length){ this.backModal(); return true; }
+      if(this.modal){ this.closeModal(); return true; }
+      if(this.mobileMenu){ this.mobileMenu=false; return true; }
+      if(this.cardSetOpen){ this.cardSetOpen=false; return true; }
+      if(this.selectMode){ this.selectMode=false; this.selectedIds=[]; return true; }
+      if(this.showFilters){ this.showFilters=false; return true; }
+      if(this.paneOpen || this.paneDetail){ this.resetPane(); return true; }
+      if(this.detailId){ this.detailId=null; return true; }
+      return false;
+    },
+    /** 左边缘右滑手势（iOS/Android 返回）：仅当从屏幕左侧 ~28px 内起滑且水平位移 > 70px 时触发回退 */
+    onBackTouchStart(e){
+      const t=e.touches&&e.touches[0]; if(!t) return;
+      this._backTouch={ x:t.clientX, y:t.clientY, edge:t.clientX<=30, t:Date.now() };
+    },
+    onBackTouchEnd(e){
+      const st=this._backTouch; this._backTouch=null;
+      if(!st || !st.edge || !e.changedTouches||!e.changedTouches[0]) return;
+      const t=e.changedTouches[0], dx=t.clientX-st.x, dy=t.clientY-st.y;
+      if(dx>70 && Math.abs(dy)<50 && (Date.now()-st.t)<600){
+        if(this.handleBack()){ e.preventDefault && e.preventDefault(); }
+      }
+    },
+    /** 覆盖层出现时压一条 history 状态；用标记避免重复压栈 */
+    syncBackState(){
+      if(this.hasOverlay()){
+        if(!this._backStatePushed){ this._backStatePushed=true; this.pushBackState(); }
+      }else{
+        this._backStatePushed=false;
+      }
+    },
+    /** History 桥接：有覆盖层时压一条状态，Android 返回键触发 popstate 时回退而不退出应用 */
+    pushBackState(){
+      try{ history.pushState({kx:1},''); }catch(e){}
+    },
+    onPopState(){
+      if(this.hasOverlay()){
+        if(this.handleBack()) this.pushBackState(); // 重新压栈，保证下次返回仍被拦截
+      }else{
+        // 无覆盖层：交还给浏览器（退出页面）
+        try{ history.back(); }catch(e){}
+      }
+    },
     toast(msg){ this.toastMsg=msg; clearTimeout(this._tt); this._tt=setTimeout(()=>this.toastMsg='',2200); },
     scrollToTop(){ window.scrollTo({top:0,behavior:'smooth'}); },
     /* ---------- 统计图表 ---------- */
@@ -7712,7 +8024,7 @@ const app = createApp({
       const txt=getComputedStyle(document.body).color, grid=getComputedStyle(document.documentElement).getPropertyValue('--border').trim()||'#DED4C3';
       const accent=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#C91F37';
       Chart.defaults.color=txt; Chart.defaults.font.family='system-ui';
-      const rs=this.records;
+      const rs=this.statRangeRecords;
       const gMap={}; rs.forEach(r=>this.genresOf(r).forEach(g=>{ gMap[g]=(gMap[g]||0)+1; }));
       const gk=Object.keys(gMap);
       chartInstances.g=new Chart(canvases.chGenre,{type:'pie',data:{labels:gk,datasets:[{data:gk.map(k=>gMap[k]),
@@ -7745,6 +8057,8 @@ const app = createApp({
     window._kanxiqu = this; // 调试钩子：控制台可访问应用实例
     this.loadPalette();
     this.loadData();
+    this.syncBodyLock();
+    document.body.classList.toggle('card-mode', this.listMode==='card');
     this.loadCardPrefs();
     this.loadCsvPrefs();
     this.loadTrashCfg();
@@ -7760,6 +8074,9 @@ const app = createApp({
     document.addEventListener('click',this.onDocClick);
     document.addEventListener('mousedown',this.onDocMouseDown);
     document.addEventListener('keydown',this.onDocKeyDown);
+    // 手机/Android 返回键与 APK WebView：拦截 popstate，优先回退 UI 覆盖层
+    this._onPop=()=>this.onPopState();
+    window.addEventListener('popstate',this._onPop);
     this._onScroll=()=>{ this.showTopBtn = (window.scrollY||document.documentElement.scrollTop||0) > 320; };
     window.addEventListener('scroll',this._onScroll,{passive:true});
     // 任意滚动容器滚动时收起固定定位的三点菜单，避免菜单悬空错位
@@ -7782,7 +8099,7 @@ const app = createApp({
     // 启动后延迟扫描回收站超期记录（避开图片迁移提示窗口）
     setTimeout(()=>this.checkExpiredTrash(),2600);
   },
-  beforeUnmount(){ clearInterval(this._lyricTimer); clearInterval(this._clock); clearTimeout(this._csvWriteTimer); clearTimeout(this._tagBlurTimer); if(this._stickyRO) this._stickyRO.disconnect(); document.removeEventListener('click',this.onDocClick); document.removeEventListener('mousedown',this.onDocMouseDown); document.removeEventListener('keydown',this.onDocKeyDown); document.removeEventListener('scroll',this._onAnyScroll,{capture:true}); window.removeEventListener('scroll',this._onScroll); window.removeEventListener('resize',this.onViewportResize); }
+  beforeUnmount(){ clearInterval(this._lyricTimer); clearInterval(this._clock); clearTimeout(this._csvWriteTimer); clearTimeout(this._tagBlurTimer); if(this._stickyRO) this._stickyRO.disconnect(); document.removeEventListener('click',this.onDocClick); document.removeEventListener('mousedown',this.onDocMouseDown); document.removeEventListener('keydown',this.onDocKeyDown); document.removeEventListener('scroll',this._onAnyScroll,{capture:true}); window.removeEventListener('scroll',this._onScroll); window.removeEventListener('resize',this.onViewportResize); window.removeEventListener('popstate',this._onPop); }
 });
 
 app.component('star-rate', StarRate);
