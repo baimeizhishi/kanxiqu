@@ -2501,7 +2501,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <div class="set-side">
       <div class="set-side-hd">数据同步</div>
       <button :class="{on:dcTab==='sync'}" @click="openDcTab('sync')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M4 8h12m0 0-3-3m3 3-3 3M20 16H8m0 0 3-3m-3 3 3 3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>本地 CSV 同步</span></button>
-      <button :class="{on:dcTab==='baidu'}" @click="openDcTab('baidu')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M7 18a4 4 0 01-.5-7.97A6 6 0 0118 11a3.5 3.5 0 01-.5 7H7z" stroke-linecap="round" stroke-linejoin="round"/></svg><span>百度网盘</span><span class="ml-auto text-[.6rem] px-1 rounded" style="background:var(--accent-soft);color:var(--accent)">即将推出</span></button>
+      <button :class="{on:dcTab==='baidu'}" @click="openDcTab('baidu')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M7 18a4 4 0 01-.5-7.97A6 6 0 0118 11a3.5 3.5 0 01-.5 7H7z" stroke-linecap="round" stroke-linejoin="round"/></svg><span>云端数据同步</span><span class="ml-auto text-[.6rem] px-1 rounded" style="background:var(--accent-soft);color:var(--accent)">制作中</span></button>
       <div class="set-side-hd" style="padding-top:1rem">导入 / 导出</div>
       <button :class="{on:dcTab==='io'}" @click="openDcTab('io')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>导出与备份</span></button>
       <button :class="{on:dcTab==='ai'}" @click="openDcTab('ai')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3zM18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8L18 15z" stroke-linecap="round" stroke-linejoin="round"/></svg><span>AI 一键导入</span></button>
@@ -2534,14 +2534,14 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
           <p class="text-xs muted leading-relaxed">当云端 / 文件数据与本地数据不一致时，会自动弹出对比窗口，显示两边的最后编辑时间、总条目数、最近未观看与刚看完的演出名称，由你决定保留哪一份。</p>
         </div>
       </template>
-      <!-- 百度网盘（草案占位） -->
+      <!-- 云端数据同步（制作中占位） -->
       <template v-else-if="dcTab==='baidu'">
-        <h3 class="serif">百度网盘同步 <span class="text-xs muted">（即将推出）</span></h3>
-        <p class="set-sub">登录后即可把自己的数据自动同步到自己的百度网盘，与本地 CSV 同步互不冲突。功能正在设计中，正式上线前不会改动任何现有数据。</p>
+        <h3 class="serif">云端数据同步 <span class="text-xs muted">（正在制作中）</span></h3>
+        <p class="set-sub">让数据在自己的多个设备之间自动同步，与本地 CSV 同步互不冲突。功能正在制作中，正式上线前不会改动任何现有数据。</p>
         <div class="set-card" style="opacity:.75">
-          <h4>连接百度网盘</h4>
-          <p class="text-xs muted leading-relaxed mb-3">规划中的能力：在此登录百度网盘账号 → 授权应用专属目录 → 每次编辑后自动上传数据快照，多设备间通过网盘互通。</p>
-          <button disabled class="btn-ghost rounded-lg px-3 py-1.5 text-sm" style="opacity:.5;cursor:not-allowed">登录百度网盘（即将推出）</button>
+          <h4>多设备自动同步</h4>
+          <p class="text-xs muted leading-relaxed mb-3">规划中的能力：绑定自己的云端存储 → 每次编辑后自动上传数据快照 → 换设备时自动取回，实现多设备间数据互通。具体接入方式仍在评估中。</p>
+          <button disabled class="btn-ghost rounded-lg px-3 py-1.5 text-sm" style="opacity:.5;cursor:not-allowed">云端数据同步（正在制作中）</button>
         </div>
       </template>
       <!-- 导出与备份 -->
@@ -3392,7 +3392,7 @@ const CHANGELOG_VERSION = 'v26.12.5';
 const CHANGELOG = [
   { ver:'v26.12.5', date:'2026-12-13 22:30', title:'数据中心整合、移动端沉浸体验与统计筛选升级', groups:[
     { name:'新增', lines:[
-      {k:'新增', t:'数据管理全新整合：从设置中独立出来，统一收纳到导航栏「数据同步」按钮打开的数据中心，左栏分类右栏内容——含本地 CSV 同步、百度网盘（即将推出）、导入导出、AI 一键导入、快照恢复、回收站设置与危险操作。'},
+      {k:'新增', t:'数据管理全新整合：从设置中独立出来，统一收纳到导航栏「数据同步」按钮打开的数据中心，左栏分类右栏内容——含本地 CSV 同步、云端数据同步（正在制作中）、导入导出、AI 一键导入、快照恢复、回收站设置与危险操作。'},
       {k:'新增', t:'数据冲突智能提示：同步文件与浏览器数据不一致时自动弹出对比窗口，显示双方最后编辑时间、总条目数、最近未观看与刚看完的演出名称，可选择采用文件 / 保留本地 / 合并 / 暂不处理。'},
       {k:'新增', t:'统计界面新增时间区间选择：全部（迄今）与近三年任意年份，一键作用于总览、曲种分布、剧团 / 城市 / 剧场排行、演员 TOP20、常搭档与全部图表。'},
       {k:'新增', t:'更新日志新增「GitHub 提交反馈」按钮与邮箱 1463644347@qq.com，发现问题可一键反馈。'},
@@ -7773,7 +7773,7 @@ const app = createApp({
       this.modal=m; this.modalStack=[];
       if(m==='settings'){ this.lyricDraft=this.lyrics.join('\n'); this.settingsTab='theme'; }
     },
-    /** 导航栏同步按钮：打开统一数据中心（CSV 同步 / 百度网盘 / 导入导出 / 快照 / 回收站 / 危险操作） */
+    /** 导航栏同步按钮：打开统一数据中心（CSV 同步 / 云端数据同步 / 导入导出 / 快照 / 回收站 / 危险操作） */
     openCsvSync(){ this.mobileMenu=false; this.openDataCenter(); },
     /** 打开数据中心，默认停在 CSV 同步分类 */
     openDataCenter(){ this.dcTab='sync'; this.clearArmed=false; this.clearConfirmText=''; this.loadSnapshots(); this.openModal('dataCenter'); },
