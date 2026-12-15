@@ -737,7 +737,7 @@ mark.hl-q{background:#FFE9A8;color:#6b4b00;border-radius:2px;padding:0 1px}
 /* 双栏详情打开时，添加演出按钮移到左栏右下角，避开面板操作按钮 */
 body.pane-open #fab{opacity:1;pointer-events:auto}
 /* 回到顶部：极简图标 */
-#toTop{position:fixed;right:1.25rem;bottom:5.25rem;z-index:40;width:2.75rem;height:2.75rem;display:flex;align-items:center;justify-content:center;border-radius:9999px;border:1px solid var(--border);background:var(--surface);color:var(--accent);box-shadow:0 6px 20px rgba(0,0,0,.18);transition:opacity .25s,transform .25s}
+#toTop{position:fixed;right:1.25rem;bottom:5.25rem;z-index:40;width:2.75rem;height:2.75rem;display:flex;align-items:center;justify-content:center;border-radius:1rem;border:1px solid var(--border);background:var(--surface);color:var(--accent);box-shadow:0 6px 20px rgba(0,0,0,.18);transition:opacity .25s,transform .25s}
 #toTop:hover{transform:translateY(-2px)}
 .toast{position:fixed;left:50%;bottom:5.5rem;transform:translateX(-50%);z-index:90;background:var(--text);color:var(--bg);padding:.55rem 1.1rem;border-radius:999px;font-size:.85rem;opacity:0;pointer-events:none;transition:opacity .25s,transform .25s}
 .toast.show{opacity:.95;transform:translateX(-50%) translateY(-6px)}
@@ -2607,7 +2607,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="grid sm:grid-cols-2 gap-3">
           <div>
             <label class="lab">粘贴文字信息</label>
-            <textarea class="input text-sm" placeholder="如：2026年11月21日 19:30 杭州蝴蝶剧场 方廷玉艺术专场 《廷亭如玉》 票价320 实付256…" rows="6" v-model="aiText"></textarea>
+            <textarea class="input text-sm" placeholder="如：2026年11月21日 19:30 杭州蝴蝶剧场 方莛玉艺术专场 《莛亭如玉》 票价320 实付256…" rows="6" v-model="aiText"></textarea>
           </div>
           <div>
             <label class="lab">上传图片（票根 / 海报 / 截图，可点击选择或将图片拖到此处）</label>
