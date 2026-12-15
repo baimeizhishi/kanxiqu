@@ -8,7 +8,7 @@
 <script data-page-node-id="8fQtfNeg3GGkdziHacpx23" data-pnid-children="uFqzGalrCrtd9aDMNT18zp">
 /* 构建版本自检：版本变化时以新参数重载一次，绕开浏览器对旧 HTML 的缓存 */
 (function(){
-  var V='v26.12.5';
+  var V='v26.12.6';
   try{
     var u=new URL(location.href);
     if(!u.searchParams.has('__v')){
@@ -1016,9 +1016,29 @@ h1,h2,h3,h4,.serif,.amgr-row-tier,.cal-num-input,.wenkai-title{font-family:var(-
 .btn-ghost,.btn-accent,.tb-btn,.cal-shift,.top-icon-btn,.nav-item,.fab-mini,.row-more,.pane-close,.lyric-icon-btn,.cal-num-input{transition:transform .16s var(--ease),background-color .2s,color .2s,border-color .2s,opacity .2s}
 .btn-ghost:active,.btn-accent:active,.tb-btn:active,.cal-shift:active,.top-icon-btn:active,.nav-item:active,.fab-mini:active{transform:scale(.93)}
 .row-more:active,.pane-close:active{transform:scale(.88)}
-#fab{transition:right .35s cubic-bezier(.22,.75,.25,1),opacity .25s,transform .25s var(--ease)}
-#fab:hover{transform:translateY(-2px) scale(1.03)}
-#fab:active{transform:scale(.95)}
+/* ===== v26.12.6：悬浮圆按钮统一设计 —— 新增演出 / 回到顶部（同一套视觉与动画） ===== */
+#fab,#toTop{
+  border-radius:9999px;border:0;background:var(--accent);color:#fff;
+  box-shadow:0 8px 24px rgba(0,0,0,.22);
+  transition:right .35s cubic-bezier(.22,.75,.25,1),opacity .25s,transform .24s var(--ease),box-shadow .24s var(--ease),background-color .24s;
+}
+#fab{width:3.5rem;height:3.5rem}
+#toTop{width:3rem;height:3rem}
+#fab svg,#toTop svg{transition:transform .26s var(--ease)}
+#fab:hover,#toTop:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 12px 30px rgba(0,0,0,.3)}
+#fab:hover svg{transform:rotate(90deg)}
+#toTop:hover svg{transform:translateY(-2px)}
+#fab:active,#toTop:active{transform:translateY(-1px) scale(.93);box-shadow:0 5px 16px rgba(0,0,0,.2)}
+/* 补齐缺失的悬停交互，统一全站按钮手感（含鼠标略过反馈） */
+.segmented button:hover{color:var(--accent)}
+.chip:not(.on):hover{border-color:var(--accent);color:var(--accent);transform:translateY(-1px)}
+.btn-ghost:hover,.tb-btn:hover{transform:translateY(-1px)}
+.top-icon-btn svg,.lyric-icon-btn svg{transition:transform .2s var(--ease)}
+.top-icon-btn:hover svg,.lyric-icon-btn:hover svg{transform:scale(1.08)}
+.set-item:not(.on):hover{transform:translateX(2px)}
+.nav-add span{transition:transform .2s var(--ease),box-shadow .2s var(--ease)}
+.nav-add:hover span{transform:scale(1.06);box-shadow:0 7px 18px rgba(0,0,0,.24)}
+.nav-add:active span{transform:scale(.9)}
 .nm-cell:hover .nm-poster,.cal-cell.poster:hover .poster-img,.row-poster,.show-cover img{will-change:transform}
 /* ===== v26.12.2：表头排序栏已移除；列表 / 卡片内容只在自身框选区域内滚动，超出部分裁剪，上方导航 / 戏词 / 工具栏不与滚动内容重叠 ===== */
 @media(min-width:768px){
@@ -3315,7 +3335,7 @@ achA('prov5','places','跨省巡演','看过 5 个省份的演出',5,'<circle cx
 achA('city10','places','十城掠影','去过 10 个城市看戏',10,'<circle cx="12" cy="12" r="8.6"/><path d="M15.8 8.2l-2.1 5.5-5.5 2.1 2.1-5.5z"/><circle cx="12" cy="12" r=".8"/>',c=>achDistinct(c.w,r=>c.tg(r,'cities'),10)),
 achA('th10','places','剧场百晓生','去过 10 个不同剧场',10,'<path d="M9 4.5 4.5 6v13.5L9 17.5l6 2 4.5-1.5V4.5L15 6z"/><path d="M9 4.5v13M15 6v13.5"/>',c=>achDistinct(c.w,r=>c.tg(r,'theaters'),10)),
 achA('cityAgain','places','回访之城','同一个城市累计看戏 10 次',10,'<path d="M12 21s-6-5-6-9.4A6 6 0 0118 11.6C18 16 12 21 12 21z"/><path d="M10 11.3a2.1 2.1 0 013.7-.9M14 12.7a2.1 2.1 0 01-3.7.9"/><path d="M10 9.4v1.9h1.9M14 14.6v-1.9h-1.9"/>',c=>achPerKey(c.w,r=>c.tg(r,'cities'),10)),
-achA('prov10','places','半壁江山','看过 10 个省份的演出',10,'<path d="M4.5 16.5a7.5 7.5 0 0115 0"/><path d="M12 16.5V8.2M12 16.5 8.2 10.3M12 16.5l3.8-6.2"/><path d="M4.5 16.5h15"/>',c=>achDistinct(c.w,r=>c.provOf(r),10)),
+achA('prov10','places','十省踏遍','看过 10 个省份的演出',10,'<path d="M4.5 16.5a7.5 7.5 0 0115 0"/><path d="M12 16.5V8.2M12 16.5 8.2 10.3M12 16.5l3.8-6.2"/><path d="M4.5 16.5h15"/>',c=>achDistinct(c.w,r=>c.provOf(r),10)),
 /* ---- 观演习惯 ---- */
 achA('early','habits','早鸟票','看过中午 12 点前开演的场',1,'<path d="M4 16.5h16M6.5 13a5.5 5.5 0 0111 0M12 3.5v3M5 6.8l1.7 1.7M19 6.8l-1.7 1.7"/>',c=>{ const r=c.w.find(x=>{const t=c.t(x);return t&&t<'12:00';}); return r?{cur:1,date:c.d(r)}:{cur:0,date:null}; }),
 achA('owl','habits','夜猫子','看过 21:30 后开演的场',1,'<path d="M20 13.6A8 8 0 1110.4 4 6.5 6.5 0 0020 13.6z"/>',c=>{ const r=c.w.find(x=>{const t=c.t(x);return t&&t>='21:30';}); return r?{cur:1,date:c.d(r)}:{cur:0,date:null}; }),
@@ -3377,7 +3397,7 @@ achA('eggHop','egg','转场大师','同一天在不同剧场连看 2 场',2,'<pa
 achA('eggCityTaste','egg','一城百味','同一城市看过 5 种不同曲种',5,'<path d="M5 20V6l7-2v16M12 20V9l7 3v8"/><path d="M3 20h18"/>',c=>{ const map={}; let date=null; for(const r of c.w){ for(const city of c.tg(r,'cities')){ (map[city] ||= new Set()); for(const g of c.gOf(r)){ map[city].add(g); if(map[city].size>=5&&!date) date=c.d(r); } } } let best=0; for(const k in map) best=Math.max(best,map[k].size); return {cur:Math.min(best,5),date}; }),
 achA('eggRegular','egg','包场常客','同一剧场连续 3 场观演',3,'<path d="M6 11.5V7a3 3 0 013-3h6a3 3 0 013 3v4.5"/><path d="M4.5 13.5a2 2 0 014 0v1.5h7v-1.5a2 2 0 014 0v3a3 3 0 01-3 3h-9a3 3 0 01-3-3z"/>',c=>{ let run=1,best=1,date=null; for(let i=1;i<c.w.length;i++){ const prev=new Set(c.tg(c.w[i-1],'theaters')), cur=c.tg(c.w[i],'theaters'); if(cur.some(x=>prev.has(x))){ run++; if(run>best)best=run; if(run>=3&&!date) date=c.d(c.w[i]); } else run=1; } return {cur:Math.min(best,3),date}; }),
 achA('eggLongName','egg','拗口戏名征服者','看过戏名 10 个字以上的演出',1,'<circle cx="12" cy="12" r="8.8"/><text x="12" y="15.6" text-anchor="middle" font-size="9" font-weight="bold" fill="currentColor" stroke="none" font-family="serif">名</text>',c=>{ const r=c.w.find(x=>[...String(x.name||'')].length>=10); return r?{cur:1,date:c.d(r)}:{cur:0,date:null}; },true),
-achA('eggTroupe20','egg','百团斩','看过 20 个不同剧团',20,'<path d="M6 21V4"/><path d="M6 5c3-1.5 6 1.5 9 0v6c-3 1.5-6-1.5-9 0"/>',c=>achDistinct(c.w,r=>c.tg(r,'troupes'),20)),
+achA('eggTroupe20','egg','百团结缘','看过 20 个不同剧团',20,'<path d="M6 21V4"/><path d="M6 5c3-1.5 6 1.5 9 0v6c-3 1.5-6-1.5-9 0"/>',c=>achDistinct(c.w,r=>c.tg(r,'troupes'),20)),
 achA('eggCrowd8','egg','人山人海','单场参演演员 8 位以上',1,'<circle cx="7" cy="9.5" r="2"/><circle cx="12" cy="8" r="2.2"/><circle cx="17" cy="9.5" r="2"/><path d="M3.5 18.5a3.5 3.5 0 017 0M8.5 18.5a3.5 3.5 0 017 0M13.5 18.5a3.5 3.5 0 017 0"/>',c=>{ const r=c.w.find(x=>(x.actors||[]).length>=8); return r?{cur:1,date:c.d(r)}:{cur:0,date:null}; },true),
 achA('eggRateStreak','egg','分分必较','连续 10 场都打了来凿了指数',10,'<path d="M12 4l2.2 4.7 5.2.7-3.8 3.6.9 5.1L12 15.6l-4.5 2.5.9-5.1L4.6 9.4l5.2-.7z"/><path d="M16.5 18.5l1.6 1.6 2.8-3.2"/>',c=>{ let run=0,best=0,date=null; for(const r of c.w){ if(c.num(r.rating)!==0){ run++; if(run>best)best=run; if(run>=10&&!date) date=c.d(r); } else run=0; } return {cur:Math.min(best,10),date}; }),
 achA('eggPhoto5','egg','晒票狂魔','单条记录存过 5 张以上图片',5,'<rect x="6" y="7" width="12" height="12" rx="1.5"/><path d="M8.5 7L10 4h8.5A1.5 1.5 0 0120 5.5V15"/><circle cx="10" cy="11" r="1.1"/><path d="M6.5 17l3-2.5 3 3 2-1.5 3.5 3"/>',c=>{ const r=c.w.find(x=>(x.image?1:0)+(x.images||[]).length>=5); return r?{cur:5,date:c.d(r)}:{cur:Math.max(...c.w.map(x=>(x.image?1:0)+(x.images||[]).length),0),date:null}; },true),
@@ -3388,8 +3408,17 @@ achA('eggAge3','egg','戏龄三年','首场观演距今满 3 周年',3,'<circle 
 achA('eggRich','egg','一掷千金','单场花费超过 ¥1000',1,'<path d="M4.5 15.5h15c0 2.5-2.5 4-7.5 4s-7.5-1.5-7.5-4z"/><path d="M7 15.5c0-4 2-6.5 5-6.5s5 2.5 5 6.5"/><path d="M18.5 4.5l.9 1.8M20.3 6.3l-1.8.9"/>',c=>{ const r=c.w.find(x=>c.cost(x)>1000); return r?{cur:1,date:c.d(r)}:{cur:0,date:null}; },true),
 ];
 
-const CHANGELOG_VERSION = 'v26.12.5';
+const CHANGELOG_VERSION = 'v26.12.6';
 const CHANGELOG = [
+  { ver:'v26.12.6', date:'2026-12-15 21:50', title:'视图返回定位修正与按钮交互统一', groups:[
+    { name:'修正', lines:[
+      {k:'修正', t:'修复从统计 / 成就页下滑一段后返回列表，左侧搜索筛选工具栏位置偏上的问题：切换回列表时归零页面滚动并重新测量 sticky 偏移，保证工具栏回到正确位置。'},
+    ]},
+    { name:'优化', lines:[
+      {k:'优化', t:'统一右下角「添加演出」与「回到顶部」两个悬浮按钮的视觉与动画：均为主题色圆形按钮、一致阴影，鼠标悬停统一上浮放大、点击回弹，图标同步微动。'},
+      {k:'优化', t:'补齐全站按钮的悬停交互动画：分段控件、筛选标签、工具栏按钮、数据中心菜单项与移动端导航按钮新增鼠标略过反馈，整体手感更统一。'},
+    ]},
+  ]},
   { ver:'v26.12.5', date:'2026-12-13 22:30', title:'数据中心整合、移动端沉浸体验与统计筛选升级', groups:[
     { name:'新增', lines:[
       {k:'新增', t:'数据管理全新整合：从设置中独立出来，统一收纳到导航栏「数据同步」按钮打开的数据中心，左栏分类右栏内容——含本地 CSV 同步、云端数据同步（正在制作中）、导入导出、AI 一键导入、快照恢复、回收站设置与危险操作。'},
@@ -6384,7 +6413,18 @@ const app = createApp({
       if(done){ this.saveData(); this.toast('已自动压缩 '+done+' 张历史图片，本地存储更轻松'); }
     },
     /* ---------- 视图 / 日历 ---------- */
-    switchView(v){ this.view=v; this.mobileMenu=false; this.cardSetOpen=false; if(v!=='list'&&this.paneOpen) this.closePane(); if(v==='dashboard') this.scheduleCharts(); },
+    switchView(v){
+      const prev=this.view;
+      this.view=v; this.mobileMenu=false; this.cardSetOpen=false;
+      if(v!=='list'&&this.paneOpen) this.closePane();
+      if(v==='dashboard') this.scheduleCharts();
+      // 统计 / 成就等页面允许整页滚动；切回列表（body 锁定、改为容器内部滚动）前须归零 window 滚动，
+      // 否则残留的 scrollY 会让 sticky 工具栏与左栏按旧滚动位置测量，出现「方框偏上」错位。
+      if(v==='list' && prev!=='list'){
+        window.scrollTo(0,0);
+        this.$nextTick(()=>this.$nextTick(()=>this.updatePaneTop()));
+      }
+    },
     openMobileItem(k){
       this.mobileMenu=false;
       if(k==='list'){ this.switchView('list'); return; }
