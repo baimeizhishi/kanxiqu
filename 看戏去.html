@@ -1016,14 +1016,12 @@ h1,h2,h3,h4,.serif,.amgr-row-tier,.cal-num-input,.wenkai-title{font-family:var(-
 .btn-ghost,.btn-accent,.tb-btn,.cal-shift,.top-icon-btn,.nav-item,.fab-mini,.row-more,.pane-close,.lyric-icon-btn,.cal-num-input{transition:transform .16s var(--ease),background-color .2s,color .2s,border-color .2s,opacity .2s}
 .btn-ghost:active,.btn-accent:active,.tb-btn:active,.cal-shift:active,.top-icon-btn:active,.nav-item:active,.fab-mini:active{transform:scale(.93)}
 .row-more:active,.pane-close:active{transform:scale(.88)}
-/* ===== v26.12.6：悬浮圆按钮统一设计 —— 新增演出 / 回到顶部（同一套视觉与动画） ===== */
+/* ===== 悬浮按钮统一设计 —— 新增演出 / 回到顶部（同一套圆角矩形视觉与动画） ===== */
 #fab,#toTop{
-  border-radius:9999px;border:0;background:var(--accent);color:#fff;
+  width:3.5rem;height:3.5rem;border-radius:1rem;border:0;background:var(--accent);color:#fff;
   box-shadow:0 8px 24px rgba(0,0,0,.22);
   transition:right .35s cubic-bezier(.22,.75,.25,1),opacity .25s,transform .24s var(--ease),box-shadow .24s var(--ease),background-color .24s;
 }
-#fab{width:3.5rem;height:3.5rem}
-#toTop{width:3rem;height:3rem}
 #fab svg,#toTop svg{transition:transform .26s var(--ease)}
 #fab:hover,#toTop:hover{transform:translateY(-3px) scale(1.05);box-shadow:0 12px 30px rgba(0,0,0,.3)}
 #fab:hover svg{transform:rotate(90deg)}
@@ -2005,12 +2003,12 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 <!--pnid:Iz5afDkf71rRqQMSiFHTLF--><!-- 回到顶部 -->
 <Transition data-page-node-id="pOiZF2BsOMoXt3jkDdO5lf" name="fade">
   <button data-page-node-id="7jw4J054WZdYzEyYsWgHYj" @click="scrollToTop" aria-label="回到顶部" id="toTop" title="回到顶部" v-if="showTopBtn">
-    <svg data-page-node-id="w2xQyHu6ZcosJaJj5v0KEH" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path data-page-node-id="mpG4l712XKbAjAGzDIiBBM" d="M12 19.5V4.5m0 0l-6 6m6-6l6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <svg data-page-node-id="w2xQyHu6ZcosJaJj5v0KEH" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="mpG4l712XKbAjAGzDIiBBM" d="M12 19.5V4.5m0 0l-6 6m6-6l6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
 </Transition>
 
 <!--pnid:fLQELT8njhbp0E4Q0fVmZu--><!-- 右下角 FAB -->
-<button data-page-node-id="dAVFbEsmRKWSM5KhvLb2Y5" @click="openForm()" class="btn-accent rounded-full w-14 h-14 flex items-center justify-center" id="fab" title="添加演出" aria-label="添加演出">
+<button data-page-node-id="dAVFbEsmRKWSM5KhvLb2Y5" @click="openForm()" class="btn-accent flex items-center justify-center" id="fab" title="添加演出" aria-label="添加演出">
   <svg data-page-node-id="Y8jFCoKBf5kDGqJWjjQ9jA" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path data-page-node-id="PswB6GNbbeq2wHkR4sMnBh" d="M12 4.5v15m7.5-7.5h-15" stroke-linecap="round" stroke-linejoin="round"/></svg>
 </button>
 
