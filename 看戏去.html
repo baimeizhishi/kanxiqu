@@ -974,6 +974,9 @@ h1,h2,h3,h4,.serif,.amgr-row-tier,.cal-num-input,.wenkai-title{font-family:var(-
 .top-icon-btn:hover,.cal-cell:hover,.cal-shift:hover,.actor-row-ico:hover,.amgr-actor-row:hover,
 .amgr-overall-q:hover,.tag-cat.on,.tag-color-dot:hover,.img-add:hover,.select-box:hover,
 .select-box.on,.input:focus,.cal-num-input:focus,.money:hover,.amgr-chip{border-color:var(--border)!important}
+/* 输入框：未编辑时保留浅色边框，点击编辑后切换为深色边框 */
+.input{border-color:color-mix(in srgb,var(--text) 22%,var(--surface))!important}
+.input:focus{border-color:var(--text)!important}
 .cal-cell.sel,.show-row[style*="outline"],.show-card[style*="outline"]{outline-color:var(--border)!important}
 .star-sign,.star-sign-ro{color:var(--rating-color)!important}
 .star-sign.neg,.star-sign-ro{color:color-mix(in srgb,#5E7FA6 62%,var(--muted))!important}
