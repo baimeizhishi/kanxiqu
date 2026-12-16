@@ -643,9 +643,9 @@ mark.hl-q{background:#FFE9A8;color:#6b4b00;border-radius:2px;padding:0 1px}
 .set-main>.set-sub{margin:.35rem 0 1.1rem;font-size:.72rem;color:var(--muted);line-height:1.6}
 .set-card{background:var(--surface-2);border-radius:13px;padding:1rem;margin-bottom:.9rem}
 .set-card h4{margin:0 0 .6rem;font-size:.85rem;font-weight:600;color:var(--accent);display:flex;align-items:center;gap:.4rem}
-/* 开演提醒 · 闹钟式多选列表 */
-.alarm-list{display:grid;gap:.4rem;grid-template-columns:repeat(auto-fill,minmax(170px,1fr))}
-.alarm-row{display:flex;align-items:center;gap:.5rem;padding:.5rem .65rem;border-radius:10px;background:var(--surface);cursor:pointer;user-select:none;transition:background var(--fast) var(--ease),color var(--fast) var(--ease)}
+/* 开演提醒 · 闹钟式多选列表（竖排列表） */
+.alarm-list{display:flex;flex-direction:column;gap:.32rem}
+.alarm-row{display:flex;align-items:center;gap:.65rem;padding:.45rem .75rem;border-radius:10px;background:var(--surface);cursor:pointer;user-select:none;transition:background var(--fast) var(--ease),color var(--fast) var(--ease)}
 .alarm-row:hover{background:var(--accent-soft)}
 .alarm-row.is-on{background:var(--accent-soft);color:var(--accent)}
 .alarm-row.is-on .alarm-sub{color:var(--accent);opacity:.78}
@@ -2727,7 +2727,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
           <div class="alarm-list">
             <label class="alarm-row" v-for="t in remindTimeOptions" :key="t.h" :class="{'is-on':remindCfg.times.includes(t.h)}">
               <input type="checkbox" class="alarm-check" :value="t.h" v-model="remindCfg.times" @change="onRemindTimesChange" :disabled="remindBusy">
-              <span class="text-sm">{{ t.label }}</span>
+              <span class="text-sm flex-1">{{ t.label }}</span>
             </label>
           </div>
           <div class="text-xs muted mt-2">像闹钟一样可同时勾选多个时间点：每到所选时间点各提醒一次（例如同时选「提前 1 天」和「提前 1 小时」）。</div>
