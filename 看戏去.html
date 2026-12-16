@@ -8,7 +8,7 @@
 <script data-page-node-id="8fQtfNeg3GGkdziHacpx23" data-pnid-children="uFqzGalrCrtd9aDMNT18zp">
 /* 构建版本自检：版本变化时以新参数重载一次，绕开浏览器对旧 HTML 的缓存 */
 (function(){
-  var V='v26.12.6';
+  var V='v26.12.8';
   try{
     var u=new URL(location.href);
     if(!u.searchParams.has('__v')){
@@ -1018,7 +1018,7 @@ h1,h2,h3,h4,.serif,.amgr-row-tier,.cal-num-input,.wenkai-title{font-family:var(-
 .row-more:active,.pane-close:active{transform:scale(.88)}
 /* ===== 悬浮按钮统一设计 —— 新增演出 / 回到顶部（同一套圆角矩形视觉与动画） ===== */
 #fab,#toTop{
-  width:3.5rem;height:3.5rem;border-radius:1rem;border:0;background:var(--accent);color:#fff;
+  width:3.5rem;height:3.5rem;border-radius:var(--r)!important;border:0;background:var(--accent);color:#fff;
   box-shadow:0 8px 24px rgba(0,0,0,.22);
   transition:right .35s cubic-bezier(.22,.75,.25,1),opacity .25s,transform .24s var(--ease),box-shadow .24s var(--ease),background-color .24s;
 }
@@ -1102,9 +1102,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <button data-page-node-id="qnQ8BIGEwAmbUzuUvDDJQP" @click="openActorMgr" aria-label="演员档案" class="top-icon-btn" title="演员档案（按院团分组 / 六维画像 / 参演记录）">
       <svg data-page-node-id="HaunBoRON84K4esPTxcQnP" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path data-page-node-id="JFXzDLZO5qRwpG4owvULNy" d="M12 4.75a3.75 3.75 0 100 7.5 3.75 3.75 0 000-7.5zM4.5 20.25a7.5 7.5 0 0115 0" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
-    <button data-page-node-id="CSIugAHvLKhJG1eZEO1u2J" :title="notifyState==='granted'?'演出提醒已开启':'开启演出前一天浏览器提醒'" @click="toggleNotify" aria-label="提醒" class="top-icon-btn relative">
-      <svg data-page-node-id="S4R3iTaTogGJWv43ehPIAE" :style="notifyState==='granted'?'color:var(--accent)':''" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path data-page-node-id="XRELxLlwQvqEgYA3PVBQ7L" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span data-page-node-id="lkZiwjE4rlqxE0Ni958Z9j" class="absolute top-1 right-1 w-2 h-2 rounded-full" v-if="notifyState==='granted'" style="background:var(--accent)"></span>
+    <button data-page-node-id="CSIugAHvLKhJG1eZEO1u2J" :title="notifyState==='granted'||remindCfg.email?'开演提醒（邮件 / 浏览器）已设置':'开演提醒设置'" @click="openReminder" aria-label="提醒" class="top-icon-btn relative">
+      <svg data-page-node-id="S4R3iTaTogGJWv43ehPIAE" :style="(notifyState==='granted'||remindCfg.email)?'color:var(--accent)':''" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path data-page-node-id="XRELxLlwQvqEgYA3PVBQ7L" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span data-page-node-id="lkZiwjE4rlqxE0Ni958Z9j" class="absolute top-1 right-1 w-2 h-2 rounded-full" v-if="notifyState==='granted'||remindCfg.email" style="background:var(--accent)"></span>
     </button>
     <!--pnid:18XFXQQuB9gWg9i9tT0uTR--><!-- 设置按钮（含主题配色 / 戏词） -->
     <button data-page-node-id="wpjp9EntbwqcwfAE0FYmyB" @click="openModal('settings')" aria-label="设置" class="top-icon-btn" title="设置（主题配色 / 戏词）">
@@ -2510,8 +2510,8 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <button @click="closeModal" aria-label="关闭数据中心" class="absolute top-2 right-2 z-10 p-1.5 btn-ghost rounded-lg"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="set-side">
       <div class="set-side-hd">数据同步</div>
-      <button :class="{on:dcTab==='sync'}" @click="openDcTab('sync')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M4 8h12m0 0-3-3m3 3-3 3M20 16H8m0 0 3-3m-3 3 3 3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>本地 CSV 同步</span></button>
-      <button :class="{on:dcTab==='baidu'}" @click="openDcTab('baidu')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M7 18a4 4 0 01-.5-7.97A6 6 0 0118 11a3.5 3.5 0 01-.5 7H7z" stroke-linecap="round" stroke-linejoin="round"/></svg><span>云端数据同步</span><span class="ml-auto text-[.6rem] px-1 rounded" style="background:var(--accent-soft);color:var(--accent)">制作中</span></button>
+      <button :class="{on:dcTab==='sync'}" @click="openDcTab('sync')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M4 8h12m0 0-3-3m3 3-3 3M20 16H8m0 0 3-3m-3 3 3 3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="whitespace-nowrap">本地 CSV 同步</span></button>
+      <button :class="{on:dcTab==='baidu'}" @click="openDcTab('baidu')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M7 18a4 4 0 01-.5-7.97A6 6 0 0118 11a3.5 3.5 0 01-.5 7H7z" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="whitespace-nowrap">云端数据同步</span><span class="ml-auto text-[.6rem] px-1 rounded whitespace-nowrap flex-none" style="background:var(--accent-soft);color:var(--accent)">制作中</span></button>
       <div class="set-side-hd" style="padding-top:1rem">导入 / 导出</div>
       <button :class="{on:dcTab==='io'}" @click="openDcTab('io')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>导出与备份</span></button>
       <button :class="{on:dcTab==='ai'}" @click="openDcTab('ai')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3zM18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8L18 15z" stroke-linecap="round" stroke-linejoin="round"/></svg><span>AI 一键导入</span></button>
@@ -2693,6 +2693,70 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
           </div>
         </div>
       </template>
+    </div>
+  </div>
+</div>
+</Transition>
+
+<!-- ==================== 开演提醒（方案 C：用户自绑邮箱 · 自发自收） ==================== -->
+<Transition name="modal">
+<div @click.self="closeModal" class="fixed inset-0 z-50 flex items-center justify-center p-3" v-if="modal==='reminder'">
+  <div @click="closeModal" class="absolute inset-0" style="background:rgba(0,0,0,.5)"></div>
+  <div class="modal-box set-box relative" style="grid-template-columns:1fr;grid-template-rows:minmax(0,1fr)">
+    <button @click="closeModal" aria-label="关闭开演提醒" class="absolute top-2 right-2 z-10 p-1.5 btn-ghost rounded-lg"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    <div class="set-main">
+      <h3 class="serif">开演提醒</h3>
+      <p class="set-sub">两种提醒方式可同时用：① 浏览器通知——页面开着时，开演前一天弹出提醒；② 邮件自动提醒——关掉网页也能收到，用你自己的邮箱发给自己（自发自收），由 GitHub 每天定时执行，零费用、不备案。</p>
+
+      <div class="set-card">
+        <h4>① 浏览器通知（页面开着时有效）</h4>
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div class="text-xs muted leading-relaxed">状态：<b :style="{color:notifyState==='granted'?'var(--accent)':'#B91C1C'}">{{ notifyState==='granted'?'已开启':(notifyState==='denied'?'已被浏览器拒绝':'未开启') }}</b>。开启后，页面打开期间自动检查明日的演出并弹通知。</div>
+          <button @click="toggleNotify" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">{{ notifyState==='granted'?'重新检查':'开启浏览器提醒' }}</button>
+        </div>
+      </div>
+
+      <div class="set-card">
+        <h4>② 邮件自动提醒（关页也能收到 · 自发自收）</h4>
+        <p class="text-xs muted mb-2">原理：网页生成一份「演出清单」，你把它存进自己 GitHub 仓库的加密变量；GitHub 每天定时读取清单，用你自己的邮箱发一封提醒给你自己。全程不经过本站服务器，授权码只存在你的 GitHub 里。</p>
+        <div class="grid gap-2" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
+          <div>
+            <label class="lab">收件邮箱（发给自己）</label>
+            <input class="input w-full text-sm" type="email" placeholder="you@example.com" v-model.trim="remindCfg.email" @change="saveRemindCfg">
+          </div>
+          <div>
+            <label class="lab">提前几天提醒</label>
+            <select class="input w-full text-sm" v-model.number="remindCfg.days" @change="saveRemindCfg">
+              <option :value="1">提前 1 天</option>
+              <option :value="2">提前 2 天</option>
+              <option :value="3">提前 3 天</option>
+              <option :value="7">提前 7 天</option>
+            </select>
+          </div>
+        </div>
+        <p class="text-xs muted mt-2 mb-2">下面只存「邮箱和提前天数」这类非敏感设置；<b style="color:var(--accent)">邮箱授权码绝不写进网页或本地存储</b>，只在第 ④ 步填进 GitHub。</p>
+        <div class="flex flex-wrap gap-2">
+          <button @click="genRemindData" class="btn-accent rounded-lg px-3 py-1.5 text-sm">生成演出清单</button>
+          <button @click="copyRemindData" class="btn-ghost rounded-lg px-3 py-1.5 text-sm" :disabled="!remindJson">复制清单</button>
+          <button @click="downloadRemindData" class="btn-ghost rounded-lg px-3 py-1.5 text-sm" :disabled="!remindJson">下载 .json</button>
+        </div>
+        <div class="text-xs muted mt-2" v-if="remindJson">
+          清单含 <b style="color:var(--accent)">{{ remindCount }}</b> 场待提醒演出（未观看 / 未取消，且在未来 {{ remindCfg.days }} 天内开演）。每次新增或改动演出后，重新生成并更新 GitHub 里的变量即可，提醒会自动跟着变。
+        </div>
+        <textarea v-if="remindJson" class="input w-full text-[.68rem] mt-2" style="min-height:96px;resize:vertical;font-family:monospace;line-height:1.5" readonly :value="remindJson"></textarea>
+      </div>
+
+      <div class="set-card">
+        <h4>③ 配置步骤（一次配置，长期自动）</h4>
+        <ol class="text-xs muted leading-relaxed" style="padding-left:1.1rem;display:grid;gap:.45rem;list-style:decimal">
+          <li>打开仓库 <a href="https://github.com/baimeizhishi/kanxiqu/settings/secrets/actions" target="_blank" rel="noopener" style="color:var(--accent)">Settings → Secrets and variables → Actions</a>，点「New repository secret」逐个新增下面 5 个变量。</li>
+          <li><b>REMIND_DATA</b>：把第 ② 步生成的清单全文粘贴进来（含场次、日期、收件邮箱、提前天数）。</li>
+          <li><b>MAIL_TO</b>：收件邮箱，填你自己的常用邮箱（与第 ② 步一致）。</li>
+          <li><b>SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS</b>：你邮箱的 SMTP 信息。QQ 邮箱为例：host=<code>smtp.qq.com</code>，port=<code>465</code>，user=你的QQ邮箱，pass=邮箱「设置→账户→POP3/SMTP」里生成的<b>授权码</b>（不是登录密码）。163 邮箱用 <code>smtp.163.com</code> / <code>465</code>。</li>
+          <li>在仓库「Actions」页启用工作流 <code>开演提醒</code>。它每天北京时间 8:00 自动跑，同一场演出只提醒一次；演出时间有变，重新生成清单更新 <code>REMIND_DATA</code> 即可，无需改其它设置。</li>
+        </ol>
+        <p class="text-xs muted mt-2">授权码随时可在邮箱设置里作废，安全由你自己掌控。本站不保存、不上传你的授权码。</p>
+      </div>
     </div>
   </div>
 </div>
@@ -3078,6 +3142,31 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </div>
 </Transition>
 
+<!-- v26.12.7 重复演出检测：同日+同剧场 -->
+<Transition name="modal">
+<div @click.self="dupCancel" class="fixed inset-0 z-[61] flex items-center justify-center p-4" v-if="dupDialog.show">
+  <div @click="dupCancel" class="absolute inset-0" style="background:rgba(0,0,0,.5)"></div>
+  <div class="modal-box card relative w-full sm:max-w-md p-5">
+    <div class="flex items-center justify-between gap-3 mb-3">
+      <h2 class="serif text-lg font-bold">发现可能重复的演出</h2>
+      <button @click="dupCancel" aria-label="关闭" class="p-1.5 btn-ghost rounded-lg"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
+    </div>
+    <p class="text-sm muted mb-3" style="line-height:1.75">检测到同一天、同一剧场已有演出记录。可一键合并信息，或确认这是两场不同演出后仍要新增。</p>
+    <div class="mb-4 flex flex-col gap-2">
+      <div v-for="r in dupDialog.dupList" :key="r.id" class="rounded-lg px-3 py-2 text-sm" style="background:var(--surface-2)">
+        <div class="font-medium">{{ r.name }}</div>
+        <div class="text-xs muted mt-0.5">{{ fmtDate(r.date) }} · {{ (r.theaters||[]).join('、') }}</div>
+      </div>
+    </div>
+    <div class="flex flex-wrap justify-end gap-2">
+      <button @click="dupCancel" class="btn-ghost rounded-lg px-4 py-2 text-sm">取消</button>
+      <button @click="dupForceAdd" class="btn-ghost rounded-lg px-4 py-2 text-sm">仍是两场，继续新增</button>
+      <button @click="dupMerge" class="btn-accent rounded-lg px-4 py-2 text-sm">一键合并信息</button>
+    </div>
+  </div>
+</div>
+</Transition>
+
 <!-- ==================== CSV / 云端数据冲突对比窗口 ==================== -->
 <Transition name="modal">
 <div @click.self="csvConflict=null" class="fixed inset-0 z-[65] flex items-center justify-center p-3" v-if="csvConflict">
@@ -3230,6 +3319,7 @@ const CSV_HEAD_ALIASES = {
 };
 
 const NOTIFY_KEY  = 'opera-tracker-notified';
+const REMIND_KEY  = 'opera-tracker-remind';               // 开演提醒：仅存邮箱与提前天数，绝不存授权码
 const ONBOARD_KEY  = 'opera-tracker-onboard';          // 首次进入教学已读标记
 /* 演员档案六维（雷达图维度与顺序） */
 const ACTOR_DIMS=[{k:'sing',t:'唱念'},{k:'act',t:'做打'},{k:'shape',t:'塑造'},{k:'stage',t:'控场'},{k:'look',t:'扮相'},{k:'manner',t:'态度'}];
@@ -3377,8 +3467,30 @@ achA('eggAge3','egg','戏龄三年','首场观演距今满 3 周年',3,'<circle 
 achA('eggRich','egg','一掷千金','单场花费超过 ¥1000',1,'<path d="M4.5 15.5h15c0 2.5-2.5 4-7.5 4s-7.5-1.5-7.5-4z"/><path d="M7 15.5c0-4 2-6.5 5-6.5s5 2.5 5 6.5"/><path d="M18.5 4.5l.9 1.8M20.3 6.3l-1.8.9"/>',c=>{ const r=c.w.find(x=>c.cost(x)>1000); return r?{cur:1,date:c.d(r)}:{cur:0,date:null}; },true),
 ];
 
-const CHANGELOG_VERSION = 'v26.12.6';
+const CHANGELOG_VERSION = 'v26.12.8';
 const CHANGELOG = [
+  { ver:'v26.12.8', date:'2026-12-16 10:00', title:'开演提醒（自发自收）上线', groups:[
+    { name:'新增', lines:[
+      {k:'新增', t:'导航栏提醒按钮升级为「开演提醒」面板：提供浏览器通知与邮件自动提醒两种方式，可同时使用。'},
+      {k:'新增', t:'邮件提醒采用「自发自收」方案：网页生成待看演出清单（未看 / 未取消、未来数日内开演），存入你自己的 GitHub 加密变量；GitHub 每天定时读取并用你自己的邮箱发给你，关掉网页也能收到，零费用、不备案。'},
+      {k:'新增', t:'提醒面板内置三步配置向导，邮箱授权码只填在 GitHub Secrets、绝不写入网页或本地存储；收件邮箱与提前天数保存在本机，可随时修改。'},
+    ]},
+    { name:'优化', lines:[
+      {k:'优化', t:'待提醒清单支持一键复制或下载为 JSON，新增 / 改动演出后重新生成并更新变量即可，提醒自动跟随最新数据。'},
+    ]},
+  ]},
+  { ver:'v26.12.7', date:'2026-12-16 09:30', title:'智能去重合并、AI 配置记忆与录入手感优化', groups:[
+    { name:'新增', lines:[
+      {k:'新增', t:'重复演出检测：保存同一天、同一剧场的演出时自动提示，可选「一键合并信息」整合两场内容，或确认是两场不同演出后继续新增，防止手滑重复录入。'},
+      {k:'新增', t:'智能合并：JSON 合并导入、CSV 同步与数据中心合并时，自动整合双方互相缺失的信息（剧目、演员、演员评分、剧照海报、备注等）；双方都有且不一致时，自动采用信息更完整、篇幅更长的版本，状态以「已看 / 取消」优先。'},
+    ]},
+    { name:'优化', lines:[
+      {k:'优化', t:'AI 一键导入记住上次使用的服务商预设、模型名称与接口地址，下次打开自动带出；出于安全考虑，API Key 永不写入本地存储，每次使用需重新填写。'},
+      {k:'优化', t:'本地 CSV 自动同步：每次数据变更后自动写回；导入完成后立即同步；写回前读取文件内容并与本地数据智能合并，避免覆盖文件中已有的相似演出。'},
+      {k:'优化', t:'右下角「添加演出」与「回到顶部」按钮统一为较小圆角弧度；回到顶部按钮兼容列表页内部滚动，下滑后正常出现并回到顶部。'},
+      {k:'优化', t:'数据中心左侧「云端数据同步 / 制作中」与「本地 CSV 同步」文案不再换行断字，正常单行显示。'},
+    ]},
+  ]},
   { ver:'v26.12.6', date:'2026-12-15 21:50', title:'视图返回定位修正与按钮交互统一', groups:[
     { name:'修正', lines:[
       {k:'修正', t:'修复从统计 / 成就页下滑一段后返回列表，左侧搜索筛选工具栏位置偏上的问题：切换回列表时归零页面滚动并重新测量 sticky 偏移，保证工具栏回到正确位置。'},
@@ -3907,6 +4019,72 @@ const pickGenres = (...vals) => {
   for(const v of vals){ const arr=splitGenres(v); if(arr.length) return arr; }
   return ['其他'];
 };
+/* ===== v26.12.7 记录合并：整合互补信息，双方都有且不同时取更全版本 ===== */
+const _uniqArr=(...vals)=>{
+  const out=[];
+  vals.forEach(v=>{ const arr=Array.isArray(v)?v:splitGenres(v); arr.forEach(x=>{ const s=String(x??'').trim(); if(s&&!out.includes(s)) out.push(s); }); });
+  return out;
+};
+/** 标量取值：优先非空更长，长度相同取 updatedAt 更新方；status 特殊——「已看/取消」优先于「未观看」 */
+const _richPick=(a,b,ka,kb,ra,rb,opt)=>{
+  const va=a&&a[ka], vb=b&&b[kb];
+  const ea=va===undefined||va===null||va===''||va===0, eb=vb===undefined||vb===null||vb===''||vb===0;
+  if(ea&&eb) return va;
+  if(ea) return vb;
+  if(eb) return va;
+  if(opt&&opt.status){
+    const rank={ '已看':3,'取消':2,'已取消':2,'未观看':1 };
+    const ra2=rank[String(va)]||1, rb2=rank[String(vb)]||1;
+    if(ra2!==rb2) return ra2>rb2?va:vb;
+  }
+  if(String(va)===String(vb)) return va;
+  const la=String(va).length, lb=String(vb).length;
+  if(la!==lb) return la>lb?va:vb;
+  return ((ra||0)>=(rb||0))?va:vb;
+};
+/**
+ * 合并两条演出记录：a 为主（保留 id/createdAt），b 为补充。
+ * - 数组类（曲种/剧目/城市/剧场/团体/演员/剧照）取并集
+ * - 演员评分合并，同名取非零且 updatedAt 更新方
+ * - 标量互补；双方都有且不同时按「更全/更长/更新」择优
+ * - status：已看/取消 覆盖 未观看
+ */
+const mergeRecordsPreferRich=(a,b)=>{
+  if(!a) return b; if(!b) return a;
+  const ra=thisNum(a.updatedAt), rb=thisNum(b.updatedAt);
+  const out={...a};
+  out.genres=_uniqArr(a.genres,a.genre,b.genres,b.genre);
+  if(!out.genres.length) out.genres=['其他'];
+  out.genre=out.genres[0];
+  out.programs=_uniqArr(a.programs,b.programs);
+  out.cities=_uniqArr(a.cities,a.city,b.cities,b.city);
+  out.theaters=_uniqArr(a.theaters,a.theater,b.theaters,b.theater);
+  out.troupes=_uniqArr(a.troupes,b.troupes);
+  out.actors=_uniqArr(a.actors,b.actors);
+  out.images=_uniqArr(a.images,b.images);
+  const sc={...(a.actorScores||{})};
+  for(const k in (b.actorScores||{})){
+    const va=sc[k], vb=b.actorScores[k];
+    if(va===undefined||thisNum(va)===0) sc[k]=vb;
+    else if(thisNum(vb)!==0 && rb>ra) sc[k]=vb;
+  }
+  out.actorScores=sc;
+  out.name=_richPick(a,b,'name','name',ra,rb);
+  out.date=_richPick(a,b,'date','date',ra,rb);
+  out.image=_richPick(a,b,'image','image',ra,rb);
+  out.brief=_richPick(a,b,'brief','brief',ra,rb);
+  out.note=_richPick(a,b,'note','note',ra,rb);
+  out.extrasNote=_richPick(a,b,'extrasNote','extrasNote',ra,rb);
+  out.status=_richPick(a,b,'status','status',ra,rb,{status:true});
+  ['priceOriginal','priceActual','resalePrice','rating'].forEach(k=>{ out[k]=_richPick(a,b,k,k,ra,rb); });
+  out.rating=thisNum(out.rating);
+  const ex={...(a.extras||{})};
+  for(const k in (b.extras||{})){ if(!thisNum(ex[k]) && thisNum(b.extras[k])) ex[k]=b.extras[k]; }
+  if(Object.keys(ex).length) out.extras=ex;
+  out.updatedAt=Math.max(ra,rb)||Date.now();
+  return out;
+};
+function thisNum(v){ const n=parseFloat(v); return isFinite(n)?n:0; }
 /* AI 一键导入：内置 OpenAI 兼容格式的服务预设（端点为官方 Chat Completions 兼容地址，模型名随厂商迭代，用户可自行修改） */
 const AI_PRESETS = {
   openai:   { endpoint:'https://api.openai.com/v1/chat/completions', model:'gpt-4o-mini' },
@@ -4334,6 +4512,7 @@ const app = createApp({
       imgDragOver: false, dragImgIdx: -1, dragOverImgIdx: -1,   // 编辑表单图集拖拽状态
       /* 页面内确认弹窗：steps 为多步确认，替代浏览器原生 confirm */
       confirmDialog: { show:false, steps:[], step:0, action:'', payload:null },
+      dupDialog: { show:false, dupList:[], pendingData:null, isEdit:false },
       batchRecords: [], batchBusy: false, batchProgress: '',
       dcTab: 'sync',  // 数据中心左栏当前分类
       csvConflict: null,  // CSV 冲突对比数据：{ fileInfo, localInfo, fileText }
@@ -4370,6 +4549,8 @@ const app = createApp({
       /* 演员管理弹窗排序：field=count|scoreSum|scoreAvg|cost|name，dir=asc|desc */
       actorManageSort: { field:'count', dir:'desc' },
       toastMsg: '', notifyState: ('Notification' in window) ? Notification.permission : 'unsupported',
+      /* 开演提醒（方案 C）：只存邮箱与提前天数，授权码永不写入本地 */
+      remindCfg: { email:'', days:1 }, remindJson: '', remindCount: 0,
       /* AI 一键导入配置：仅使用访客自填 API Key，不消耗应用模型额度 */
       aiCfg: { preset:'openai', endpoint:'https://api.openai.com/v1/chat/completions', model:'gpt-4o-mini', key:'' },
       aiText: '', aiImage: '', aiBusy: false, aiResult: '', aiParsed: null,
@@ -5891,6 +6072,25 @@ const app = createApp({
         brief:this.form.brief||'', note:this.form.note, image:this.form.image,
         images:(this.form.images||[]).filter(Boolean), updatedAt:Date.now(),
       };
+      // v26.12.7：同日 + 同剧场重复检测（防手滑重复录入），编辑自身不算重复
+      const dayOf=s=>String(s||'').slice(0,10);
+      const tths=a=>new Set((a&&a.theaters||[]).map(t=>String(t).trim()).filter(Boolean));
+      const inTheater=tths(data);
+      const dups=this.records.filter(r=>{
+        if(this.editingId && r.id===this.editingId) return false;
+        if(dayOf(r.date)!==dayOf(data.date)) return false;
+        const rt=tths(r); if(!inTheater.size||!rt.size) return false;
+        for(const t of inTheater) if(rt.has(t)) return true;
+        return false;
+      });
+      if(dups.length){
+        this.dupDialog={ show:true, dupList:dups, pendingData:data, isEdit:!!this.editingId };
+        return; // 暂不保存，等待用户选择
+      }
+      this.commitSaveForm(data);
+    },
+    /** 真正写入记录（供正常保存与重复检测后强制新增共用） */
+    commitSaveForm(data){
       if(this.editingId){
         const i=this.records.findIndex(r=>r.id===this.editingId);
         if(i>=0) this.records.splice(i,1,{...this.records[i],...data});
@@ -5901,6 +6101,25 @@ const app = createApp({
       }
       this.saveData(); this.closeModal();
     },
+    /** 重复检测：一键合并到第一条重复记录 */
+    dupMerge(){
+      const d=this.dupDialog; if(!d||!d.dupList.length) return;
+      const base=d.dupList[0];
+      const merged=mergeRecordsPreferRich(base,d.pendingData);
+      const i=this.records.findIndex(r=>r.id===base.id);
+      if(i>=0) this.records.splice(i,1,merged);
+      this.dupDialog={ show:false, dupList:[], pendingData:null, isEdit:false };
+      this.saveData(); this.closeModal();
+      this.toast('已合并到同名同场的现有记录');
+    },
+    /** 重复检测：确认是两场不同演出，仍要新增 */
+    dupForceAdd(){
+      const d=this.dupDialog; if(!d) return;
+      const data=d.pendingData;
+      this.dupDialog={ show:false, dupList:[], pendingData:null, isEdit:false };
+      this.commitSaveForm(data);
+    },
+    dupCancel(){ this.dupDialog={ show:false, dupList:[], pendingData:null, isEdit:false }; },
     /** 打开观演详情：列表模式用右侧浮层卡片，卡片模式用小红书式详情弹窗 */
     openDetail(id){
       if(this.listMode==='card' && this.view==='list'){
@@ -6117,14 +6336,15 @@ const app = createApp({
       try{
         const d=JSON.parse(localStorage.getItem('opera-tracker-ai')||'{}');
         if(d&&d.cfg){
-          const saved={...d.cfg}; delete saved.mode; // 忽略旧版模式字段
-          Object.assign(this.aiCfg,saved);
+          // 只恢复模型配置，绝不恢复 API Key（安全：密钥每次打开都需重新填写）
+          ['preset','endpoint','model'].forEach(k=>{ if(d.cfg[k]) this.aiCfg[k]=d.cfg[k]; });
         }
       }catch(e){}
     },
-    saveAiCfg(){
-      try{ localStorage.setItem('opera-tracker-ai',JSON.stringify({cfg:this.aiCfg})); }catch(e){}
-      this.toast('AI 配置已保存在本机浏览器');
+    saveAiCfg(silent){
+      // 只持久化服务商预设 / 模型名称 / 接口地址，API Key 永不写入本地存储
+      try{ localStorage.setItem('opera-tracker-ai',JSON.stringify({cfg:{preset:this.aiCfg.preset,endpoint:this.aiCfg.endpoint,model:this.aiCfg.model}})); }catch(e){}
+      if(!silent) this.toast('模型配置已记住（不含 API Key）');
     },
     applyAiPreset(){
       const p=AI_PRESETS[this.aiCfg.preset]||AI_PRESETS.custom;
@@ -7066,7 +7286,23 @@ const app = createApp({
       if(!this._csvHandle||this._csvWriting) return;
       this._csvWriting=true; this.csvSyncState='syncing';
       try{
-        const csv=this.csvText();
+        // 写回前读取文件现有内容，与本地数据按「同日+同剧场+名称相似」智能合并，避免覆盖用户在文件里新增的行
+        let merged=this.records.slice();
+        try{
+          const f=await this._csvHandle.getFile();
+          if(f&&f.size>0){
+            const text=await f.text();
+            const fr=this.parseCsvRecords(text);
+            fr.forEach(rec=>{
+              const i=this.findMergeTarget(rec);
+              if(i>=0) merged[i]=mergeRecordsPreferRich(merged[i],rec);
+              else merged.push(rec);
+            });
+            // 合并结果同步回本地，保持双向一致
+            this.records=merged;
+          }
+        }catch(e){}
+        const csv=this.csvText(merged);
         const writable=await this._csvHandle.createWritable();
         await writable.write(csv); await writable.close();
         this._csvLastWrite=Date.now();
@@ -7243,9 +7479,9 @@ const app = createApp({
       return true;
     },
     /** 生成当前全部记录的 CSV 文本（导出 / 写回共用） */
-    csvText(){
+    csvText(list){
       const head=this.csvHead();
-      const rows=this.records.map((r,i)=>{
+      const rows=(list||this.records).map((r,i)=>{
         const cells=this.csvRowOf(r);
         cells.push(i===0?this.csvExtrasText():''); // 扩展列只在首行承载一次全局数据
         return cells.map(this.csvEsc).join(',');
@@ -7298,8 +7534,8 @@ const app = createApp({
         });
         if(!rec) return;
         const avaIdx=idx('演员头像'); if(avaIdx>=0) this.applyAvatarText(cols[avaIdx]);
-        const exist=this.records.findIndex(x=>x.name===rec.name && x.date===rec.date);
-        if(exist>=0){ rec.id=this.records[exist].id; if(!rec.programs.length && (this.records[exist].programs||[]).length) rec.programs=[...this.records[exist].programs]; this.records.splice(exist,1,rec); updated++; }
+        const exist=this.findMergeTarget(rec);
+        if(exist>=0){ this.records.splice(exist,1,mergeRecordsPreferRich(this.records[exist],rec)); updated++; }
         else { this.records.push(rec); added++; }
       });
       const extIdx=idx('扩展数据');
@@ -7385,6 +7621,66 @@ const app = createApp({
           cache.ids.push(r.id);
         });
       localStorage.setItem(NOTIFY_KEY,JSON.stringify(cache));
+    },
+    /* ---------- 开演提醒（方案 C：自发自收） ---------- */
+    /** 打开提醒面板并载入本地配置（仅邮箱与提前天数） */
+    openReminder(){
+      try{ const s=JSON.parse(localStorage.getItem(REMIND_KEY)||'null'); if(s&&typeof s==='object') this.remindCfg={email:s.email||'',days:Number(s.days)||1}; }catch(e){}
+      this.remindJson=''; this.remindCount=0;
+      this.openModal('reminder');
+    },
+    /** 保存非敏感配置（邮箱 / 提前天数）；授权码永不落地 */
+    saveRemindCfg(){
+      try{ localStorage.setItem(REMIND_KEY,JSON.stringify({email:this.remindCfg.email,days:this.remindCfg.days})); }catch(e){}
+      this.toast('提醒设置已保存在本机');
+    },
+    /** 生成供 GitHub Actions 读取的演出清单：未看 / 未取消、未来 N 天内开演 */
+    genRemindData(){
+      const days=Math.max(1,Number(this.remindCfg.days)||1);
+      const today=dayjs().startOf('day');
+      const end=today.add(days,'day');
+      const pick=v=>Array.isArray(v)?v.join('、'):(v||'');
+      const list=this.records.filter(r=>{
+        if(!r.date || r.status==='取消' || r.status==='已观看') return false;
+        const d=dayjs(r.date.slice(0,10));
+        return d.isValid() && d.valueOf()>=today.valueOf() && d.valueOf()<=end.valueOf();
+      }).map(r=>({
+        date:(r.date||'').slice(0,16).replace('T',' '),
+        name:r.name||'',
+        city:pick(r.cities||r.city),
+        theater:pick(r.theaters||r.theater),
+        genres:pick(r.genres||r.genre),
+        actors:pick(r.actors),
+        note:(r.note||r.brief||'').slice(0,120)
+      })).sort((a,b)=>a.date.localeCompare(b.date));
+      this.remindCount=list.length;
+      if(!list.length){ this.remindJson=''; this.toast('未来 '+days+' 天内没有待看的演出'); return; }
+      const payload={
+        app:'kanxiqu',
+        note:'看戏去 · 开演提醒清单。粘贴为 GitHub Secret REMIND_DATA；收件邮箱另存 Secret MAIL_TO。',
+        leadDays:days,
+        to:this.remindCfg.email||'',
+        generatedAt:dayjs().format('YYYY-MM-DD HH:mm'),
+        shows:list
+      };
+      this.remindJson=JSON.stringify(payload,null,2);
+      this.toast('已生成 '+list.length+' 场演出清单');
+    },
+    /** 复制清单到剪贴板 */
+    async copyRemindData(){
+      if(!this.remindJson) return;
+      try{ await navigator.clipboard.writeText(this.remindJson); this.toast('清单已复制，去 GitHub 粘贴到 REMIND_DATA'); }
+      catch(e){
+        const ta=document.createElement('textarea'); ta.value=this.remindJson; document.body.appendChild(ta); ta.select();
+        try{ document.execCommand('copy'); this.toast('清单已复制'); }catch(e2){ this.toast('复制失败，请手动全选文本复制'); }
+        document.body.removeChild(ta);
+      }
+    },
+    /** 下载清单为 JSON 文件 */
+    downloadRemindData(){
+      if(!this.remindJson) return;
+      this.download('kanxiqu-remind-data.json',this.remindJson,'application/json');
+      this.toast('清单已下载');
     },
     /* ---------- 分享卡片 ---------- */
     /** 观演卡片导出已移除，保留空壳以兼容历史调用 */
@@ -7650,8 +7946,8 @@ const app = createApp({
           });
           if(!rec){ bad++; return; }
           const avaIdx=idx('演员头像'); if(avaIdx>=0) this.applyAvatarText(cols[avaIdx]);
-            const exist=this.records.findIndex(x=>x.name===rec.name && x.date===rec.date);
-          if(exist>=0){ rec.id=this.records[exist].id; if(!rec.programs.length && (this.records[exist].programs||[]).length) rec.programs=[...this.records[exist].programs]; this.records.splice(exist,1,rec); upd++; }
+            const exist=this.findMergeTarget(rec);
+          if(exist>=0){ this.records.splice(exist,1,mergeRecordsPreferRich(this.records[exist],rec)); upd++; }
           else { this.records.push(rec); ok++; }
         });
         let ext=false;
@@ -7664,7 +7960,27 @@ const app = createApp({
       };
       rd.readAsText(f,'utf-8');
     },
+    /** 找可合并的现有记录：同 id 优先；否则同日+同剧场+名称相似 */
+    findMergeTarget(rec){
+      if(!rec) return -1;
+      const exact=this.records.findIndex(x=>x.id===rec.id);
+      if(exact>=0) return exact;
+      const day=s=>String(s||'').slice(0,10);
+      const sim=(a,b)=>{ a=String(a||'').trim(); b=String(b||'').trim(); if(!a||!b) return false; if(a===b) return true;
+        const short=a.length<=b.length?a:b, long=a.length<=b.length?b:a;
+        return long.includes(short)&&short.length>=Math.max(2,Math.floor(long.length*0.6)); };
+      const rt=new Set((rec.theaters||[]).map(t=>String(t).trim()).filter(Boolean));
+      return this.records.findIndex(x=>{
+        if(day(x.date)!==day(rec.date)) return false;
+        const xt=new Set((x.theaters||[]).map(t=>String(t).trim()).filter(Boolean));
+        let theaterHit=!rt.size||!xt.size;
+        if(!theaterHit) for(const t of rt) if(xt.has(t)){ theaterHit=true; break; }
+        if(!theaterHit) return false;
+        return sim(x.name,rec.name);
+      });
+    },
     importJSON(mode){
+      let mergedCount=0;
       let d; try{ d=JSON.parse(this.importText); }catch(e){ this.toast('JSON 解析失败'); return; }
       const isBackup = !Array.isArray(d) && Array.isArray(d.records);
       const arr=Array.isArray(d)?d:(isBackup?d.records:null);
@@ -7723,10 +8039,18 @@ const app = createApp({
           this.saveCsvPrefs();
         }
       }else{
-        // 合并模式：保留已有记录 id，避免与导入记录冲突
-        const ids=new Set(this.records.map(r=>r.id));
-        list.forEach(r=>{ if(ids.has(r.id)) r.id=this.uid(); ids.add(r.id); });
-        this.records.push(...list);
+        // 合并模式：同 id / 同日+同剧场+名称相似 → 智能合并互补信息；否则作为新记录
+        list.forEach(r=>{
+          const i=this.findMergeTarget(r);
+          if(i>=0){
+            this.records.splice(i,1,mergeRecordsPreferRich(this.records[i],r));
+            mergedCount++;
+          }else{
+            const ids=new Set(this.records.map(x=>x.id));
+            if(ids.has(r.id)) r.id=this.uid();
+            this.records.push(r);
+          }
+        });
         if(d.actorAvatars) Object.assign(this.actorAvatars,d.actorAvatars);
         if(d.actorProfiles && typeof d.actorProfiles==='object'){
           for(const k in d.actorProfiles){ if(d.actorProfiles[k]) this.ensureProfileShape(k,d.actorProfiles[k]); }
@@ -7742,7 +8066,7 @@ const app = createApp({
       this.saveData(); this.importText='';
       this.migrateCompressImages(); // JSON 导入的旧大图自动压缩
       this.syncAfterImport(); // 批量导入后按偏好立即同步一次
-      this.toast(`JSON ${mode==='replace'?'覆盖':'合并'}导入 ${ok} 条（含演员评分 / 简评 / 头像 / 别名 / 戏词${mode==='replace'?' / 配色':''}）`);
+      this.toast(`JSON ${mode==='replace'?'覆盖':'合并'}导入 ${ok} 条${mode==='merge'&&mergedCount?`（智能合并 ${mergedCount} 条）`:''}（含演员评分 / 简评 / 头像 / 别名 / 戏词${mode==='replace'?' / 配色':''}）`);
     },
     async copyBackup(){
       try{ await navigator.clipboard.writeText(JSON.stringify(this.backupPayload(),null,2)); this.toast('已复制到剪贴板，可粘贴保存'); }
@@ -8000,7 +8324,10 @@ const app = createApp({
       }
     },
     toast(msg){ this.toastMsg=msg; clearTimeout(this._tt); this._tt=setTimeout(()=>this.toastMsg='',2200); },
-    scrollToTop(){ window.scrollTo({top:0,behavior:'smooth'}); },
+    scrollToTop(){
+      window.scrollTo({top:0,behavior:'smooth'});
+      document.querySelectorAll('.split-left,.card-waterfall').forEach(el=>{ try{ el.scrollTo({top:0,behavior:'smooth'}); }catch(e){ el.scrollTop=0; } });
+    },
     /* ---------- 统计图表 ---------- */
     /** 合并高频调用（配色拖动、排序连点）到下一帧，避免在 DOM 尚未更新时反复重建画布 */
     scheduleCharts(){
@@ -8075,6 +8402,7 @@ const app = createApp({
     setTimeout(()=>{ this._achBooted=true; },1500); // 首次加载静默收录历史解锁，不弹提示
     this.loadSearchHistory();
     this.loadAiCfg();
+    try{ const s=JSON.parse(localStorage.getItem(REMIND_KEY)||'null'); if(s&&typeof s==='object') this.remindCfg={email:s.email||'',days:Number(s.days)||1}; }catch(e){}
     this.loadCsvHandle().then(h=>{ this._csvHandle=h; if(h) this.autoSyncCSV(); });
     this.startLyricTimer();
     this.checkTomorrow();
@@ -8086,10 +8414,18 @@ const app = createApp({
     // 手机/Android 返回键与 APK WebView：拦截 popstate，优先回退 UI 覆盖层
     this._onPop=()=>this.onPopState();
     window.addEventListener('popstate',this._onPop);
-    this._onScroll=()=>{ this.showTopBtn = (window.scrollY||document.documentElement.scrollTop||0) > 320; };
+    // 回到顶部：兼容整页滚动与左栏内部滚动容器（.split-left / .card-waterfall）
+    this._onScroll=()=>{
+      const win=window.scrollY||document.documentElement.scrollTop||0;
+      const inner=Math.max(document.querySelector('.split-left')?.scrollTop||0, document.querySelector('.card-waterfall')?.scrollTop||0);
+      this.showTopBtn = Math.max(win,inner) > 320;
+    };
     window.addEventListener('scroll',this._onScroll,{passive:true});
-    // 任意滚动容器滚动时收起固定定位的三点菜单，避免菜单悬空错位
-    this._onAnyScroll=()=>{ if(this.rowMenuId){ this.rowMenuId=null; this.rowMenuRec=null; } };
+    // 任意滚动容器滚动时收起固定定位的三点菜单，避免菜单悬空错位；同时更新回顶按钮
+    this._onAnyScroll=(e)=>{
+      if(this.rowMenuId){ this.rowMenuId=null; this.rowMenuRec=null; }
+      if(e&&e.target&&e.target!==document) this._onScroll();
+    };
     document.addEventListener('scroll',this._onAnyScroll,{capture:true,passive:true});
     window.addEventListener('resize',this.onViewportResize,{passive:true});
     this.updatePaneTop();
