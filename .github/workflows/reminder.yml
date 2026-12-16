@@ -1,0 +1,48 @@
+name: 开演提醒
+
+# 每天北京时间 08:00（UTC 00:00）自动运行一次；也可在 Actions 页手动触发测试
+on:
+  schedule:
+    - cron: '0 0 * * *'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  actions: write   # 用于读写 reminders-sent 缓存（去重）
+
+concurrency:
+  group: kanxiqu-reminder
+  cancel-in-progress: false
+
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+
+      - name: 准备 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: 安装 nodemailer
+        run: npm install nodemailer@6 --no-save --silent
+
+      - name: 恢复已提醒缓存
+        id: cache
+        uses: actions/cache@v4
+        with:
+          path: .github/reminder-sent.json
+          key: kanxiqu-reminder-sent
+
+      - name: 发送开演提醒
+        env:
+          REMIND_DATA: ${{ secrets.REMIND_DATA }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SENT_CACHE_FILE: .github/reminder-sent.json
+        run: node .github/scripts/send-reminder.mjs
