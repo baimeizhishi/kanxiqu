@@ -643,14 +643,19 @@ mark.hl-q{background:#FFE9A8;color:#6b4b00;border-radius:2px;padding:0 1px}
 .set-main>.set-sub{margin:.35rem 0 1.1rem;font-size:.72rem;color:var(--muted);line-height:1.6}
 .set-card{background:var(--surface-2);border-radius:13px;padding:1rem;margin-bottom:.9rem}
 .set-card h4{margin:0 0 .6rem;font-size:.85rem;font-weight:600;color:var(--accent);display:flex;align-items:center;gap:.4rem}
-/* 开演提醒 · 闹钟式多选列表（竖排列表） */
+/* 开演提醒 · 自定义提醒时间列表 */
 .alarm-list{display:flex;flex-direction:column;gap:.32rem}
-.alarm-row{display:flex;align-items:center;gap:.65rem;padding:.45rem .75rem;border-radius:10px;background:var(--surface);cursor:pointer;user-select:none;transition:background var(--fast) var(--ease),color var(--fast) var(--ease)}
-.alarm-row:hover{background:var(--accent-soft)}
-.alarm-row.is-on{background:var(--accent-soft);color:var(--accent)}
-.alarm-row.is-on .alarm-sub{color:var(--accent);opacity:.78}
-.alarm-check{accent-color:var(--accent);width:1rem;height:1rem;flex-shrink:0;cursor:pointer}
-.alarm-sub{color:var(--muted)}
+.alarm-row{display:flex;align-items:center;gap:.6rem;padding:.5rem .75rem;border-radius:10px;background:var(--surface);transition:background var(--fast) var(--ease)}
+.alarm-row .alarm-x{margin-left:auto;flex:none;width:1.3rem;height:1.3rem;display:flex;align-items:center;justify-content:center;border-radius:6px;color:var(--muted);cursor:pointer}
+.alarm-row .alarm-x:hover{background:var(--accent-soft);color:var(--accent)}
+.rule-dialog{width:min(92vw,25rem);border-radius:14px;padding:1.1rem 1.2rem;background:var(--surface);box-shadow:0 18px 50px rgba(0,0,0,.18)}
+.rule-dialog h4{margin:0 0 .8rem;font-size:.95rem;font-weight:700}
+.rule-tabs{display:flex;gap:.4rem;margin-bottom:.9rem}
+.rule-tabs button{flex:1;padding:.4rem 0;border-radius:8px;font-size:.78rem;background:var(--surface-2);color:var(--muted)}
+.rule-tabs button.on{background:var(--accent);color:#fff}
+.rule-fields{display:flex;align-items:center;gap:.5rem;flex-wrap:wrap}
+.rule-fields .input{width:auto;flex:1;min-width:5rem}
+.rule-fields select.input{min-width:5.5rem}
 /* 标签管理：左侧分类切换 + 右侧标签列表，全部在设置窗口内 */
 .tag-manager{display:grid;grid-template-columns:142px minmax(0,1fr);gap:.85rem;align-items:start}
 .tag-cats{display:flex;flex-direction:column;gap:.35rem}
@@ -1110,9 +1115,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <button data-page-node-id="qnQ8BIGEwAmbUzuUvDDJQP" @click="openActorMgr" aria-label="演员档案" class="top-icon-btn" title="演员档案（按院团分组 / 六维画像 / 参演记录）">
       <svg data-page-node-id="HaunBoRON84K4esPTxcQnP" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path data-page-node-id="JFXzDLZO5qRwpG4owvULNy" d="M12 4.75a3.75 3.75 0 100 7.5 3.75 3.75 0 000-7.5zM4.5 20.25a7.5 7.5 0 0115 0" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
-    <button data-page-node-id="CSIugAHvLKhJG1eZEO1u2J" :title="notifyState==='granted'||remindVerified?'开演提醒（邮件 / 浏览器）已设置':'开演提醒设置'" @click="openReminder" aria-label="提醒" class="top-icon-btn relative">
-      <svg data-page-node-id="S4R3iTaTogGJWv43ehPIAE" :style="(notifyState==='granted'||remindVerified)?'color:var(--accent)':''" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path data-page-node-id="XRELxLlwQvqEgYA3PVBQ7L" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span data-page-node-id="lkZiwjE4rlqxE0Ni958Z9j" class="absolute top-1 right-1 w-2 h-2 rounded-full" v-if="notifyState==='granted'||remindVerified" style="background:var(--accent)"></span>
+    <button data-page-node-id="CSIugAHvLKhJG1eZEO1u2J" :title="notifyState==='granted'||remindActiveEmail?'开演提醒（邮件 / 浏览器）已设置':'开演提醒设置'" @click="openReminder" aria-label="提醒" class="top-icon-btn relative">
+      <svg data-page-node-id="S4R3iTaTogGJWv43ehPIAE" :style="(notifyState==='granted'||remindActiveEmail)?'color:var(--accent)':''" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path data-page-node-id="XRELxLlwQvqEgYA3PVBQ7L" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span data-page-node-id="lkZiwjE4rlqxE0Ni958Z9j" class="absolute top-1 right-1 w-2 h-2 rounded-full" v-if="notifyState==='granted'||remindActiveEmail" style="background:var(--accent)"></span>
     </button>
     <!--pnid:18XFXQQuB9gWg9i9tT0uTR--><!-- 设置按钮（含主题配色 / 戏词） -->
     <button data-page-node-id="wpjp9EntbwqcwfAE0FYmyB" @click="openModal('settings')" aria-label="设置" class="top-icon-btn" title="设置（主题配色 / 戏词）">
@@ -1319,10 +1324,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       </div>
     </div>
   </TransitionGroup>
-  <div data-page-node-id="E6Ic8YG3YW9a6bG3dq4Zmc" class="card py-16 text-center muted" v-if="!sortedRecords.length">
-    <div data-page-node-id="fgRmVkszo7bjgOVKbp7H0u" class="serif text-xl mb-2"><!--pnid:EOR2sbHDFC9984xSLCtReF-->你说得对，但是嫣红开遍，姹紫开遍<br data-page-node-id="az1YlSkk0EJtUwd4XzOUHu"><!--pnid:CVH3H1FvRwi1DIrrQdA5K3-->姹紫嫣红都开遍</div><!--pnid:VTxnGAIUV6glQG1KCKTlYq-->
-    暂无符合条件的演出记录，点击右下角「+ 添加演出」开始记录吧。
-  </div>
+  <div data-page-node-id="E6Ic8YG3YW9a6bG3dq4Zmc" class="card py-16 text-center muted" v-if="!sortedRecords.length">暂无符合条件的演出记录</div>
 
   <!--pnid:n8CtJ3BKhRr5qi68WNFB5s--><!-- 移动端卡片 -->
   <div data-page-node-id="wUBZsfg3erVDqUQp2qMA0v" class="md:hidden space-y-3">
@@ -1354,7 +1356,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       </div>
     </div>
   </TransitionGroup>
-    <div data-page-node-id="kg6PHi0GRDNdgLd7urgio4" class="py-14 text-center muted" v-if="!sortedRecords.length"><!--pnid:o6xkGkS5QIzPNpIxO1BkZ8-->你说得对，但是嫣红开遍，姹紫开遍<br data-page-node-id="bMyIoUnXghz1l2xkFINOTC"><!--pnid:OEwNjbOHxpi6NZwnqkmjkq-->姹紫嫣红都开遍</div>
+    <div data-page-node-id="kg6PHi0GRDNdgLd7urgio4" class="py-14 text-center muted" v-if="!sortedRecords.length">暂无符合条件的演出记录</div>
   </div>
   </div>
   <div data-page-node-id="SFPL0u4eHCvzIJ7y150x7l" class="split-right" id="split-detail-slot"></div>
@@ -1402,7 +1404,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       </div>
     </TransitionGroup>
   </div>
-  <div data-page-node-id="bcB1V8QyFo7egbNGWhqEhd" class="card py-16 text-center muted" v-if="listMode==='card' && !sortedRecords.length"><!--pnid:1V5OCb0ieiv1Lhpa9kEPFY-->你说得对，但是嫣红开遍，姹紫开遍<br data-page-node-id="4qJmYGuGmQ5NaOj2rYnBuL"><!--pnid:EDS589dHi1zJeftTcJBEcf-->姹紫嫣红都开遍</div>
+  <div data-page-node-id="bcB1V8QyFo7egbNGWhqEhd" class="card py-16 text-center muted" v-if="listMode==='card' && !sortedRecords.length">暂无符合条件的演出记录</div>
 </section>
 
 <!--pnid:SOVu3V9MoPfaHAGJtkSjGH--><!-- ==================== 日历视图 ==================== -->
@@ -2074,7 +2076,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       </div>
       <!--pnid:O2jaM5bXrgpOy0KdPfMp8l--><!-- 演出剧目 Tag：折子戏 / 曲目，回车新增，近期 Tag 自动展开 -->
       <div data-page-node-id="BKiGKShlstUtufT3Rx1wYZ" class="sm:col-span-2 relative tag-ac" data-tag="program">
-        <label data-page-node-id="RejNWnp92ogxypkfByaYeY" class="lab"><!--pnid:xrgHuGihBvsT7KG9Y5aAAO-->演出剧目 Tag（折子戏 / 曲目，可多填；回车新增，列表标题下方以《》展示）</label>
+        <label data-page-node-id="RejNWnp92ogxypkfByaYeY" class="lab"><!--pnid:xrgHuGihBvsT7KG9Y5aAAO-->演出剧目</label>
         <div data-page-node-id="JRH6QM6ST7tUsbLARw2Wea" class="input flex flex-wrap items-center gap-1 !py-1.5">
           <span data-page-node-id="26XZaeivt5Iy14nAt1KjtD" :key="p" class="chip !cursor-default on !py-0.5 !text-[.7rem]" v-for="(p,i) in form.programs"><!--pnid:J289oV2zw1vrdd1sBjFECi-->{{ p }}<span data-page-node-id="YJ7MVc9yfwq5MBWVnYQxfu" @click="form.programs.splice(i,1)" class="tag-x"><!--pnid:TZyL5IRE345TYGcbjinSbq-->×</span></span>
           <input data-page-node-id="raSOrVUzTI5sLABUAmjcQs" :placeholder="form.programs.length?'':'如：牡丹亭·寻梦'" @blur="delayTagBlur('program')" @focus="openTagMenu('program')" @keydown.backspace="!programInput && form.programs.pop()" @keydown.enter.prevent="addTag('programs')" class="flex-1 min-w-[110px] bg-transparent outline-none text-sm py-0.5" v-model.trim="programInput">
@@ -2085,7 +2087,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       </div>
       <!--pnid:e8etf1LaJqjUqKSNixYmn1--><!-- 曲种 Tag：预设可多选，回车新增自定义曲种 -->
       <div data-page-node-id="mNx6sBFNJeK6lKcmNwWSLr" class="sm:col-span-2 relative tag-ac" data-tag="genre">
-        <label data-page-node-id="N2LIJkjpiTuhDG0u3fGrpJ" class="lab"><!--pnid:y6mzEs9lzxBzBmgUmN4Eqn-->戏曲种类 / 曲种 Tag（可多选，预设点击切换；回车新增自定义）</label>
+        <label data-page-node-id="N2LIJkjpiTuhDG0u3fGrpJ" class="lab"><!--pnid:y6mzEs9lzxBzBmgUmN4Eqn-->戏曲种类</label>
         <div data-page-node-id="1Xv189xR2tI3F6CCtQCS8y" class="flex flex-wrap gap-1.5 mb-1.5">
           <span data-page-node-id="G6Wxw9m2IQZiUtQQ5lLNyY" :class="{on:form.genres.includes(g)}" :key="g" @click="toggleArr(form.genres,g)" class="chip !text-[.72rem]" v-for="g in GENRES"><!--pnid:Z5dOEkpGZGCPP1gdWjBHMJ-->{{ g }}</span>
         </div>
@@ -2104,7 +2106,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       </div>
       <!--pnid:2FXPusuG40kpcJzynznUf4--><!-- 城市 Tag -->
       <div data-page-node-id="4rr34lEN4Z9vR1A6Jk1jud" class="relative tag-ac" data-tag="city">
-        <label data-page-node-id="pyafjNpCQjim74CMLCHgmo" class="lab"><!--pnid:jVAZqJ7Qf7lAKXQkGI3Uyn-->城市 Tag（回车新增，近期 Tag 自动展开）</label>
+        <label data-page-node-id="pyafjNpCQjim74CMLCHgmo" class="lab"><!--pnid:jVAZqJ7Qf7lAKXQkGI3Uyn-->城市</label>
         <div data-page-node-id="U35FvNI6lglKLQ1VyAYWzj" class="input flex flex-wrap items-center gap-1 !py-1.5">
           <span data-page-node-id="g4HAEnw2u10sdJxKqluNqm" :key="c" class="chip !cursor-default on !py-0.5 !text-[.7rem]" v-for="(c,i) in form.cities"><!--pnid:l8rBb5RJ4DyJNuOyyF6xB7-->{{ c }}<span data-page-node-id="kzaRBFGZTPa8jeaUazXHKX" @click="form.cities.splice(i,1)" class="tag-x"><!--pnid:5lIGs4yudgiMWkiaw3gBbM-->×</span></span>
           <input data-page-node-id="sExxv1Fjqc4RhnEhEXDlcq" :placeholder="form.cities.length?'':'如：北京'" @blur="delayTagBlur('city')" @focus="openTagMenu('city')" @keydown.backspace="!cityInput && form.cities.pop()" @keydown.enter.prevent="addTag('cities')" class="flex-1 min-w-[80px] bg-transparent outline-none text-sm py-0.5" v-model.trim="cityInput">
@@ -2115,7 +2117,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       </div>
       <!--pnid:Qx3TDyIiRtbhiEwqyfxGkP--><!-- 剧场 Tag -->
       <div data-page-node-id="q2hkh4CZWmNOgt7cHnjtMD" class="relative tag-ac" data-tag="theater">
-        <label data-page-node-id="ft4dU9FX7azsXD2xjUK2LZ" class="lab"><!--pnid:8bv6MZJeYh2Bs4JkvjUGQa-->剧场 Tag（回车新增，近期 Tag 自动展开）</label>
+        <label data-page-node-id="ft4dU9FX7azsXD2xjUK2LZ" class="lab"><!--pnid:8bv6MZJeYh2Bs4JkvjUGQa-->剧场</label>
         <div data-page-node-id="yt9maKRmfKWII0Uvlr1W7a" class="input flex flex-wrap items-center gap-1 !py-1.5">
           <span data-page-node-id="ibgXTuJlCOEBQBlmgyD0qG" :key="t" class="chip !cursor-default on !py-0.5 !text-[.7rem]" v-for="(t,i) in form.theaters"><!--pnid:Rfk2Fh4YVZ2znRBsVr27fh-->{{ t }}<span data-page-node-id="th9dIiEom7GWXx2YtHUUn7" @click="form.theaters.splice(i,1)" class="tag-x"><!--pnid:in0agi44XMUDDomQ2w7rcg-->×</span></span>
           <input data-page-node-id="gjsVwar6nAOzAmLqr65Jgp" :placeholder="form.theaters.length?'':'如：长安大戏院'" @blur="delayTagBlur('theater')" @focus="openTagMenu('theater')" @keydown.backspace="!theaterInput && form.theaters.pop()" @keydown.enter.prevent="addTag('theaters')" class="flex-1 min-w-[80px] bg-transparent outline-none text-sm py-0.5" v-model.trim="theaterInput">
@@ -2126,7 +2128,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       </div>
       <!--pnid:h9aqsVMmfZBkWUfTQXYXTE--><!-- 演出团体 Tag -->
       <div data-page-node-id="kiCpnH2OqaxVWQFpoB3aZ1" class="relative tag-ac" data-tag="troupe">
-        <label data-page-node-id="Dgc1zopgsBOePDy1gLRUHM" class="lab"><!--pnid:JBwkHgZUWQmVT9ykKXtAkn-->演出团体 Tag（回车新增，如剧团 / 院团）</label>
+        <label data-page-node-id="Dgc1zopgsBOePDy1gLRUHM" class="lab"><!--pnid:JBwkHgZUWQmVT9ykKXtAkn-->演出团体</label>
         <div data-page-node-id="XavoU6ygMLVsP5wVd7mlik" class="input flex flex-wrap items-center gap-1 !py-1.5">
           <span data-page-node-id="Uh7mWaY2ZM5iM1Vb0vYdpv" :key="t" class="chip !cursor-default on !py-0.5 !text-[.7rem]" v-for="(t,i) in form.troupes"><!--pnid:PElEqqK7CcMtWyYqGPrc4H-->{{ t }}<span data-page-node-id="z1DINiSxPTCm6IcPsT1Nkc" @click="form.troupes.splice(i,1)" class="tag-x"><!--pnid:xyTJVHHysrKao9BrIea9yz-->×</span></span>
           <input data-page-node-id="UtfSiUVKlOqN1K7rajpGjc" :placeholder="form.troupes.length?'':'如：浙江京昆艺术中心昆剧团'" @blur="delayTagBlur('troupe')" @focus="openTagMenu('troupe')" @keydown.backspace="!troupeInput && form.troupes.pop()" @keydown.enter.prevent="addTag('troupes')" class="flex-1 min-w-[80px] bg-transparent outline-none text-sm py-0.5" v-model.trim="troupeInput">
@@ -2138,7 +2140,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 
       <!--pnid:lfkDNdQ9zhE5KaKk5uO3Fh--><!-- 演员 Tag + 单独打分 -->
       <div data-page-node-id="JDjnfeeIotaedb9HVKmrDQ" class="sm:col-span-2 relative tag-ac" data-tag="actor">
-        <label data-page-node-id="3Efpqe5w1kQpKPAbzyYD9q" class="lab"><!--pnid:50w4gRl8tpBndFBFhV8AgD-->演员 Tag（回车新增，自动去重，可拖动 / 用 ‹ › 排序，历史可选）</label>
+        <label data-page-node-id="3Efpqe5w1kQpKPAbzyYD9q" class="lab"><!--pnid:50w4gRl8tpBndFBFhV8AgD-->演员</label>
         <div data-page-node-id="UhRMxVFUDzvw7SJ2evsjEa" class="input flex flex-wrap items-center gap-1.5 !py-1.5">
           <span data-page-node-id="oZuxOXnl6PAJeQSbXfIeE5" :class="{'drag-src':dragActorIdx===i,'drag-over':dragOverActorIdx===i&&dragActorIdx!==i}" :key="a" :title="'拖动或用箭头排序：'+a" @dragend="onActorDragEnd" @dragover="onActorDragOver(i,$event)" @dragstart="onActorDragStart(i,$event)" @drop="onActorDrop(i,$event)" class="chip on !py-0.5 actor-draggable" draggable="true" v-for="(a,i) in form.actors"><!--pnid:jsFqRYb5K1ovgYsIGyK6SL-->{{ a }}
             <span data-page-node-id="SjDEYEPhhZAHT8q1A7G117" @click.stop="moveActor(i,-1)" @mousedown.stop class="tag-x" title="上移"><!--pnid:avptM4Yh45YGg0n5cR0j9M-->‹</span><span data-page-node-id="FIfEkwOf0b7NcAV5kfyaNc" @click.stop="moveActor(i,1)" @mousedown.stop class="tag-x" title="下移"><!--pnid:3e9QUbYrCfBvMZ3gLMe179-->›</span>
@@ -2149,7 +2151,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
           <div data-page-node-id="IhZ83RPC8VvdxHYWUBV64X" :key="s" @mousedown.prevent="pickActor(s)" class="px-2.5 py-1.5 rounded text-sm cursor-pointer hover:opacity-70" onmouseout="this.style.background=''" onmouseover="this.style.background='var(--surface-2)'" v-for="s in actorSuggestions"><!--pnid:5z6yuJAN5vFndyxbawVCsL-->{{ s }}</div>
         </div>
         <div data-page-node-id="ujRZqQOYjwZ9kMJphmGq9N" class="mt-2 p-2 rounded-lg" v-if="form.actors.length" style="background:var(--surface-2)">
-          <div data-page-node-id="RBCpADFsaGVTripd3yhLOY" class="text-[.68rem] muted mb-1"><!--pnid:CnvksAAggyPyQMGQSfozV5-->单独给每位演员打分（−5 ~ +5，可半星 / 负分；点「−」切负分，归零为未评）</div>
+          <div data-page-node-id="RBCpADFsaGVTripd3yhLOY" class="text-[.68rem] muted mb-1">演员评分</div>
           <div data-page-node-id="QbtyiKavO3t3NIb3M6V41R" :key="'s'+a" class="flex items-center gap-2 py-0.5" v-for="a in form.actors">
             <img data-page-node-id="jkuaAJoJSPLOVgIBIlqItt" :src="actorAvatars[a]" class="avatar w-6 h-6" v-if="actorAvatars[a]">
             <span data-page-node-id="6D7zvG3IYyDM0MvvZt2pct" class="avatar-ph w-6 h-6 rounded-md text-[.65rem]" v-else><!--pnid:75ddRqlGDhXZ7VbHQWnE3U-->{{ a.slice(0,1) }}</span>
@@ -2532,7 +2534,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       <!-- 本地 CSV 同步 -->
       <template v-if="dcTab==='sync'">
         <h3 class="serif">本地 CSV 自动同步</h3>
-        <p class="set-sub">编辑后立即自动写入，无需手动操作。选定一个本地 CSV 文件作为同步目标，数据每次变更都会即时写回；打开页面时自动读取。</p>
         <div class="set-card">
           <h4>同步开关与状态</h4>
           <div class="flex items-center justify-between gap-3 flex-wrap">
@@ -2660,7 +2661,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       <!-- 快照恢复 -->
       <template v-else-if="dcTab==='snapshot'">
         <h3 class="serif">快照恢复</h3>
-        <p class="set-sub">数据每次变更会自动在浏览器数据库里留一份完整快照（最多 5 份，间隔 30 分钟），不占用本地存储配额。覆盖导入、清空数据前也会先强制留档，误操作可从这里找回。</p>
         <div class="set-card">
           <div class="space-y-1.5" v-if="snapshotsInfo.length">
             <div :key="s.at" class="flex items-center gap-2 py-1.5 px-2 rounded-lg text-sm" v-for="(s,i) in snapshotsInfo" style="background:var(--surface)">
@@ -2677,7 +2677,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
         <div class="set-card">
           <h4>自动清理</h4>
           <div class="flex items-center justify-between gap-3 flex-wrap">
-            <div class="text-xs muted leading-relaxed">超过保留天数的回收站记录会在打开页面时提示永久清除（一次确认后删除），也可随时在回收站还原。</div>
             <select @change="saveTrashCfg" aria-label="回收站保留天数" class="input !w-auto text-sm" v-model.number="trashKeepDays">
               <option :value="7">保留 7 天</option><option :value="30">保留 30 天</option><option :value="90">保留 90 天</option><option :value="0">永不自动清理</option>
             </select>
@@ -2714,50 +2713,36 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <button @click="closeModal" aria-label="关闭开演提醒" class="absolute top-2 right-2 z-10 p-1.5 btn-ghost rounded-lg"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="set-main">
       <h3 class="serif">开演提醒</h3>
-      <p class="set-sub">填一次邮箱并验证，系统会在开演前自动发邮件提醒你——关掉网页也能收到。无需注册账号、不用碰 GitHub、不用填授权码。</p>
+      <p class="set-sub">填一次邮箱，系统会在开演前自动发邮件提醒你，关掉网页也能收到。</p>
 
       <div class="set-card">
         <h4>邮件提醒</h4>
         <div>
           <label class="lab">你的邮箱</label>
-          <input class="input w-full text-sm" type="email" placeholder="you@example.com" v-model.trim="remindCfg.email" @change="saveRemindCfg" :disabled="remindBusy">
+          <input class="input w-full text-sm" type="email" placeholder="you@example.com" v-model.trim="remindCfg.email" @change="onRemindEmailChange">
         </div>
         <div class="mt-3">
-          <label class="lab">提醒时间（可多选，精确到小时）</label>
+          <label class="lab">提醒时间</label>
           <div class="alarm-list">
-            <label class="alarm-row" v-for="t in remindTimeOptions" :key="t.h" :class="{'is-on':remindCfg.times.includes(t.h)}">
-              <input type="checkbox" class="alarm-check" :value="t.h" v-model="remindCfg.times" @change="onRemindTimesChange" :disabled="remindBusy">
-              <span class="text-sm flex-1">{{ t.label }}</span>
-            </label>
+            <div class="alarm-row" v-for="(r,i) in remindCfg.rules" :key="remindRuleKey(r)">
+              <span class="text-sm">{{ remindRuleLabel(r) }}</span>
+              <span class="alarm-x" @click="removeRemindRule(i)" title="删除该提醒时间">×</span>
+            </div>
           </div>
-          <div class="text-xs muted mt-2">像闹钟一样可同时勾选多个时间点：每到所选时间点各提醒一次（例如同时选「提前 1 天」和「提前 1 小时」）。</div>
-        </div>
-        <div class="flex flex-wrap items-center gap-2 mt-3" v-if="!remindVerified">
-          <template v-if="!remindCodeSent">
-            <button @click="sendRemindCode" class="btn-accent rounded-lg px-3 py-1.5 text-sm" :disabled="remindBusy || !isEmailValid(remindCfg.email)">{{ remindBusy?'发送中…':'发送验证码' }}</button>
-          </template>
-          <template v-else>
-            <input class="input text-sm" style="width:9.5rem" placeholder="6 位验证码" v-model.trim="remindCode" maxlength="6" inputmode="numeric">
-            <button @click="verifyRemindCode" class="btn-accent rounded-lg px-3 py-1.5 text-sm" :disabled="remindBusy || remindCode.length<6">{{ remindBusy?'验证中…':'验证并开启' }}</button>
-            <button @click="sendRemindCode" class="btn-ghost rounded-lg px-2 py-1.5 text-sm" :disabled="remindBusy || remindCooldown>0">{{ remindCooldown>0?remindCooldown+'s 后重发':'重发验证码' }}</button>
-          </template>
-        </div>
-        <p class="text-xs muted mt-2" v-if="!remindVerified">验证一次即可长期生效。验证码发到你填的邮箱，本站不保存密码、不收集任何个人信息。</p>
-        <div class="flex flex-wrap items-center gap-2 mt-2" v-if="remindVerified">
-          <span class="text-xs" style="color:var(--accent)">✓ 已开启：{{ remindVerifiedEmail }} · 提醒：{{ remindTimesLabel() }}</span>
-          <button @click="resetRemind" class="btn-ghost rounded-lg px-2 py-1 text-xs" :disabled="remindBusy">更换邮箱</button>
+          <button @click="openRemindRuleDialog" class="btn-ghost rounded-lg px-3 py-1.5 text-sm mt-2">+ 新增提醒时间</button>
         </div>
         <div class="flex flex-wrap items-center gap-2 mt-3">
-          <button @click="sendRemindTest" class="btn-ghost rounded-lg px-3 py-1.5 text-sm" :disabled="remindTestBusy || remindTestCooldown>0 || !isEmailValid(remindCfg.email)">{{ remindTestBusy?'发送中…':(remindTestCooldown>0?'测试邮件（'+fmtRemindTestWait()+' 后可再发）':'发送测试邮件') }}</button>
-          <span class="text-xs muted">往上面的邮箱发一封不含演出信息的测试邮件，确认能正常收到；每 10 分钟可测一次。</span>
+          <button @click="sendRemindTest" class="btn-ghost rounded-lg px-3 py-1.5 text-sm" :disabled="remindTestBusy || remindTestCooldown>0 || !isEmailValid(remindCfg.email)">{{ remindTestBusy?'发送中…':(remindTestCooldown>0?'预览邮件（'+fmtRemindTestWait()+' 后可再发）':'发送预览邮件') }}</button>
+          <button @click="closeRemind" class="btn-ghost rounded-lg px-2 py-1.5 text-sm" v-if="remindActiveEmail">关闭提醒</button>
         </div>
-        <div class="text-xs muted mt-2" v-if="remindCount>0">当前有 <b style="color:var(--accent)">{{ remindCount }}</b> 场待看演出会纳入提醒（{{ remindMaxLeadLabel() }}内开演、未观看 / 未取消）。</div>
+        <div class="text-xs muted mt-2" v-if="remindActiveEmail">已开启：{{ remindActiveEmail }} · {{ remindRulesLabel() }}</div>
+        <div class="text-xs muted mt-1" v-if="remindCount>0">当前有 <b style="color:var(--accent)">{{ remindCount }}</b> 场演出纳入提醒。</div>
       </div>
 
       <div class="set-card">
-        <h4>浏览器通知（备用 · 页面开着时有效）</h4>
+        <h4>浏览器通知</h4>
         <div class="flex items-center justify-between gap-3 flex-wrap">
-          <div class="text-xs muted leading-relaxed">状态：<b :style="{color:notifyState==='granted'?'var(--accent)':'#B91C1C'}">{{ notifyState==='granted'?'已开启':(notifyState==='denied'?'已被浏览器拒绝':'未开启') }}</b>。开启后，页面打开期间自动检查明日的演出并弹通知。</div>
+          <div class="text-xs muted">状态：<b :style="{color:notifyState==='granted'?'var(--accent)':'#B91C1C'}">{{ notifyState==='granted'?'已开启':(notifyState==='denied'?'已被浏览器拒绝':'未开启') }}</b></div>
           <button @click="toggleNotify" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">{{ notifyState==='granted'?'重新检查':'开启浏览器提醒' }}</button>
         </div>
       </div>
@@ -2765,6 +2750,34 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
   </div>
 </div>
 </Transition>
+
+<!-- ==================== 新增提醒时间 ==================== -->
+<div @click.self="remindRuleDialog=false" class="fixed inset-0 z-[60] flex items-center justify-center p-3" v-if="remindRuleDialog && modal==='reminder'">
+  <div @click="remindRuleDialog=false" class="absolute inset-0" style="background:rgba(0,0,0,.45)"></div>
+  <div class="rule-dialog relative">
+    <button @click="remindRuleDialog=false" aria-label="关闭" class="absolute top-2 right-2 p-1 btn-ghost rounded-lg">×</button>
+    <h4 class="serif">新增提醒时间</h4>
+    <div class="rule-tabs">
+      <button :class="{on:remindRuleMode==='offset'}" @click="remindRuleMode='offset'">演出前多久</button>
+      <button :class="{on:remindRuleMode==='clock'}" @click="remindRuleMode='clock'">某天几点</button>
+    </div>
+    <div class="rule-fields" v-if="remindRuleMode==='offset'">
+      <input class="input" type="number" min="1" max="720" v-model.number="remindRuleDraft.amount">
+      <select class="input" v-model="remindRuleDraft.unit"><option value="day">天</option><option value="hour">小时</option></select>
+      <span class="text-sm muted">前提醒</span>
+    </div>
+    <div class="rule-fields" v-else>
+      <span class="text-sm muted">演出前</span>
+      <input class="input" type="number" min="0" max="30" v-model.number="remindRuleDraft.days">
+      <span class="text-sm muted">天的</span>
+      <input class="input" type="time" v-model="remindRuleDraft.time">
+    </div>
+    <div class="flex justify-end gap-2 mt-4">
+      <button @click="remindRuleDialog=false" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">取消</button>
+      <button @click="addRemindRule" class="btn-accent rounded-lg px-3 py-1.5 text-sm">添加</button>
+    </div>
+  </div>
+</div>
 
 <!--pnid:wU9Hfhl8fUn8b8rB0T3NbS--><!-- ==================== 演员详情：参演的演出 ==================== -->
 <Transition data-page-node-id="8c0VpEFqhEtcLC4nq77OAx" name="modal">
@@ -2889,7 +2902,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       </template>
       <template data-page-node-id="AMjwBTJAxhdR5P3nFicaQV" v-else-if="settingsTab==='lyrics'">
         <h3 data-page-node-id="VolUuY6cD0w1DZ9SZ6R1RV" class="serif"><!--pnid:wW7zoKFUL7fH1kWVj9YkaW-->戏词签名</h3>
-        <p data-page-node-id="l7u3nKitl3DQ7D85eiMJ7J" class="set-sub"><!--pnid:xbcRjidYPT92ZOHnJsMy61-->每行一句戏词，列表与日历界面按设定间隔随机滚动展示。</p>
         <div data-page-node-id="21J8aKOqsAJH1c6nMPgJmA" class="set-card">
           <textarea data-page-node-id="V1gpVds5wGcOUb2zA9Du24" class="input text-sm" placeholder="原来姹紫嫣红开遍，似这般都付与断井颓垣。" rows="8" v-model="lyricDraft"></textarea>
           <div data-page-node-id="vLanpXBSxsZEjBPCukZAsu" class="flex items-center gap-2 mt-3 flex-wrap">
@@ -2903,8 +2915,6 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
       </template>
       <template data-page-node-id="q1VxeX4huLMKJ4cRI5Vwzh" v-else-if="settingsTab==='genres'||settingsTab==='programs'||settingsTab==='cities'||settingsTab==='theaters'||settingsTab==='troupes'">
         <h3 data-page-node-id="S5pLVBjRuhPb4bhtZJrQlc" class="serif"><!--pnid:J7Fr1O6bf4ouzWBJU4wLUv-->{{ TAG_GROUPS.find(g=>g.k===settingsTab).t }}</h3>
-        <p data-page-node-id="n1OOkerLyhXgAZBRrZrbpl" class="set-sub" v-if="settingsTab==='genres'"><!--pnid:caQCdddiUZQEvafTdvQHW3-->支持搜索、新增与自定义颜色；每个曲种的默认颜色与统计页饼图一致，改色后统计图表同步更新。</p>
-        <p data-page-node-id="mRHrfcidtqEg8H0OaIF9Y7" class="set-sub" v-else><!--pnid:Khl9Hy5jSNnARmazPd8opD-->支持搜索、新增与编辑名称；改名会自动同步到全部演出记录，不能改成已有标签的同名名称。</p>
         <div data-page-node-id="G8baEZeUVXJXDV3oqaUdBy" class="set-card">
           <h4 data-page-node-id="3E4ogwkJNRI5IZmpYgdax7"><!--pnid:HPlEYlbWJf54n3I7GD07Ys-->{{ TAG_GROUPS.find(g=>g.k===settingsTab).t }}列表</h4>
           <div data-page-node-id="eGA8uaxMr4FWjrQVPmfOhT" class="tag-tools">
@@ -3323,21 +3333,10 @@ const CSV_HEAD_ALIASES = {
 };
 
 const NOTIFY_KEY  = 'opera-tracker-notified';
-const REMIND_KEY  = 'opera-tracker-remind';               // 开演提醒：仅存邮箱与提醒时间列表
+const REMIND_KEY  = 'opera-tracker-remind';               // 开演提醒：仅存邮箱与自定义提醒规则
 const REMIND_TEST_KEY = 'opera-tracker-remind-test';      // 开演提醒：测试邮件上次发送时间（本机 10 分钟冷却）
 const REMIND_TEST_CD = 600;                               // 测试邮件冷却秒数（10 分钟）
-const REMIND_TIME_OPTIONS = [                             // 提醒时间选项（提前小时数，可多选）
-  { h:168, label:'提前 7 天' },
-  { h:72,  label:'提前 3 天' },
-  { h:48,  label:'提前 2 天' },
-  { h:24,  label:'提前 1 天' },
-  { h:12,  label:'提前 12 小时' },
-  { h:6,   label:'提前 6 小时' },
-  { h:3,   label:'提前 3 小时' },
-  { h:2,   label:'提前 2 小时' },
-  { h:1,   label:'提前 1 小时' },
-];
-const REMIND_DEFAULT_TIMES = [24];                        // 默认勾选：提前 1 天
+const REMIND_DEFAULT_RULES = [{ m:'offset', h:24 }];      // 默认：提前 1 天
 const REMIND_API  = (typeof window!=='undefined' && window.__KANXIQU_REMIND_API) || 'https://remind.kanxiqu.top'; // 邮件提醒服务（Cloudflare Worker，已绑定自定义域名）
 const ONBOARD_KEY  = 'opera-tracker-onboard';          // 首次进入教学已读标记
 /* 演员档案六维（雷达图维度与顺序） */
@@ -3488,16 +3487,16 @@ achA('eggRich','egg','一掷千金','单场花费超过 ¥1000',1,'<path d="M4.5
 
 const CHANGELOG_VERSION = 'v26.12.8';
 const CHANGELOG = [
-  { ver:'v26.12.8', date:'2026-12-16 10:00', title:'开演提醒：邮箱验证订阅，零门槛', groups:[
+  { ver:'v26.12.8', date:'2026-12-16 11:55', title:'开演提醒：填邮箱即用，提醒时间自由设定', groups:[
     { name:'新增', lines:[
       {k:'新增', t:'导航栏提醒按钮升级为「开演提醒」面板：提供邮件提醒与浏览器通知两种方式，可同时使用。'},
-      {k:'新增', t:'邮件提醒改为邮箱验证订阅：填一次邮箱、收一封验证码完成验证，系统即在开演前按你设定的提醒时间自动发邮件提醒——关掉网页也能收到，无需注册账号、不用碰 GitHub、不用填授权码。'},
-      {k:'新增', t:'提醒时间改为闹钟式多选列表：可同时勾选提前 7 天 / 3 天 / 2 天 / 1 天 / 12 小时 / 6 小时 / 3 小时 / 2 小时 / 1 小时等多个时间点，精确到小时，每到所选时间点各提醒一次。'},
-      {k:'新增', t:'已验证的演出清单打开面板或数据变更时自动同步到提醒服务，新增 / 改动演出后提醒自动跟随最新数据，无需手动操作。'},
-      {k:'新增', t:'「发送测试邮件」按钮：给所填邮箱发一封不含演出信息的测试邮件，确认邮箱能正常收到提醒；每 10 分钟限发一次（本机与服务端双重限频）。'},
+      {k:'新增', t:'邮件提醒零门槛：填一次邮箱即完成订阅，无需验证码、无需注册账号、不用碰 GitHub、不用填授权码，关掉网页也能收到提醒。'},
+      {k:'新增', t:'提醒时间自由设定：点击「新增提醒时间」，可选「演出前多久」（天 / 小时）或「演出前第几天 / 当天的几点」，可添加多条，每条独立提醒。'},
+      {k:'新增', t:'演出信息新增 / 修改 / 删除 / 导入后自动同步到提醒服务，提醒邮件与当前观演清单始终保持一致。'},
+      {k:'新增', t:'「发送预览邮件」按钮：发送与真实提醒相同排版的邮件，演出名称 / 城市 / 场地留空，每 10 分钟限发一次。'},
     ]},
     { name:'优化', lines:[
-      {k:'优化', t:'移除旧的 GitHub Secrets 配置向导与清单复制 / 下载流程，访客三步内即可开启提醒，配置门槛大幅降低。'},
+      {k:'优化', t:'移除验证码、旧 GitHub Secrets 配置向导与各类冗余操作提示；列表无演出时不再显示左侧诗句。'},
     ]},
   ]},
   { ver:'v26.12.7', date:'2026-12-16 09:30', title:'智能去重合并、AI 配置记忆与录入手感优化', groups:[
@@ -4570,9 +4569,10 @@ const app = createApp({
       /* 演员管理弹窗排序：field=count|scoreSum|scoreAvg|cost|name，dir=asc|desc */
       actorManageSort: { field:'count', dir:'desc' },
       toastMsg: '', notifyState: ('Notification' in window) ? Notification.permission : 'unsupported',
-      /* 开演提醒：只存邮箱、提醒时间与验证凭证，不保存密码或授权码 */
-      remindCfg: { email:'', times:[24] }, remindTimeOptions: REMIND_TIME_OPTIONS, remindCount: 0,
-      remindVerified: false, remindVerifiedEmail: '', remindCodeSent: false, remindCode: '', remindBusy: false, remindCooldown: 0, remindToken: '', _remindTimer: null,
+      /* 开演提醒：只存邮箱与自定义提醒规则，不保存密码 / 授权码 / 验证码 */
+      remindCfg: { email:'', rules:REMIND_DEFAULT_RULES.map(r=>({...r})) }, remindActiveEmail: '', remindCount: 0,
+      remindBusy: false, _remindSyncTimer: null,
+      remindRuleDialog: false, remindRuleMode: 'offset', remindRuleDraft: { amount:1, unit:'day', days:1, time:'19:30' },
       remindTestBusy: false, remindTestCooldown: 0, _remindTestTimer: null,
       /* AI 一键导入配置：仅使用访客自填 API Key，不消耗应用模型额度 */
       aiCfg: { preset:'openai', endpoint:'https://api.openai.com/v1/chat/completions', model:'gpt-4o-mini', key:'' },
@@ -4625,6 +4625,8 @@ const app = createApp({
       this.persistAch();
       if(this._achBooted) add.forEach((id,i)=>setTimeout(()=>this.toast('🎉 解锁成就「'+nv[id].label+'」'),i*400));
     },
+    /** 观演信息新增 / 修改 / 删除后，静默同步提醒清单（含导入与 CSV） */
+    records:{ deep:true, handler(){ this.scheduleRemindSync(); } },
   },
 
   /* ==================== 计算属性 ==================== */
@@ -7648,80 +7650,121 @@ const app = createApp({
     /* ---------- 开演提醒（邮箱订阅 · 零门槛） ---------- */
     /** 邮箱格式校验 */
     isEmailValid(v){ return typeof v==='string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); },
-    /** 载入本地提醒配置（邮箱 / 提醒时间列表 / 验证凭证） */
+    /** 载入本地提醒配置（邮箱 / 自定义提醒规则）；兼容旧版 times / days */
     loadRemindCfg(){
+      const norm=x=>{
+        if(!x) return null;
+        if(x.m==='clock'){
+          const d=Number(x.d), t=String(x.t||'');
+          return Number.isInteger(d)&&d>=0&&d<=30&&/^([01]\d|2[0-3]):[0-5]\d$/.test(t) ? {m:'clock',d,t} : null;
+        }
+        const h=Number(x.h!=null?x.h:x);
+        return Number.isFinite(h)&&h>=1&&h<=720 ? {m:'offset',h:Math.round(h)} : null;
+      };
       try{
         const s=JSON.parse(localStorage.getItem(REMIND_KEY)||'null');
         if(s&&typeof s==='object'){
-          let times=[];
-          if(Array.isArray(s.times)&&s.times.length){
-            times=s.times.map(Number).filter(h=>Number.isFinite(h)&&h>0).map(h=>Math.round(h));
-          }else if(s.days){ // 兼容旧版只存 days 的配置
-            times=[(Number(s.days)||1)*24];
-          }
-          if(!times.length) times=REMIND_DEFAULT_TIMES.slice();
-          times=[...new Set(times)].sort((a,b)=>b-a);
-          this.remindCfg={email:s.email||'',times};
-          this.remindToken=s.token||'';
-          this.remindVerified=!!(s.verified&&s.token&&s.email);
-          this.remindVerifiedEmail=s.verifiedEmail||s.email||'';
+          let rules=[];
+          if(Array.isArray(s.rules)) rules=s.rules.map(norm).filter(Boolean);
+          else if(Array.isArray(s.times)) rules=s.times.map(norm).filter(Boolean);
+          else if(s.days) rules=[norm({h:(Number(s.days)||1)*24})].filter(Boolean);
+          if(!rules.length) rules=REMIND_DEFAULT_RULES.map(r=>({...r}));
+          const seen=new Set();
+          rules=rules.filter(r=>{ const k=this.remindRuleKey(r); if(seen.has(k)) return false; seen.add(k); return true; });
+          rules.sort((a,b)=>this.remindRuleWeight(b)-this.remindRuleWeight(a));
+          this.remindCfg={email:s.email||s.verifiedEmail||'', rules};
+          this.remindActiveEmail=s.activeEmail || (this.isEmailValid(s.email||s.verifiedEmail||'') ? (s.email||s.verifiedEmail||'').trim() : '');
         }
       }catch(e){}
-      this.remindCodeSent=false;
-    },
-    /** 更换邮箱：清除本地验证态，回到发送验证码步骤 */
-    resetRemind(){
-      this.remindVerified=false; this.remindVerifiedEmail=''; this.remindToken='';
-      this.remindCodeSent=false; this.remindCode=''; this.remindCooldown=0;
-      if(this._remindTimer){ clearInterval(this._remindTimer); this._remindTimer=null; }
-      this.saveRemindCfg(); this.toast('已退出邮件提醒，可填写新邮箱重新验证');
     },
     /** 打开提醒面板 */
     openReminder(){
       this.loadRemindCfg();
-      this.remindCode=''; this.refreshRemindCount(); this.startRemindCooldown();
+      this.remindRuleDialog=false; this.refreshRemindCount();
       this.loadRemindTestCooldown();
       this.openModal('reminder');
-      if(this.remindVerified) this.syncRemindShows(true); // 打开即静默同步最新演出
+      if(this.remindActiveEmail) this.syncRemindShows(true); // 打开即静默同步最新演出
     },
-    /** 保存非敏感配置 */
+    /** 保存配置（不含任何密钥） */
     saveRemindCfg(){
       try{
         localStorage.setItem(REMIND_KEY,JSON.stringify({
-          email:this.remindCfg.email, times:this.remindCfg.times,
-          token:this.remindToken, verified:this.remindVerified, verifiedEmail:this.remindVerifiedEmail
+          email:this.remindCfg.email, rules:this.remindCfg.rules, activeEmail:this.remindActiveEmail
         }));
       }catch(e){}
     },
-    /** 提前量文案：24 → 提前 1 天；3 → 提前 3 小时；30 → 提前 1 天 6 小时 */
-    remindLeadLabel(h){
-      h=Number(h)||0;
+    /** 邮箱变更：退订旧邮箱并订阅新邮箱 */
+    onRemindEmailChange(){
+      const email=this.remindCfg.email.trim();
+      if(email&&!this.isEmailValid(email)){ this.toast('邮箱格式不正确'); return; }
+      if(this.remindActiveEmail&&this.remindActiveEmail!==email) this.unsubscribeRemindEmail(this.remindActiveEmail);
+      this.remindActiveEmail=email;
+      this.saveRemindCfg();
+      if(email) this.syncRemindShows(true);
+    },
+    /** 关闭邮件提醒 */
+    async closeRemind(){
+      const old=this.remindActiveEmail;
+      this.remindCfg.email=''; this.remindActiveEmail='';
+      this.saveRemindCfg();
+      if(old) await this.unsubscribeRemindEmail(old);
+      this.toast('已关闭邮件提醒');
+    },
+    /** 规则唯一键 */
+    remindRuleKey(r){ return r.m==='clock' ? ('c'+r.d+'@'+r.t) : ('o'+r.h); },
+    /** 规则排序权重（提前越久越靠前） */
+    remindRuleWeight(r){ return r.m==='clock' ? (Number(r.d)||0)*24+24 : (Number(r.h)||0); },
+    /** 规则文案 */
+    remindRuleLabel(r){
+      if(r.m==='clock') return (r.d ? ('提前 '+r.d+' 天 ') : '当天 ')+r.t;
+      const h=Number(r.h)||0;
       if(h%24===0) return '提前 '+h/24+' 天';
       if(h>24) return '提前 '+Math.floor(h/24)+' 天 '+(h%24)+' 小时';
       return '提前 '+h+' 小时';
     },
-    /** 已选提醒时间汇总（降序，顿号分隔） */
-    remindTimesLabel(){
-      const arr=(Array.isArray(this.remindCfg.times)?this.remindCfg.times:[]).map(Number).filter(h=>h>0).sort((a,b)=>b-a);
-      return arr.length ? arr.map(h=>this.remindLeadLabel(h)).join('、') : '未选择';
+    /** 所有提醒规则汇总 */
+    remindRulesLabel(){
+      return (this.remindCfg.rules||[]).map(r=>this.remindRuleLabel(r)).join('、')||'未设置';
     },
     /** 当前最大提前小时数（决定纳入提醒的演出范围） */
     remindMaxLeadHours(){
-      const arr=(Array.isArray(this.remindCfg.times)?this.remindCfg.times:[]).map(Number).filter(h=>h>0);
-      return arr.length ? Math.max(...arr) : 24;
+      const rules=Array.isArray(this.remindCfg.rules)?this.remindCfg.rules:[];
+      return rules.length ? Math.max(...rules.map(r=>this.remindRuleWeight(r))) : 24;
     },
-    /** 最大提前量文案（如「未来 1 天」/「未来 7 天」） */
-    remindMaxLeadLabel(){
-      const h=this.remindMaxLeadHours();
-      return h%24===0 ? ('提前 '+h/24+' 天') : ('提前 '+h+' 小时');
+    /** 打开新增提醒时间弹窗 */
+    openRemindRuleDialog(){
+      this.remindRuleMode='offset';
+      this.remindRuleDraft={amount:1,unit:'day',days:1,time:'19:30'};
+      this.remindRuleDialog=true;
     },
-    /** 提醒时间多选变化：至少保留一个；保存并同步 */
-    onRemindTimesChange(){
-      let arr=(Array.isArray(this.remindCfg.times)?this.remindCfg.times:[]).map(Number).filter(h=>h>0);
-      if(!arr.length){ arr=REMIND_DEFAULT_TIMES.slice(); this.toast('至少保留一个提醒时间'); }
-      this.remindCfg.times=[...new Set(arr)].sort((a,b)=>b-a);
+    /** 添加自定义提醒规则 */
+    addRemindRule(){
+      let rule=null;
+      if(this.remindRuleMode==='offset'){
+        const a=Math.round(Number(this.remindRuleDraft.amount));
+        if(!Number.isFinite(a)||a<1||a>720){ this.toast('请输入 1～720 的提前时长'); return; }
+        rule={m:'offset',h:a*(this.remindRuleDraft.unit==='day'?24:1)};
+      }else{
+        const d=Math.round(Number(this.remindRuleDraft.days));
+        const t=String(this.remindRuleDraft.time||'');
+        if(!Number.isInteger(d)||d<0||d>30||!/^([01]\d|2[0-3]):[0-5]\d$/.test(t)){ this.toast('请填写提前天数与提醒时刻'); return; }
+        rule={m:'clock',d,t};
+      }
+      const rules=(this.remindCfg.rules||[]).slice();
+      if(rules.some(r=>this.remindRuleKey(r)===this.remindRuleKey(rule))){ this.toast('该提醒时间已存在'); return; }
+      rules.push(rule);
+      rules.sort((a,b)=>this.remindRuleWeight(b)-this.remindRuleWeight(a));
+      this.remindCfg.rules=rules;
+      this.remindRuleDialog=false;
       this.saveRemindCfg(); this.refreshRemindCount();
-      if(this.remindVerified) this.syncRemindShows(true);
+      if(this.remindActiveEmail) this.syncRemindShows(true);
+    },
+    /** 删除一条提醒规则（至少保留一条） */
+    removeRemindRule(i){
+      if((this.remindCfg.rules||[]).length<=1){ this.toast('至少保留一个提醒时间'); return; }
+      this.remindCfg.rules.splice(i,1);
+      this.saveRemindCfg(); this.refreshRemindCount();
+      if(this.remindActiveEmail) this.syncRemindShows(true);
     },
     /** 计算当前待提醒演出数量（未来最大提前小时数内开演） */
     refreshRemindCount(){
@@ -7733,43 +7776,20 @@ const app = createApp({
         return d.isValid()&&d.valueOf()>=now.valueOf()&&d.valueOf()<=end.valueOf();
       }).length;
     },
-    /** 发送邮箱验证码 */
-    async sendRemindCode(){
-      if(this.remindBusy) return;
-      if(!this.isEmailValid(this.remindCfg.email)){ this.toast('请先填写正确的邮箱'); return; }
-      this.remindBusy=true;
-      try{
-        const res=await fetch(REMIND_API.replace(/\/$/,'')+'/send-code',{
-          method:'POST', headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({email:this.remindCfg.email.trim()})
-        });
-        let data={}; try{ data=await res.json(); }catch(e){}
-        if(!res.ok) throw new Error(data.error||('HTTP '+res.status));
-        this.remindVerified=false; this.remindCodeSent=true; this.remindCode=''; this.saveRemindCfg();
-        this.remindCooldown=60; this.startRemindCooldown();
-        this.toast('验证码已发送，请查收邮件（含垃圾箱）');
-      }catch(e){ this.toast('发送失败：'+(e.message||'网络错误，请稍后重试')); }
-      finally{ this.remindBusy=false; }
+    /** 演出数据变更后节流同步（新增 / 修改 / 删除 / 导入 / CSV 均经此入口） */
+    scheduleRemindSync(){
+      if(!this.isEmailValid(this.remindCfg.email)||!(this.remindCfg.rules||[]).length) return;
+      clearTimeout(this._remindSyncTimer);
+      this._remindSyncTimer=setTimeout(()=>this.syncRemindShows(true),700);
     },
-    /** 验证验证码并开启 */
-    async verifyRemindCode(){
-      if(this.remindBusy||this.remindCode.trim().length<6) return;
-      this.remindBusy=true;
+    /** 退订指定邮箱（静默） */
+    async unsubscribeRemindEmail(email){
       try{
-        const res=await fetch(REMIND_API.replace(/\/$/,'')+'/verify-code',{
+        await fetch(REMIND_API.replace(/\/$/,'')+'/unsubscribe',{
           method:'POST', headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({email:this.remindCfg.email.trim(),code:this.remindCode.trim()})
+          body:JSON.stringify({email})
         });
-        let data={}; try{ data=await res.json(); }catch(e){}
-        if(!res.ok) throw new Error(data.error||('HTTP '+res.status));
-        this.remindToken=data.token||'';
-        this.remindVerified=true;
-        this.remindVerifiedEmail=this.remindCfg.email.trim();
-        this.remindCode=''; this.remindCodeSent=false; this.saveRemindCfg();
-        this.toast('验证成功，正在同步演出…');
-        await this.syncRemindShows();
-      }catch(e){ this.toast('验证失败：'+(e.message||'验证码不正确或已过期')); }
-      finally{ this.remindBusy=false; }
+      }catch(e){}
     },
     /** 构造待提醒演出清单（未看 / 未取消、未来最大提前小时数内开演） */
     buildRemindShows(){
@@ -7788,28 +7808,20 @@ const app = createApp({
     },
     /** 同步演出清单到提醒服务（silent=静默） */
     async syncRemindShows(silent){
-      if(!this.remindVerified||!this.remindToken||!this.remindVerifiedEmail) return;
+      const email=this.remindCfg.email.trim();
+      if(!this.isEmailValid(email)||!(this.remindCfg.rules||[]).length) return;
       const shows=this.buildRemindShows();
       this.refreshRemindCount();
       try{
         const res=await fetch(REMIND_API.replace(/\/$/,'')+'/subscribe',{
           method:'POST', headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({email:this.remindVerifiedEmail,token:this.remindToken,times:this.remindCfg.times,shows})
+          body:JSON.stringify({email,rules:this.remindCfg.rules,shows})
         });
         let data={}; try{ data=await res.json(); }catch(e){}
         if(!res.ok) throw new Error(data.error||('HTTP '+res.status));
+        this.remindActiveEmail=email; this.saveRemindCfg();
         if(!silent) this.toast('已同步 '+shows.length+' 场演出到提醒服务');
       }catch(e){ if(!silent) this.toast('同步失败：'+(e.message||'网络错误')); }
-    },
-    /** 验证码重发倒计时 */
-    startRemindCooldown(){
-      if(this._remindTimer){ clearInterval(this._remindTimer); this._remindTimer=null; }
-      if(this.remindCooldown>0){
-        this._remindTimer=setInterval(()=>{
-          this.remindCooldown--;
-          if(this.remindCooldown<=0){ clearInterval(this._remindTimer); this._remindTimer=null; }
-        },1000);
-      }
     },
     /** 格式化测试邮件冷却剩余时间（分:秒） */
     fmtRemindTestWait(){
@@ -7837,7 +7849,7 @@ const app = createApp({
         },1000);
       }
     },
-    /** 发送测试邮件（不含演出信息；本机 10 分钟限一次，服务端同样限频） */
+    /** 发送提醒邮件样式预览（演出信息留空；本机 10 分钟限一次，服务端同样限频） */
     async sendRemindTest(){
       if(this.remindTestBusy||this.remindTestCooldown>0) return;
       if(!this.isEmailValid(this.remindCfg.email)){ this.toast('请先填写正确的邮箱'); return; }
@@ -7845,7 +7857,7 @@ const app = createApp({
       try{
         const res=await fetch(REMIND_API.replace(/\/$/,'')+'/test-mail',{
           method:'POST', headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({email:this.remindCfg.email.trim()})
+          body:JSON.stringify({email:this.remindCfg.email.trim(),rules:this.remindCfg.rules})
         });
         let data={}; try{ data=await res.json(); }catch(e){}
         if(res.status===429&&data.retryAfter){
@@ -7857,7 +7869,7 @@ const app = createApp({
         this.remindTestCooldown=REMIND_TEST_CD;
         try{ localStorage.setItem(REMIND_TEST_KEY,String(Date.now())); }catch(e){}
         this.startRemindTestCooldown();
-        this.toast('测试邮件已发送，请查收（含垃圾箱）');
+        this.toast('预览邮件已发送，请查收（含垃圾箱）');
       }catch(e){ this.toast('发送失败：'+(e.message||'网络错误，请稍后重试')); }
       finally{ this.remindTestBusy=false; }
     },
@@ -8582,6 +8594,7 @@ const app = createApp({
     this.loadSearchHistory();
     this.loadAiCfg();
     this.loadRemindCfg();
+    if(this.remindActiveEmail) this.syncRemindShows(true); // 启动时校准提醒清单
     this.loadCsvHandle().then(h=>{ this._csvHandle=h; if(h) this.autoSyncCSV(); });
     this.startLyricTimer();
     this.checkTomorrow();
