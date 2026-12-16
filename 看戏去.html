@@ -3313,7 +3313,7 @@ const CSV_HEAD_ALIASES = {
 
 const NOTIFY_KEY  = 'opera-tracker-notified';
 const REMIND_KEY  = 'opera-tracker-remind';               // 开演提醒：仅存邮箱与提前天数
-const REMIND_API  = (typeof window!=='undefined' && window.__KANXIQU_REMIND_API) || 'https://remind.kanxiqu.top'; // 邮件提醒服务（Cloudflare Worker），站长部署后绑定该域名
+const REMIND_API  = (typeof window!=='undefined' && window.__KANXIQU_REMIND_API) || 'https://kanxiqu-reminder.baimeizhishi.workers.dev'; // 邮件提醒服务（Cloudflare Worker）
 const ONBOARD_KEY  = 'opera-tracker-onboard';          // 首次进入教学已读标记
 /* 演员档案六维（雷达图维度与顺序） */
 const ACTOR_DIMS=[{k:'sing',t:'唱念'},{k:'act',t:'做打'},{k:'shape',t:'塑造'},{k:'stage',t:'控场'},{k:'look',t:'扮相'},{k:'manner',t:'态度'}];
