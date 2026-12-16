@@ -8,7 +8,7 @@
 <script data-page-node-id="8fQtfNeg3GGkdziHacpx23" data-pnid-children="uFqzGalrCrtd9aDMNT18zp">
 /* 构建版本自检：版本变化时以新参数重载一次，绕开浏览器对旧 HTML 的缓存 */
 (function(){
-  var V='v26.12.8';
+  var V='v26.12.9';
   try{
     var u=new URL(location.href);
     if(!u.searchParams.has('__v')){
@@ -2739,6 +2739,13 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
           <button @click="closeRemind" class="btn-ghost rounded-lg px-2 py-1.5 text-sm" v-if="remindActiveEmail">关闭提醒</button>
         </div>
         <div class="text-xs muted mt-2" v-if="remindActiveEmail">已开启：{{ remindActiveEmail }} · {{ remindRulesLabel() }}</div>
+        <div class="text-xs mt-2 flex flex-wrap items-center gap-2" v-if="remindSyncState!=='idle'" :style="{color:remindSyncState==='conflict'||remindSyncState==='error'?'#B91C1C':'var(--muted)'}">
+          <span v-if="remindSyncState==='syncing'">正在同步提醒设置…</span>
+          <span v-else-if="remindSyncState==='pending'">{{ remindSyncError||'修改已保存到待同步队列，网络可用时自动发送' }}</span>
+          <span v-else-if="remindSyncState==='conflict'">其他页面或设备已更新该邮箱的订阅；{{ remindSyncError }}。本次本机修改尚未覆盖，请确认是否以本机数据重试。</span>
+          <span v-else>同步未完成：{{ remindSyncError }}</span>
+          <button v-if="remindSyncState==='error'||remindSyncState==='conflict'" @click="retryRemindSync" class="btn-ghost rounded-lg px-2 py-1 text-xs">{{ remindSyncState==='conflict'?'用本机数据重试':'立即重试' }}</button>
+        </div>
         <div class="text-xs muted mt-1" v-if="remindCount>0">当前有 <b style="color:var(--accent)">{{ remindCount }}</b> 场演出纳入提醒。</div>
       </div>
 
@@ -3341,6 +3348,9 @@ const REMIND_TEST_KEY = 'opera-tracker-remind-test';      // 开演提醒：测�
 const REMIND_TEST_CD = 600;                               // 测试邮件冷却秒数（10 分钟）
 const REMIND_DEFAULT_RULES = [{ m:'offset', h:24 }];      // 默认：提前 1 天
 const REMIND_API  = (typeof window!=='undefined' && window.__KANXIQU_REMIND_API) || 'https://remind.kanxiqu.top'; // 邮件提醒服务（Cloudflare Worker，已绑定自定义域名）
+const REMIND_QUEUE_KEY = 'opera-tracker-remind-queue';    // 待同步队列（持久化在浏览器，失败/离线/重开后自动补发）
+const REMIND_MAX_SHOWS = 5000;                           // 与 Worker 一致的资源保护上限
+const REMIND_MAX_BODY_BYTES = 512 * 1024;                 // 与 Worker 一致的请求体积上限（UTF-8 字节）
 const ONBOARD_KEY  = 'opera-tracker-onboard';          // 首次进入教学已读标记
 /* 演员档案六维（雷达图维度与顺序） */
 const ACTOR_DIMS=[{k:'sing',t:'唱念'},{k:'act',t:'做打'},{k:'shape',t:'塑造'},{k:'stage',t:'控场'},{k:'look',t:'扮相'},{k:'manner',t:'态度'}];
@@ -3488,8 +3498,19 @@ achA('eggAge3','egg','戏龄三年','首场观演距今满 3 周年',3,'<circle 
 achA('eggRich','egg','一掷千金','单场花费超过 ¥1000',1,'<path d="M4.5 15.5h15c0 2.5-2.5 4-7.5 4s-7.5-1.5-7.5-4z"/><path d="M7 15.5c0-4 2-6.5 5-6.5s5 2.5 5 6.5"/><path d="M18.5 4.5l.9 1.8M20.3 6.3l-1.8.9"/>',c=>{ const r=c.w.find(x=>c.cost(x)>1000); return r?{cur:1,date:c.d(r)}:{cur:0,date:null}; },true),
 ];
 
-const CHANGELOG_VERSION = 'v26.12.8';
+const CHANGELOG_VERSION = 'v26.12.9';
 const CHANGELOG = [
+  { ver:'v26.12.9', date:'2026-12-16 13:55', title:'开演提醒：离线待同步队列、版本校验与统一限频', groups:[
+    { name:'新增', lines:[
+      {k:'新增', t:'提醒同步队列：新增 / 修改 / 删除演出或改动提醒设置后，先把待同步快照保存在本机；断网或请求失败会自动指数退避重试，刷新、重新打开页面、恢复网络或切回页面时自动补发，改完立刻关网页也不易丢同步。'},
+      {k:'新增', t:'订阅版本校验：每次同步携带版本号，服务端拒绝旧页面用陈旧数据覆盖新数据；若同一邮箱在别的页面或设备更新过，会明确提示并保留本机修改，由你确认后使用最新版本重试。'},
+      {k:'新增', t:'订阅 / 退订 / 预览邮件统一按邮箱和 IP 双维度限频；超限返回 429 与重试等待时间，防止接口被滥用。'},
+    ]},
+    { name:'优化', lines:[
+      {k:'优化', t:'取消原先 200 场的静默截断：改为 5000 场与请求 512 KB 的资源保护上限，超限时明确提示原因，不再悄悄丢弃演出。'},
+      {k:'优化', t:'提醒面板新增同步状态提示：正在同步、待自动重试、失败原因与冲突处理按钮清晰可见。'},
+    ]},
+  ]},
   { ver:'v26.12.8', date:'2026-12-16 11:55', title:'开演提醒：填邮箱即用，提醒时间自由设定', groups:[
     { name:'新增', lines:[
       {k:'新增', t:'导航栏提醒按钮升级为「开演提醒」面板：提供邮件提醒与浏览器通知两种方式，可同时使用。'},
@@ -4574,6 +4595,8 @@ const app = createApp({
       toastMsg: '', notifyState: ('Notification' in window) ? Notification.permission : 'unsupported',
       /* 开演提醒：只存邮箱与自定义提醒规则，不保存密码 / 授权码 / 验证码 */
       remindCfg: { email:'', rules:REMIND_DEFAULT_RULES.map(r=>({...r})) }, remindActiveEmail: '', remindCount: 0,
+      remindRevs: {}, remindSyncState: 'idle', remindSyncError: '', remindSyncAttempts: 0,
+      remindConflictEmail: '', remindConflictRev: 0,
       remindBusy: false, _remindSyncTimer: null,
       remindRuleDialog: false, remindRuleMode: 'offset', remindRuleDraft: { amount:1, unit:'day', days:1, time:'19:30' },
       remindTestBusy: false, remindTestCooldown: 0, _remindTestTimer: null,
@@ -7677,40 +7700,48 @@ const app = createApp({
           rules.sort((a,b)=>this.remindRuleWeight(b)-this.remindRuleWeight(a));
           this.remindCfg={email:s.email||s.verifiedEmail||'', rules};
           this.remindActiveEmail=s.activeEmail || (this.isEmailValid(s.email||s.verifiedEmail||'') ? (s.email||s.verifiedEmail||'').trim() : '');
+          const revs={};
+          if(s.revs&&typeof s.revs==='object') Object.keys(s.revs).forEach(k=>{ if(Number.isInteger(s.revs[k])&&s.revs[k]>=0) revs[k]=s.revs[k]; });
+          this.remindRevs=revs;
+          // 旧版本地配置没有版本号：仅该邮箱的首次请求走兼容模式，成功后即领取服务端 rev
+          if(this.remindActiveEmail&&this.remindRevs[this.remindActiveEmail]===undefined) this._remindLegacyEmail=this.remindActiveEmail;
         }
       }catch(e){}
     },
     /** 打开提醒面板 */
     openReminder(){
       this.loadRemindCfg();
+      this.restoreRemindQueue();
       this.remindRuleDialog=false; this.refreshRemindCount();
       this.loadRemindTestCooldown();
       this.openModal('reminder');
-      if(this.remindActiveEmail) this.syncRemindShows(true); // 打开即静默同步最新演出
+      if((this._remindQueue||[]).length) this.flushRemindQueue(true);
+      else if(this.remindActiveEmail) this.syncRemindShows(true); // 打开即静默校准最新演出
     },
     /** 保存配置（不含任何密钥） */
     saveRemindCfg(){
       try{
         localStorage.setItem(REMIND_KEY,JSON.stringify({
-          email:this.remindCfg.email, rules:this.remindCfg.rules, activeEmail:this.remindActiveEmail
+          email:this.remindCfg.email, rules:this.remindCfg.rules, activeEmail:this.remindActiveEmail, revs:this.remindRevs
         }));
       }catch(e){}
     },
-    /** 邮箱变更：退订旧邮箱并订阅新邮箱 */
+    /** 邮箱变更：旧邮箱排入退订队列，新邮箱排入订阅队列 */
     onRemindEmailChange(){
       const email=this.remindCfg.email.trim();
       if(email&&!this.isEmailValid(email)){ this.toast('邮箱格式不正确'); return; }
-      if(this.remindActiveEmail&&this.remindActiveEmail!==email) this.unsubscribeRemindEmail(this.remindActiveEmail);
+      const old=this.remindActiveEmail;
+      if(old&&old!==email) this.unsubscribeRemindEmail(old);
       this.remindActiveEmail=email;
       this.saveRemindCfg();
       if(email) this.syncRemindShows(true);
     },
-    /** 关闭邮件提醒 */
-    async closeRemind(){
+    /** 关闭邮件提醒：退订也进入持久化队列，断网时下次打开自动补发 */
+    closeRemind(){
       const old=this.remindActiveEmail;
       this.remindCfg.email=''; this.remindActiveEmail='';
       this.saveRemindCfg();
-      if(old) await this.unsubscribeRemindEmail(old);
+      if(old) this.unsubscribeRemindEmail(old);
       this.toast('已关闭邮件提醒');
     },
     /** 规则唯一键 */
@@ -7779,20 +7810,202 @@ const app = createApp({
         return d.isValid()&&d.valueOf()>=now.valueOf()&&d.valueOf()<=end.valueOf();
       }).length;
     },
-    /** 演出数据变更后节流同步（新增 / 修改 / 删除 / 导入 / CSV 均经此入口） */
+    /** 演出数据变更后节流入队（新增 / 修改 / 删除 / 导入 / CSV 均经此入口） */
     scheduleRemindSync(){
       if(!this.isEmailValid(this.remindCfg.email)||!(this.remindCfg.rules||[]).length) return;
       clearTimeout(this._remindSyncTimer);
       this._remindSyncTimer=setTimeout(()=>this.syncRemindShows(true),700);
     },
-    /** 退订指定邮箱（静默） */
-    async unsubscribeRemindEmail(email){
+    /** 读取持久化待同步队列 */
+    readRemindQueue(){
       try{
-        await fetch(REMIND_API.replace(/\/$/,'')+'/unsubscribe',{
-          method:'POST', headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({email})
-        });
-      }catch(e){}
+        const d=JSON.parse(localStorage.getItem(REMIND_QUEUE_KEY)||'null');
+        const ops=Array.isArray(d)?d:(Array.isArray(d?.ops)?d.ops:[]);
+        return ops.filter(o=>o&&typeof o==='object'&&o.token&&this.isEmailValid(o.email||'')&&(o.action==='subscribe'||o.action==='unsubscribe')).slice(-10);
+      }catch(e){ return []; }
+    },
+    /** 写入持久化待同步队列 */
+    writeRemindQueue(ops){
+      this._remindQueue=(Array.isArray(ops)?ops:[]).slice(-10);
+      try{
+        localStorage.setItem(REMIND_QUEUE_KEY,JSON.stringify({v:1,ops:this._remindQueue}));
+        return true;
+      }catch(e){
+        this.remindSyncState='error'; this.remindSyncError='浏览器存储空间不足，无法保存待同步队列';
+        return false;
+      }
+    },
+    /** 恢复持久化队列（刷新 / 重新打开后继续处理） */
+    restoreRemindQueue(){
+      this._remindQueue=this.readRemindQueue();
+      if(this._remindQueue.length&&this.remindSyncState!=='conflict'&&this.remindSyncState!=='error') this.remindSyncState='pending';
+    },
+    /** 构造队列操作唯一标识 */
+    remindOpToken(){ return Date.now().toString(36)+'-'+Math.random().toString(36).slice(2,9); },
+    /** 入队操作：同一邮箱只保留最新意图，多个邮箱按先后顺序处理 */
+    pushRemindOp(op){
+      const ops=this.readRemindQueue().filter(o=>o.email!==op.email);
+      ops.push(op);
+      if(!this.writeRemindQueue(ops)) return false;
+      clearTimeout(this._remindRetryTimer); this._remindRetryTimer=null;
+      this._remindBlocked=false; this._remindConflict=false;
+      this.remindSyncAttempts=0; this._remindRetryAt=0;
+      this.remindConflictEmail=''; this.remindConflictRev=0;
+      this.remindSyncState='pending'; this.remindSyncError='';
+      return true;
+    },
+    /** 校验订阅快照（真实资源限制，不再按 200 场静默截断） */
+    remindPayloadError(email,rules,shows){
+      if(!Array.isArray(shows)) return '演出清单格式不正确';
+      if(shows.length>REMIND_MAX_SHOWS) return '当前待提醒演出超过 '+REMIND_MAX_SHOWS+' 场，请缩短提前提醒范围或减少提醒规则';
+      const body={email,rules,shows};
+      let bytes=0;
+      try{ bytes=new TextEncoder().encode(JSON.stringify(body)).length; }catch(e){ bytes=0; }
+      if(bytes>REMIND_MAX_BODY_BYTES) return '提醒同步内容超过 512 KB，请缩短提前提醒范围或减少备注等字段长度';
+      return '';
+    },
+    /** 把当前邮箱与规则/演出快照加入订阅队列 */
+    enqueueRemindSubscribe(email){
+      email=(email||'').trim();
+      if(!this.isEmailValid(email)||!(this.remindCfg.rules||[]).length) return false;
+      const rules=JSON.parse(JSON.stringify(this.remindCfg.rules||[]));
+      const shows=JSON.parse(JSON.stringify(this.buildRemindShows()));
+      const err=this.remindPayloadError(email,rules,shows);
+      if(err){
+        // 不再静默丢数据：清除同邮箱旧任务避免旧数据覆盖，同时明确报错阻塞重试
+        const ops=this.readRemindQueue().filter(o=>o.email!==email);
+        this.writeRemindQueue(ops);
+        this._remindBlocked=true; this.remindSyncState='error'; this.remindSyncError=err;
+        this.toast(err);
+        return false;
+      }
+      const ok=this.pushRemindOp({action:'subscribe',email,rules,shows,token:this.remindOpToken(),createdAt:Date.now()});
+      if(ok) this.flushRemindQueue(true);
+      return ok;
+    },
+    /** 退订指定邮箱（加入持久化队列，失败自动重试） */
+    unsubscribeRemindEmail(email){
+      email=(email||'').trim();
+      if(!this.isEmailValid(email)) return Promise.resolve(false);
+      const ok=this.pushRemindOp({action:'unsubscribe',email,token:this.remindOpToken(),createdAt:Date.now()});
+      return ok ? this.flushRemindQueue(true) : Promise.resolve(false);
+    },
+    /** 计算某邮箱请求应携带的 baseRev；旧版已开启配置首次兼容可不带 */
+    remindBaseRev(email){
+      const rev=this.remindRevs?.[email];
+      if(Number.isInteger(rev)&&rev>=0) return rev;
+      return this._remindLegacyEmail===email ? undefined : 0;
+    },
+    /** 记住服务端返回的版本号 */
+    rememberRemindRev(email,rev){
+      if(!Number.isInteger(rev)||rev<0) return;
+      this.remindRevs={...this.remindRevs,[email]:rev};
+      if(this._remindLegacyEmail===email) this._remindLegacyEmail='';
+      this.saveRemindCfg();
+    },
+    /** 同步失败后的指数退避（2s → 4s → … → 最长 5 分钟） */
+    scheduleRemindRetry(op,waitMs,msg){
+      clearTimeout(this._remindRetryTimer);
+      const wait=Math.max(1000,Math.min(300000,Math.round(waitMs)));
+      const first=this.remindSyncAttempts===0;
+      this.remindSyncAttempts++;
+      this._remindRetryAt=Date.now()+wait;
+      this.remindSyncState='pending';
+      this.remindSyncError=(msg||'网络异常')+'，将在 '+Math.ceil(wait/1000)+' 秒后自动重试';
+      if(first) this.toast('提醒同步暂时失败，已保存到本机队列并会自动重试');
+      clearTimeout(this._remindRetryTimer);
+      this._remindRetryTimer=setTimeout(()=>{ this._remindRetryTimer=null; this.flushRemindQueue(true); },wait);
+    },
+    /** 手动重试被阻塞的同步 */
+    retryRemindSync(){
+      if(this.remindSyncState==='conflict') return this.resolveRemindConflict();
+      this._remindBlocked=false; this._remindRetryAt=0;
+      return this.flushRemindQueue(true);
+    },
+    /** 版本冲突：用户确认以当前浏览器数据覆盖云端记录后继续 */
+    resolveRemindConflict(){
+      if(!this.remindConflictEmail) return Promise.resolve();
+      this.rememberRemindRev(this.remindConflictEmail,this.remindConflictRev);
+      this._remindConflict=false; this._remindBlocked=false; this._remindRetryAt=0;
+      this.remindSyncState='pending'; this.remindSyncError='';
+      this.remindConflictEmail=''; this.remindConflictRev=0;
+      return this.flushRemindQueue(true);
+    },
+    /** 顺序处理持久化队列（同一时刻只允许一个请求在途） */
+    flushRemindQueue(force){
+      if(this._remindFlushing) return this._remindFlushPromise;
+      // 版本冲突与永久性错误必须由用户确认 / 新数据替换后解除，网络恢复事件不能强行重发
+      if(this.remindSyncState==='conflict') return Promise.resolve();
+      if(this._remindBlocked) return Promise.resolve();
+      if(this._remindRetryAt&&Date.now()<this._remindRetryAt&&!force) return Promise.resolve();
+      const ops=this.readRemindQueue();
+      if(!ops.length){ this.remindSyncState='idle'; this.remindSyncError=''; this._remindRetryAt=0; return Promise.resolve(); }
+      const op=ops[0];
+      const endpoint=op.action==='unsubscribe'?'/unsubscribe':'/subscribe';
+      const body=op.action==='unsubscribe'
+        ? {email:op.email}
+        : {email:op.email,rules:op.rules,shows:op.shows};
+      const baseRev=this.remindBaseRev(op.email);
+      if(baseRev!==undefined) body.baseRev=baseRev;
+      if(op.action==='subscribe'){
+        const err=this.remindPayloadError(op.email,op.rules,op.shows);
+        if(err){ this._remindBlocked=true; this.remindSyncState='error'; this.remindSyncError=err; this.toast(err); return Promise.resolve(); }
+      }
+      this.remindSyncState='syncing'; this.remindSyncError='';
+      this._remindFlushing=true;
+      this._remindFlushPromise=(async()=>{
+        try{
+          let res=null,data=null;
+          try{
+            res=await fetch(REMIND_API.replace(/\/$/,'')+endpoint,{
+              method:'POST', headers:{'Content-Type':'application/json'}, body:JSON.stringify(body)
+            });
+            data=await res.json().catch(()=>null);
+          }catch(e){
+            this.scheduleRemindRetry(op,2000*Math.pow(2,Math.max(0,this.remindSyncAttempts)),'网络不可用');
+            return;
+          }
+          if(res.status===409){
+            this._remindConflict=true;
+            this.remindConflictEmail=op.email;
+            this.remindConflictRev=Number.isInteger(data?.rev)?data.rev:0;
+            this.remindSyncState='conflict';
+            this.remindSyncError=(data&&data.error)||'其他页面或设备已更新提醒设置';
+            this.toast('提醒设置已在其他页面更新；本机修改尚未覆盖，请在提醒面板选择处理方式');
+            return;
+          }
+          if(!res.ok){
+            const msg=(data&&data.error)||('HTTP '+res.status);
+            if(res.status===429){
+              this.scheduleRemindRetry(op,(Number(data?.retryAfter)||60)*1000,msg);
+            }else if(res.status===400||res.status===413){
+              this._remindBlocked=true; this.remindSyncState='error'; this.remindSyncError=msg; this.toast('提醒同步失败：'+msg);
+            }else{
+              this.scheduleRemindRetry(op,2000*Math.pow(2,Math.max(0,this.remindSyncAttempts)),msg);
+            }
+            return;
+          }
+          // 成功：先记下服务端版本，再仅移除完成的这一条（不误删在途期间新入队的快照）
+          this.rememberRemindRev(op.email,Number(data?.rev));
+          const fresh=this.readRemindQueue();
+          const i=fresh.findIndex(o=>o&&o.token===op.token);
+          if(i>=0) fresh.splice(i,1);
+          this.writeRemindQueue(fresh);
+          clearTimeout(this._remindRetryTimer); this._remindRetryTimer=null;
+          this.remindSyncAttempts=0; this._remindRetryAt=0; this.remindSyncError='';
+          if(op.action==='subscribe'&&this.remindCfg.email.trim()===op.email) this.remindActiveEmail=op.email;
+          this.saveRemindCfg();
+          if(fresh.length){
+            this.remindSyncState='pending';
+            setTimeout(()=>{ if(!this._remindFlushing) this.flushRemindQueue(true); },0);
+          }else{
+            this.remindSyncState='idle';
+          }
+        }finally{
+          this._remindFlushing=false; this._remindFlushPromise=null;
+        }
+      })();
+      return this._remindFlushPromise;
     },
     /** 构造待提醒演出清单（未看 / 未取消、未来最大提前小时数内开演） */
     buildRemindShows(){
@@ -7809,22 +8022,13 @@ const app = createApp({
         genres:pick(r.genres||r.genre), actors:pick(r.actors), note:(r.note||r.brief||'').slice(0,120)
       })).sort((a,b)=>a.date.localeCompare(b.date));
     },
-    /** 同步演出清单到提醒服务（silent=静默） */
-    async syncRemindShows(silent){
+    /** 将当前演出清单快照加入队列并同步（本地先落盘，网络失败也不丢） */
+    syncRemindShows(silent){
       const email=this.remindCfg.email.trim();
-      if(!this.isEmailValid(email)||!(this.remindCfg.rules||[]).length) return;
-      const shows=this.buildRemindShows();
+      if(!this.isEmailValid(email)||!(this.remindCfg.rules||[]).length) return Promise.resolve(false);
       this.refreshRemindCount();
-      try{
-        const res=await fetch(REMIND_API.replace(/\/$/,'')+'/subscribe',{
-          method:'POST', headers:{'Content-Type':'application/json'},
-          body:JSON.stringify({email,rules:this.remindCfg.rules,shows})
-        });
-        let data={}; try{ data=await res.json(); }catch(e){}
-        if(!res.ok) throw new Error(data.error||('HTTP '+res.status));
-        this.remindActiveEmail=email; this.saveRemindCfg();
-        if(!silent) this.toast('已同步 '+shows.length+' 场演出到提醒服务');
-      }catch(e){ if(!silent) this.toast('同步失败：'+(e.message||'网络错误')); }
+      this.enqueueRemindSubscribe(email);
+      return this._remindFlushPromise||Promise.resolve(true);
     },
     /** 格式化测试邮件冷却剩余时间（分:秒） */
     fmtRemindTestWait(){
@@ -8597,7 +8801,14 @@ const app = createApp({
     this.loadSearchHistory();
     this.loadAiCfg();
     this.loadRemindCfg();
-    if(this.remindActiveEmail) this.syncRemindShows(true); // 启动时校准提醒清单
+    this.restoreRemindQueue();
+    if((this._remindQueue||[]).length) this.flushRemindQueue(true); // 先补发上次未完成的订阅 / 退订
+    else if(this.remindActiveEmail) this.syncRemindShows(true); // 启动时校准提醒清单
+    this._onRemindOnline=()=>this.flushRemindQueue(true);
+    this._onRemindVisible=()=>{ if(!document.hidden) this.flushRemindQueue(true); };
+    window.addEventListener('online',this._onRemindOnline);
+    window.addEventListener('focus',this._onRemindVisible);
+    document.addEventListener('visibilitychange',this._onRemindVisible);
     this.loadCsvHandle().then(h=>{ this._csvHandle=h; if(h) this.autoSyncCSV(); });
     this.startLyricTimer();
     this.checkTomorrow();
@@ -8639,7 +8850,7 @@ const app = createApp({
     // 启动后延迟扫描回收站超期记录（避开图片迁移提示窗口）
     setTimeout(()=>this.checkExpiredTrash(),2600);
   },
-  beforeUnmount(){ clearInterval(this._lyricTimer); clearInterval(this._clock); clearTimeout(this._csvWriteTimer); clearTimeout(this._tagBlurTimer); if(this._stickyRO) this._stickyRO.disconnect(); document.removeEventListener('click',this.onDocClick); document.removeEventListener('mousedown',this.onDocMouseDown); document.removeEventListener('keydown',this.onDocKeyDown); document.removeEventListener('scroll',this._onAnyScroll,{capture:true}); window.removeEventListener('scroll',this._onScroll); window.removeEventListener('resize',this.onViewportResize); window.removeEventListener('popstate',this._onPop); }
+  beforeUnmount(){ clearInterval(this._lyricTimer); clearInterval(this._clock); clearTimeout(this._csvWriteTimer); clearTimeout(this._tagBlurTimer); clearTimeout(this._remindSyncTimer); clearTimeout(this._remindRetryTimer); if(this._stickyRO) this._stickyRO.disconnect(); document.removeEventListener('click',this.onDocClick); document.removeEventListener('mousedown',this.onDocMouseDown); document.removeEventListener('keydown',this.onDocKeyDown); document.removeEventListener('scroll',this._onAnyScroll,{capture:true}); document.removeEventListener('visibilitychange',this._onRemindVisible); window.removeEventListener('scroll',this._onScroll); window.removeEventListener('resize',this.onViewportResize); window.removeEventListener('popstate',this._onPop); window.removeEventListener('online',this._onRemindOnline); window.removeEventListener('focus',this._onRemindVisible); }
 });
 
 app.component('star-rate', StarRate);
