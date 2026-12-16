@@ -50,3 +50,53 @@
 - **会骚扰别人吗？** 不会。发件人和收件人都是你自己，只对自用开放。
 - **授权码安全吗？** 授权码只存在 GitHub 加密 Secret 中，随时可在邮箱设置里作废；网页和代码里都不含授权码。
 - **想暂停？** 在 Actions 页禁用该工作流，或删除 `REMIND_DATA` 即可（脚本会优雅跳过）。
+
+## 附录：定时任务文件（手动创建用）
+
+> GitHub 出于安全限制，禁止用 API/Token 直接创建 `.github/workflows/` 下的文件，需要你在网页手动建一次（一次性）。发信脚本 `.github/scripts/send-reminder.mjs` 已由助手上传好，你只需新建下面这个 workflow 文件。
+
+1. 打开仓库 → **Add file → Create new file**，文件名填：`.github/workflows/reminder.yml`
+2. 粘贴下面的内容，**Commit new file**。
+
+```yaml
+name: 开演提醒
+on:
+  schedule:
+    - cron: '0 0 * * *'   # 每天北京时间 08:00（UTC 00:00）
+  workflow_dispatch:
+permissions:
+  contents: read
+  actions: write
+concurrency:
+  group: kanxiqu-reminder
+  cancel-in-progress: false
+jobs:
+  remind:
+    runs-on: ubuntu-latest
+    steps:
+      - name: 检出仓库
+        uses: actions/checkout@v4
+      - name: 准备 Node
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+      - name: 安装 nodemailer
+        run: npm install nodemailer@6 --no-save --silent
+      - name: 恢复已提醒缓存
+        uses: actions/cache@v4
+        with:
+          path: .github/reminder-sent.json
+          key: kanxiqu-reminder-sent
+      - name: 发送开演提醒
+        env:
+          REMIND_DATA: ${{ secrets.REMIND_DATA }}
+          MAIL_TO: ${{ secrets.MAIL_TO }}
+          SMTP_HOST: ${{ secrets.SMTP_HOST }}
+          SMTP_PORT: ${{ secrets.SMTP_PORT }}
+          SMTP_USER: ${{ secrets.SMTP_USER }}
+          SMTP_PASS: ${{ secrets.SMTP_PASS }}
+          SENT_CACHE_FILE: .github/reminder-sent.json
+        run: node .github/scripts/send-reminder.mjs
+```
+
+3. 建好后到 **Actions** 页点 **Run workflow** 手动测试一次，确认收到邮件即可。
