@@ -2740,6 +2740,10 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
           <span class="text-xs" style="color:var(--accent)">✓ 已开启：{{ remindVerifiedEmail }} · 提前 {{ remindCfg.days }} 天提醒</span>
           <button @click="resetRemind" class="btn-ghost rounded-lg px-2 py-1 text-xs" :disabled="remindBusy">更换邮箱</button>
         </div>
+        <div class="flex flex-wrap items-center gap-2 mt-3">
+          <button @click="sendRemindTest" class="btn-ghost rounded-lg px-3 py-1.5 text-sm" :disabled="remindTestBusy || remindTestCooldown>0 || !isEmailValid(remindCfg.email)">{{ remindTestBusy?'发送中…':(remindTestCooldown>0?'测试邮件（'+fmtRemindTestWait()+' 后可再发）':'发送测试邮件') }}</button>
+          <span class="text-xs muted">往上面的邮箱发一封不含演出信息的测试邮件，确认能正常收到；每 10 分钟可测一次。</span>
+        </div>
         <div class="text-xs muted mt-2" v-if="remindCount>0">当前有 <b style="color:var(--accent)">{{ remindCount }}</b> 场待看演出会纳入提醒（未来 {{ remindCfg.days }} 天内开演、未观看 / 未取消）。</div>
       </div>
 
@@ -3313,6 +3317,8 @@ const CSV_HEAD_ALIASES = {
 
 const NOTIFY_KEY  = 'opera-tracker-notified';
 const REMIND_KEY  = 'opera-tracker-remind';               // 开演提醒：仅存邮箱与提前天数
+const REMIND_TEST_KEY = 'opera-tracker-remind-test';      // 开演提醒：测试邮件上次发送时间（本机 10 分钟冷却）
+const REMIND_TEST_CD = 600;                               // 测试邮件冷却秒数（10 分钟）
 const REMIND_API  = (typeof window!=='undefined' && window.__KANXIQU_REMIND_API) || 'https://remind.kanxiqu.top'; // 邮件提醒服务（Cloudflare Worker，已绑定自定义域名）
 const ONBOARD_KEY  = 'opera-tracker-onboard';          // 首次进入教学已读标记
 /* 演员档案六维（雷达图维度与顺序） */
@@ -3468,6 +3474,7 @@ const CHANGELOG = [
       {k:'新增', t:'导航栏提醒按钮升级为「开演提醒」面板：提供邮件提醒与浏览器通知两种方式，可同时使用。'},
       {k:'新增', t:'邮件提醒改为邮箱验证订阅：填一次邮箱、收一封验证码完成验证，系统即在开演前按你设定的提前天数自动发邮件提醒——关掉网页也能收到，无需注册账号、不用碰 GitHub、不用填授权码。'},
       {k:'新增', t:'已验证的演出清单打开面板或数据变更时自动同步到提醒服务，新增 / 改动演出后提醒自动跟随最新数据，无需手动操作。'},
+      {k:'新增', t:'「发送测试邮件」按钮：给所填邮箱发一封不含演出信息的测试邮件，确认邮箱能正常收到提醒；每 10 分钟限发一次（本机与服务端双重限频）。'},
     ]},
     { name:'优化', lines:[
       {k:'优化', t:'移除旧的 GitHub Secrets 配置向导与清单复制 / 下载流程，访客三步内即可开启提醒，配置门槛大幅降低。'},
@@ -4546,6 +4553,7 @@ const app = createApp({
       /* 开演提醒（方案 C）：只存邮箱与提前天数，授权码永不写入本地 */
       remindCfg: { email:'', days:1 }, remindCount: 0,
       remindVerified: false, remindVerifiedEmail: '', remindCodeSent: false, remindCode: '', remindBusy: false, remindCooldown: 0, remindToken: '', _remindTimer: null,
+      remindTestBusy: false, remindTestCooldown: 0, _remindTestTimer: null,
       /* AI 一键导入配置：仅使用访客自填 API Key，不消耗应用模型额度 */
       aiCfg: { preset:'openai', endpoint:'https://api.openai.com/v1/chat/completions', model:'gpt-4o-mini', key:'' },
       aiText: '', aiImage: '', aiBusy: false, aiResult: '', aiParsed: null,
@@ -7644,6 +7652,7 @@ const app = createApp({
     openReminder(){
       this.loadRemindCfg();
       this.remindCode=''; this.refreshRemindCount(); this.startRemindCooldown();
+      this.loadRemindTestCooldown();
       this.openModal('reminder');
       if(this.remindVerified) this.syncRemindShows(true); // 打开即静默同步最新演出
     },
@@ -7750,6 +7759,56 @@ const app = createApp({
           if(this.remindCooldown<=0){ clearInterval(this._remindTimer); this._remindTimer=null; }
         },1000);
       }
+    },
+    /** 格式化测试邮件冷却剩余时间（分:秒） */
+    fmtRemindTestWait(){
+      const s=Math.max(0,this.remindTestCooldown|0);
+      const m=Math.floor(s/60), r=s%60;
+      return m>0 ? (m+' 分 '+String(r).padStart(2,'0')+' 秒') : (r+' 秒');
+    },
+    /** 载入测试邮件冷却（本机记录，10 分钟） */
+    loadRemindTestCooldown(){
+      let left=0;
+      try{
+        const ts=Number(localStorage.getItem(REMIND_TEST_KEY)||0);
+        if(ts>0) left=Math.ceil((ts+REMIND_TEST_CD*1000-Date.now())/1000);
+      }catch(e){}
+      this.remindTestCooldown=left>0?left:0;
+      this.startRemindTestCooldown();
+    },
+    /** 测试邮件冷却倒计时 */
+    startRemindTestCooldown(){
+      if(this._remindTestTimer){ clearInterval(this._remindTestTimer); this._remindTestTimer=null; }
+      if(this.remindTestCooldown>0){
+        this._remindTestTimer=setInterval(()=>{
+          this.remindTestCooldown--;
+          if(this.remindTestCooldown<=0){ clearInterval(this._remindTestTimer); this._remindTestTimer=null; }
+        },1000);
+      }
+    },
+    /** 发送测试邮件（不含演出信息；本机 10 分钟限一次，服务端同样限频） */
+    async sendRemindTest(){
+      if(this.remindTestBusy||this.remindTestCooldown>0) return;
+      if(!this.isEmailValid(this.remindCfg.email)){ this.toast('请先填写正确的邮箱'); return; }
+      this.remindTestBusy=true;
+      try{
+        const res=await fetch(REMIND_API.replace(/\/$/,'')+'/test-mail',{
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({email:this.remindCfg.email.trim()})
+        });
+        let data={}; try{ data=await res.json(); }catch(e){}
+        if(res.status===429&&data.retryAfter){
+          this.remindTestCooldown=Number(data.retryAfter)||REMIND_TEST_CD;
+          try{ localStorage.setItem(REMIND_TEST_KEY,String(Date.now())); }catch(e){}
+          this.startRemindTestCooldown();
+        }
+        if(!res.ok) throw new Error(data.error||('HTTP '+res.status));
+        this.remindTestCooldown=REMIND_TEST_CD;
+        try{ localStorage.setItem(REMIND_TEST_KEY,String(Date.now())); }catch(e){}
+        this.startRemindTestCooldown();
+        this.toast('测试邮件已发送，请查收（含垃圾箱）');
+      }catch(e){ this.toast('发送失败：'+(e.message||'网络错误，请稍后重试')); }
+      finally{ this.remindTestBusy=false; }
     },
     /* ---------- 分享卡片 ---------- */
     /** 观演卡片导出已移除，保留空壳以兼容历史调用 */
