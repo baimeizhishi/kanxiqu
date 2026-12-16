@@ -8,7 +8,7 @@
 <script data-page-node-id="8fQtfNeg3GGkdziHacpx23" data-pnid-children="uFqzGalrCrtd9aDMNT18zp">
 /* 构建版本自检：版本变化时以新参数重载一次，绕开浏览器对旧 HTML 的缓存 */
 (function(){
-  var V='v26.12.9';
+  var V='v26.12.10';
   try{
     var u=new URL(location.href);
     if(!u.searchParams.has('__v')){
@@ -2515,6 +2515,35 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </div>
 </Transition>
 
+<!-- ==================== 首次打开：引导绑定本地 CSV 表格 ==================== -->
+<Transition name="modal">
+<div @click.self="skipCsvOnboard" class="ui-modal-layer fixed inset-0 z-[80] flex items-center justify-center p-4" v-if="modal==='csvOnboard'">
+  <div @click="skipCsvOnboard" class="absolute inset-0" style="background:rgba(0,0,0,.5)"></div>
+  <div class="modal-box card relative w-full sm:max-w-md p-6">
+    <div class="flex items-start gap-3 mb-4">
+      <div class="w-10 h-10 rounded-xl flex items-center justify-center shrink-0" style="background:var(--accent-soft);color:var(--accent)">
+        <svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M4 8h12m0 0-3-3m3 3-3 3M20 16H8m0 0 3-3m-3 3 3 3" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </div>
+      <div>
+        <h2 class="serif text-xl font-bold">把观演数据存进本地表格</h2>
+        <p class="text-xs muted mt-1 leading-relaxed">绑定一个本地 CSV 文件，数据从此不只在浏览器里。</p>
+      </div>
+    </div>
+    <div class="set-card" style="margin-top:0">
+      <div class="flex items-start gap-2.5 text-sm mb-2.5"><b style="color:var(--accent)">1</b><span>每次编辑后自动写回这个 CSV 表格</span></div>
+      <div class="flex items-start gap-2.5 text-sm mb-2.5"><b style="color:var(--accent)">2</b><span>打开网页时自动读取，与浏览器数据保持一致</span></div>
+      <div class="flex items-start gap-2.5 text-sm"><b style="color:var(--accent)">3</b><span>文件留在你自己的电脑上，可随时用表格软件打开查看</span></div>
+    </div>
+    <p class="text-xs muted mt-3 leading-relaxed" v-if="!fssAccessible">当前浏览器不支持自动读写本地文件；仍可继续使用浏览器存储，并在「数据同步」中手动导出 CSV 备份。</p>
+    <p class="text-xs muted mt-3 leading-relaxed" v-else>也可以先跳过，继续使用浏览器存储；之后随时可在顶部「CSV 同步」中绑定文件。</p>
+    <div class="flex flex-col gap-2 mt-5">
+      <button v-if="fssAccessible" data-csv-onboard-bind @click="onboardBindCsv" class="btn-accent rounded-xl px-4 py-2.5 text-sm w-full">选择 / 新建 CSV 文件并开启同步</button>
+      <button data-csv-onboard-skip @click="skipCsvOnboard" class="btn-ghost rounded-xl px-4 py-2 text-sm w-full">{{ fssAccessible ? '暂不绑定，先用浏览器存储' : '知道了，继续使用浏览器存储' }}</button>
+    </div>
+  </div>
+</div>
+</Transition>
+
 <!-- ==================== 数据中心（导航栏同步按钮打开）：左栏分类右栏内容 ==================== -->
 <Transition name="modal">
 <div @click.self="closeModal" class="fixed inset-0 z-50 flex items-center justify-center p-3" v-if="modal==='dataCenter'">
@@ -3352,6 +3381,7 @@ const REMIND_QUEUE_KEY = 'opera-tracker-remind-queue';    // 待同步队列（�
 const REMIND_MAX_SHOWS = 5000;                           // 与 Worker 一致的资源保护上限
 const REMIND_MAX_BODY_BYTES = 512 * 1024;                 // 与 Worker 一致的请求体积上限（UTF-8 字节）
 const ONBOARD_KEY  = 'opera-tracker-onboard';          // 首次进入教学已读标记
+const CSV_ONBOARD_KEY = 'opera-tracker-csv-onboard';   // 首次打开本地 CSV 绑定引导（bound / skipped）
 /* 演员档案六维（雷达图维度与顺序） */
 const ACTOR_DIMS=[{k:'sing',t:'唱念'},{k:'act',t:'做打'},{k:'shape',t:'塑造'},{k:'stage',t:'控场'},{k:'look',t:'扮相'},{k:'manner',t:'态度'}];
 /* 演员六维打分参考标准（1.0～5.0，每 0.5 一档），编辑分数时展示对应档位提示 */
@@ -3498,8 +3528,14 @@ achA('eggAge3','egg','戏龄三年','首场观演距今满 3 周年',3,'<circle 
 achA('eggRich','egg','一掷千金','单场花费超过 ¥1000',1,'<path d="M4.5 15.5h15c0 2.5-2.5 4-7.5 4s-7.5-1.5-7.5-4z"/><path d="M7 15.5c0-4 2-6.5 5-6.5s5 2.5 5 6.5"/><path d="M18.5 4.5l.9 1.8M20.3 6.3l-1.8.9"/>',c=>{ const r=c.w.find(x=>c.cost(x)>1000); return r?{cur:1,date:c.d(r)}:{cur:0,date:null}; },true),
 ];
 
-const CHANGELOG_VERSION = 'v26.12.9';
+const CHANGELOG_VERSION = 'v26.12.10';
 const CHANGELOG = [
+  { ver:'v26.12.10', date:'2026-12-16 14:30', title:'首次打开引导绑定本地 CSV，数据不只留在浏览器', groups:[
+    { name:'新增', lines:[
+      {k:'新增', t:'首次打开网站时弹出引导：可一键选择或新建本地 CSV 文件，绑定后默认开启自动同步，之后每次编辑都会写回这个表格。'},
+      {k:'新增', t:'引导允许选择「暂不绑定，先用浏览器存储」跳过，不强制绑定；之后随时可以从顶部「CSV 同步」重新选择文件。'},
+    ]},
+  ]},
   { ver:'v26.12.9', date:'2026-12-16 13:55', title:'开演提醒：离线待同步队列、版本校验与统一限频', groups:[
     { name:'新增', lines:[
       {k:'新增', t:'提醒同步队列：新增 / 修改 / 删除演出或改动提醒设置后，先把待同步快照保存在本机；断网或请求失败会自动指数退避重试，刷新、重新打开页面、恢复网络或切回页面时自动补发，改完立刻关网页也不易丢同步。'},
@@ -7185,7 +7221,7 @@ const app = createApp({
     },
     /** 选择本地 CSV 文件（File System Access API，直接弹出保存/选择对话框） */
     async chooseCsvFile(){
-      if(!this.fssAccessible){ this.toast('当前浏览器不支持，请使用文件选择框'); return; }
+      if(!this.fssAccessible){ this.toast('当前浏览器不支持，请使用文件选择框'); return false; }
       try{
         const handle=await window.showSaveFilePicker({
           suggestedName:'看戏去.csv',
@@ -7200,9 +7236,11 @@ const app = createApp({
         else { await this.syncCSVNow(); }
         this.csvSyncMsg=handle.name+' · 已绑定';
         this.toast('已绑定本地文件：'+handle.name);
+        return true;
       }catch(err){
         if(err && err.name==='AbortError'){ this.csvSyncMsg='已取消选择'; }
         else { this.csvSyncState='error'; this.csvSyncMsg='绑定失败：'+(err&&err.message||err); }
+        return false;
       }
     },
     /** 用户选择本地 CSV 文件：拿句柄并存入 IndexedDB，随后立即同步 */
@@ -8510,7 +8548,10 @@ const app = createApp({
     openDataCenter(){ this.dcTab='sync'; this.clearArmed=false; this.clearConfirmText=''; this.loadSnapshots(); this.openModal('dataCenter'); },
     /** 数据中心左栏分类切换 */
     openDcTab(k){ this.dcTab=k; if(k==='snapshot') this.loadSnapshots(); if(k==='danger'){ this.clearArmed=false; this.clearConfirmText=''; } },
-    closeModal(){ this.modal=null; this.editingId=null; this.modalStack=[]; },
+    closeModal(){
+      if(this.modal==='csvOnboard') this.markCsvOnboard('skipped');
+      this.modal=null; this.editingId=null; this.modalStack=[];
+    },
     /* ---------- 设置：分类切换与标签库 ---------- */
     openSettingsTab(k){ this.settingsTab=k; },
     /** 移动端「我的」抽屉里的数据 / 演员管理：统一进入设置窗口对应分类 */
@@ -8647,6 +8688,7 @@ const app = createApp({
       let done=false;
       try{ done=localStorage.getItem(ONBOARD_KEY)==='1'; }catch(e){}
       if(!done) setTimeout(()=>{ this.tutorialOpen=true; },700);
+      else setTimeout(()=>this.maybeShowCsvOnboard(),900);
     },
     nextTutorial(){
       if(this.tutorialStep<this.TUTORIAL.length-1){ this.tutorialStep++; }
@@ -8656,6 +8698,40 @@ const app = createApp({
     finishTutorial(){
       this.tutorialOpen=false; this.tutorialStep=0;
       try{ localStorage.setItem(ONBOARD_KEY,'1'); }catch(e){}
+      setTimeout(()=>this.maybeShowCsvOnboard(),320);
+    },
+    /* ---------- 首次打开：引导绑定本地 CSV（可跳过） ---------- */
+    maybeShowCsvOnboard(){
+      let done='';
+      try{ done=localStorage.getItem(CSV_ONBOARD_KEY)||''; }catch(e){}
+      if(done) return;
+      // 已绑定过文件或已开启同步的老用户不再打扰
+      if(this.csvSyncEnabled||this._csvHandle){ this.markCsvOnboard('bound'); return; }
+      if(this.modal||this.tutorialOpen) return;
+      this.modal='csvOnboard';
+    },
+    markCsvOnboard(v){
+      try{ localStorage.setItem(CSV_ONBOARD_KEY, v||'skipped'); }catch(e){}
+    },
+    skipCsvOnboard(){
+      this.markCsvOnboard('skipped');
+      if(this.modal==='csvOnboard') this.closeModal();
+      this.toast('已跳过，数据继续保存在此浏览器');
+    },
+    /** 引导页一键绑定：默认开启自动同步，取消选择则恢复原状态 */
+    async onboardBindCsv(){
+      if(!this.fssAccessible){ this.toast('当前浏览器不支持自动读写本地文件'); return; }
+      const prev=this.csvSyncEnabled;
+      this.csvSyncEnabled=true; this.saveCsvPrefs();
+      const ok=await this.chooseCsvFile();
+      if(ok){
+        this.csvSyncEnabled=true; this.saveCsvPrefs();
+        if(this.modal==='csvOnboard'){ this.modal=null; this.editingId=null; this.modalStack=[]; }
+        this.markCsvOnboard('bound');
+        this.toast('已绑定本地 CSV，自动同步已开启');
+      }else{
+        this.csvSyncEnabled=prev; this.saveCsvPrefs();
+      }
     },
     /** 回退：优先返回上一个弹窗（通常是演出信息详情），否则关闭 */
     backModal(){
@@ -8809,7 +8885,7 @@ const app = createApp({
     window.addEventListener('online',this._onRemindOnline);
     window.addEventListener('focus',this._onRemindVisible);
     document.addEventListener('visibilitychange',this._onRemindVisible);
-    this.loadCsvHandle().then(h=>{ this._csvHandle=h; if(h) this.autoSyncCSV(); });
+    this.loadCsvHandle().then(h=>{ this._csvHandle=h; if(h){ this.autoSyncCSV(); if(this.modal==='csvOnboard'){ this.markCsvOnboard('bound'); this.closeModal(); } } });
     this.startLyricTimer();
     this.checkTomorrow();
     setInterval(()=>this.checkTomorrow(),30*60*1000);
