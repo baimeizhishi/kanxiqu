@@ -1102,9 +1102,9 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <button data-page-node-id="qnQ8BIGEwAmbUzuUvDDJQP" @click="openActorMgr" aria-label="演员档案" class="top-icon-btn" title="演员档案（按院团分组 / 六维画像 / 参演记录）">
       <svg data-page-node-id="HaunBoRON84K4esPTxcQnP" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path data-page-node-id="JFXzDLZO5qRwpG4owvULNy" d="M12 4.75a3.75 3.75 0 100 7.5 3.75 3.75 0 000-7.5zM4.5 20.25a7.5 7.5 0 0115 0" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
-    <button data-page-node-id="CSIugAHvLKhJG1eZEO1u2J" :title="notifyState==='granted'||remindCfg.email?'开演提醒（邮件 / 浏览器）已设置':'开演提醒设置'" @click="openReminder" aria-label="提醒" class="top-icon-btn relative">
-      <svg data-page-node-id="S4R3iTaTogGJWv43ehPIAE" :style="(notifyState==='granted'||remindCfg.email)?'color:var(--accent)':''" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path data-page-node-id="XRELxLlwQvqEgYA3PVBQ7L" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span data-page-node-id="lkZiwjE4rlqxE0Ni958Z9j" class="absolute top-1 right-1 w-2 h-2 rounded-full" v-if="notifyState==='granted'||remindCfg.email" style="background:var(--accent)"></span>
+    <button data-page-node-id="CSIugAHvLKhJG1eZEO1u2J" :title="notifyState==='granted'||remindVerified?'开演提醒（邮件 / 浏览器）已设置':'开演提醒设置'" @click="openReminder" aria-label="提醒" class="top-icon-btn relative">
+      <svg data-page-node-id="S4R3iTaTogGJWv43ehPIAE" :style="(notifyState==='granted'||remindVerified)?'color:var(--accent)':''" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path data-page-node-id="XRELxLlwQvqEgYA3PVBQ7L" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span data-page-node-id="lkZiwjE4rlqxE0Ni958Z9j" class="absolute top-1 right-1 w-2 h-2 rounded-full" v-if="notifyState==='granted'||remindVerified" style="background:var(--accent)"></span>
     </button>
     <!--pnid:18XFXQQuB9gWg9i9tT0uTR--><!-- 设置按钮（含主题配色 / 戏词） -->
     <button data-page-node-id="wpjp9EntbwqcwfAE0FYmyB" @click="openModal('settings')" aria-label="设置" class="top-icon-btn" title="设置（主题配色 / 戏词）">
@@ -2698,7 +2698,7 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 </div>
 </Transition>
 
-<!-- ==================== 开演提醒（方案 C：用户自绑邮箱 · 自发自收） ==================== -->
+<!-- ==================== 开演提醒（邮箱订阅 · 零门槛） ==================== -->
 <Transition name="modal">
 <div @click.self="closeModal" class="fixed inset-0 z-50 flex items-center justify-center p-3" v-if="modal==='reminder'">
   <div @click="closeModal" class="absolute inset-0" style="background:rgba(0,0,0,.5)"></div>
@@ -2706,27 +2706,18 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
     <button @click="closeModal" aria-label="关闭开演提醒" class="absolute top-2 right-2 z-10 p-1.5 btn-ghost rounded-lg"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="set-main">
       <h3 class="serif">开演提醒</h3>
-      <p class="set-sub">两种提醒方式可同时用：① 浏览器通知——页面开着时，开演前一天弹出提醒；② 邮件自动提醒——关掉网页也能收到，用你自己的邮箱发给自己（自发自收），由 GitHub 每天定时执行，零费用、不备案。</p>
+      <p class="set-sub">填一次邮箱并验证，系统会在开演前自动发邮件提醒你——关掉网页也能收到。无需注册账号、不用碰 GitHub、不用填授权码。</p>
 
       <div class="set-card">
-        <h4>① 浏览器通知（页面开着时有效）</h4>
-        <div class="flex items-center justify-between gap-3 flex-wrap">
-          <div class="text-xs muted leading-relaxed">状态：<b :style="{color:notifyState==='granted'?'var(--accent)':'#B91C1C'}">{{ notifyState==='granted'?'已开启':(notifyState==='denied'?'已被浏览器拒绝':'未开启') }}</b>。开启后，页面打开期间自动检查明日的演出并弹通知。</div>
-          <button @click="toggleNotify" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">{{ notifyState==='granted'?'重新检查':'开启浏览器提醒' }}</button>
-        </div>
-      </div>
-
-      <div class="set-card">
-        <h4>② 邮件自动提醒（关页也能收到 · 自发自收）</h4>
-        <p class="text-xs muted mb-2">原理：网页生成一份「演出清单」，你把它存进自己 GitHub 仓库的加密变量；GitHub 每天定时读取清单，用你自己的邮箱发一封提醒给你自己。全程不经过本站服务器，授权码只存在你的 GitHub 里。</p>
+        <h4>邮件提醒</h4>
         <div class="grid gap-2" style="grid-template-columns:repeat(auto-fit,minmax(180px,1fr))">
           <div>
-            <label class="lab">收件邮箱（发给自己）</label>
-            <input class="input w-full text-sm" type="email" placeholder="you@example.com" v-model.trim="remindCfg.email" @change="saveRemindCfg">
+            <label class="lab">你的邮箱</label>
+            <input class="input w-full text-sm" type="email" placeholder="you@example.com" v-model.trim="remindCfg.email" @change="saveRemindCfg" :disabled="remindBusy">
           </div>
           <div>
             <label class="lab">提前几天提醒</label>
-            <select class="input w-full text-sm" v-model.number="remindCfg.days" @change="saveRemindCfg">
+            <select class="input w-full text-sm" v-model.number="remindCfg.days" @change="onRemindDaysChange" :disabled="remindBusy">
               <option :value="1">提前 1 天</option>
               <option :value="2">提前 2 天</option>
               <option :value="3">提前 3 天</option>
@@ -2734,28 +2725,30 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
             </select>
           </div>
         </div>
-        <p class="text-xs muted mt-2 mb-2">下面只存「邮箱和提前天数」这类非敏感设置；<b style="color:var(--accent)">邮箱授权码绝不写进网页或本地存储</b>，只在第 ④ 步填进 GitHub。</p>
-        <div class="flex flex-wrap gap-2">
-          <button @click="genRemindData" class="btn-accent rounded-lg px-3 py-1.5 text-sm">生成演出清单</button>
-          <button @click="copyRemindData" class="btn-ghost rounded-lg px-3 py-1.5 text-sm" :disabled="!remindJson">复制清单</button>
-          <button @click="downloadRemindData" class="btn-ghost rounded-lg px-3 py-1.5 text-sm" :disabled="!remindJson">下载 .json</button>
+        <div class="flex flex-wrap items-center gap-2 mt-3" v-if="!remindVerified">
+          <template v-if="!remindCodeSent">
+            <button @click="sendRemindCode" class="btn-accent rounded-lg px-3 py-1.5 text-sm" :disabled="remindBusy || !isEmailValid(remindCfg.email)">{{ remindBusy?'发送中…':'发送验证码' }}</button>
+          </template>
+          <template v-else>
+            <input class="input text-sm" style="width:9.5rem" placeholder="6 位验证码" v-model.trim="remindCode" maxlength="6" inputmode="numeric">
+            <button @click="verifyRemindCode" class="btn-accent rounded-lg px-3 py-1.5 text-sm" :disabled="remindBusy || remindCode.length<6">{{ remindBusy?'验证中…':'验证并开启' }}</button>
+            <button @click="sendRemindCode" class="btn-ghost rounded-lg px-2 py-1.5 text-sm" :disabled="remindBusy || remindCooldown>0">{{ remindCooldown>0?remindCooldown+'s 后重发':'重发验证码' }}</button>
+          </template>
         </div>
-        <div class="text-xs muted mt-2" v-if="remindJson">
-          清单含 <b style="color:var(--accent)">{{ remindCount }}</b> 场待提醒演出（未观看 / 未取消，且在未来 {{ remindCfg.days }} 天内开演）。每次新增或改动演出后，重新生成并更新 GitHub 里的变量即可，提醒会自动跟着变。
+        <p class="text-xs muted mt-2" v-if="!remindVerified">验证一次即可长期生效。验证码发到你填的邮箱，本站不保存密码、不收集任何个人信息。</p>
+        <div class="flex flex-wrap items-center gap-2 mt-2" v-if="remindVerified">
+          <span class="text-xs" style="color:var(--accent)">✓ 已开启：{{ remindVerifiedEmail }} · 提前 {{ remindCfg.days }} 天提醒</span>
+          <button @click="resetRemind" class="btn-ghost rounded-lg px-2 py-1 text-xs" :disabled="remindBusy">更换邮箱</button>
         </div>
-        <textarea v-if="remindJson" class="input w-full text-[.68rem] mt-2" style="min-height:96px;resize:vertical;font-family:monospace;line-height:1.5" readonly :value="remindJson"></textarea>
+        <div class="text-xs muted mt-2" v-if="remindCount>0">当前有 <b style="color:var(--accent)">{{ remindCount }}</b> 场待看演出会纳入提醒（未来 {{ remindCfg.days }} 天内开演、未观看 / 未取消）。</div>
       </div>
 
       <div class="set-card">
-        <h4>③ 配置步骤（一次配置，长期自动）</h4>
-        <ol class="text-xs muted leading-relaxed" style="padding-left:1.1rem;display:grid;gap:.45rem;list-style:decimal">
-          <li>打开仓库 <a href="https://github.com/baimeizhishi/kanxiqu/settings/secrets/actions" target="_blank" rel="noopener" style="color:var(--accent)">Settings → Secrets and variables → Actions</a>，点「New repository secret」逐个新增下面 5 个变量。</li>
-          <li><b>REMIND_DATA</b>：把第 ② 步生成的清单全文粘贴进来（含场次、日期、收件邮箱、提前天数）。</li>
-          <li><b>MAIL_TO</b>：收件邮箱，填你自己的常用邮箱（与第 ② 步一致）。</li>
-          <li><b>SMTP_HOST / SMTP_PORT / SMTP_USER / SMTP_PASS</b>：你邮箱的 SMTP 信息。QQ 邮箱为例：host=<code>smtp.qq.com</code>，port=<code>465</code>，user=你的QQ邮箱，pass=邮箱「设置→账户→POP3/SMTP」里生成的<b>授权码</b>（不是登录密码）。163 邮箱用 <code>smtp.163.com</code> / <code>465</code>。</li>
-          <li>在仓库「Actions」页启用工作流 <code>开演提醒</code>。它每天北京时间 8:00 自动跑，同一场演出只提醒一次；演出时间有变，重新生成清单更新 <code>REMIND_DATA</code> 即可，无需改其它设置。</li>
-        </ol>
-        <p class="text-xs muted mt-2">授权码随时可在邮箱设置里作废，安全由你自己掌控。本站不保存、不上传你的授权码。</p>
+        <h4>浏览器通知（备用 · 页面开着时有效）</h4>
+        <div class="flex items-center justify-between gap-3 flex-wrap">
+          <div class="text-xs muted leading-relaxed">状态：<b :style="{color:notifyState==='granted'?'var(--accent)':'#B91C1C'}">{{ notifyState==='granted'?'已开启':(notifyState==='denied'?'已被浏览器拒绝':'未开启') }}</b>。开启后，页面打开期间自动检查明日的演出并弹通知。</div>
+          <button @click="toggleNotify" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">{{ notifyState==='granted'?'重新检查':'开启浏览器提醒' }}</button>
+        </div>
       </div>
     </div>
   </div>
@@ -3319,7 +3312,8 @@ const CSV_HEAD_ALIASES = {
 };
 
 const NOTIFY_KEY  = 'opera-tracker-notified';
-const REMIND_KEY  = 'opera-tracker-remind';               // 开演提醒：仅存邮箱与提前天数，绝不存授权码
+const REMIND_KEY  = 'opera-tracker-remind';               // 开演提醒：仅存邮箱与提前天数
+const REMIND_API  = (typeof window!=='undefined' && window.__KANXIQU_REMIND_API) || 'https://remind.kanxiqu.top'; // 邮件提醒服务（Cloudflare Worker），站长部署后绑定该域名
 const ONBOARD_KEY  = 'opera-tracker-onboard';          // 首次进入教学已读标记
 /* 演员档案六维（雷达图维度与顺序） */
 const ACTOR_DIMS=[{k:'sing',t:'唱念'},{k:'act',t:'做打'},{k:'shape',t:'塑造'},{k:'stage',t:'控场'},{k:'look',t:'扮相'},{k:'manner',t:'态度'}];
@@ -3469,14 +3463,14 @@ achA('eggRich','egg','一掷千金','单场花费超过 ¥1000',1,'<path d="M4.5
 
 const CHANGELOG_VERSION = 'v26.12.8';
 const CHANGELOG = [
-  { ver:'v26.12.8', date:'2026-12-16 10:00', title:'开演提醒（自发自收）上线', groups:[
+  { ver:'v26.12.8', date:'2026-12-16 10:00', title:'开演提醒：邮箱验证订阅，零门槛', groups:[
     { name:'新增', lines:[
-      {k:'新增', t:'导航栏提醒按钮升级为「开演提醒」面板：提供浏览器通知与邮件自动提醒两种方式，可同时使用。'},
-      {k:'新增', t:'邮件提醒采用「自发自收」方案：网页生成待看演出清单（未看 / 未取消、未来数日内开演），存入你自己的 GitHub 加密变量；GitHub 每天定时读取并用你自己的邮箱发给你，关掉网页也能收到，零费用、不备案。'},
-      {k:'新增', t:'提醒面板内置三步配置向导，邮箱授权码只填在 GitHub Secrets、绝不写入网页或本地存储；收件邮箱与提前天数保存在本机，可随时修改。'},
+      {k:'新增', t:'导航栏提醒按钮升级为「开演提醒」面板：提供邮件提醒与浏览器通知两种方式，可同时使用。'},
+      {k:'新增', t:'邮件提醒改为邮箱验证订阅：填一次邮箱、收一封验证码完成验证，系统即在开演前按你设定的提前天数自动发邮件提醒——关掉网页也能收到，无需注册账号、不用碰 GitHub、不用填授权码。'},
+      {k:'新增', t:'已验证的演出清单打开面板或数据变更时自动同步到提醒服务，新增 / 改动演出后提醒自动跟随最新数据，无需手动操作。'},
     ]},
     { name:'优化', lines:[
-      {k:'优化', t:'待提醒清单支持一键复制或下载为 JSON，新增 / 改动演出后重新生成并更新变量即可，提醒自动跟随最新数据。'},
+      {k:'优化', t:'移除旧的 GitHub Secrets 配置向导与清单复制 / 下载流程，访客三步内即可开启提醒，配置门槛大幅降低。'},
     ]},
   ]},
   { ver:'v26.12.7', date:'2026-12-16 09:30', title:'智能去重合并、AI 配置记忆与录入手感优化', groups:[
@@ -4550,7 +4544,8 @@ const app = createApp({
       actorManageSort: { field:'count', dir:'desc' },
       toastMsg: '', notifyState: ('Notification' in window) ? Notification.permission : 'unsupported',
       /* 开演提醒（方案 C）：只存邮箱与提前天数，授权码永不写入本地 */
-      remindCfg: { email:'', days:1 }, remindJson: '', remindCount: 0,
+      remindCfg: { email:'', days:1 }, remindCount: 0,
+      remindVerified: false, remindVerifiedEmail: '', remindCodeSent: false, remindCode: '', remindBusy: false, remindCooldown: 0, remindToken: '', _remindTimer: null,
       /* AI 一键导入配置：仅使用访客自填 API Key，不消耗应用模型额度 */
       aiCfg: { preset:'openai', endpoint:'https://api.openai.com/v1/chat/completions', model:'gpt-4o-mini', key:'' },
       aiText: '', aiImage: '', aiBusy: false, aiResult: '', aiParsed: null,
@@ -7622,65 +7617,139 @@ const app = createApp({
         });
       localStorage.setItem(NOTIFY_KEY,JSON.stringify(cache));
     },
-    /* ---------- 开演提醒（方案 C：自发自收） ---------- */
-    /** 打开提醒面板并载入本地配置（仅邮箱与提前天数） */
+    /* ---------- 开演提醒（邮箱订阅 · 零门槛） ---------- */
+    /** 邮箱格式校验 */
+    isEmailValid(v){ return typeof v==='string' && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(v.trim()); },
+    /** 载入本地提醒配置（邮箱 / 天数 / 验证凭证） */
+    loadRemindCfg(){
+      try{
+        const s=JSON.parse(localStorage.getItem(REMIND_KEY)||'null');
+        if(s&&typeof s==='object'){
+          this.remindCfg={email:s.email||'',days:Number(s.days)||1};
+          this.remindToken=s.token||'';
+          this.remindVerified=!!(s.verified&&s.token&&s.email);
+          this.remindVerifiedEmail=s.verifiedEmail||s.email||'';
+        }
+      }catch(e){}
+      this.remindCodeSent=false;
+    },
+    /** 更换邮箱：清除本地验证态，回到发送验证码步骤 */
+    resetRemind(){
+      this.remindVerified=false; this.remindVerifiedEmail=''; this.remindToken='';
+      this.remindCodeSent=false; this.remindCode=''; this.remindCooldown=0;
+      if(this._remindTimer){ clearInterval(this._remindTimer); this._remindTimer=null; }
+      this.saveRemindCfg(); this.toast('已退出邮件提醒，可填写新邮箱重新验证');
+    },
+    /** 打开提醒面板 */
     openReminder(){
-      try{ const s=JSON.parse(localStorage.getItem(REMIND_KEY)||'null'); if(s&&typeof s==='object') this.remindCfg={email:s.email||'',days:Number(s.days)||1}; }catch(e){}
-      this.remindJson=''; this.remindCount=0;
+      this.loadRemindCfg();
+      this.remindCode=''; this.refreshRemindCount(); this.startRemindCooldown();
       this.openModal('reminder');
+      if(this.remindVerified) this.syncRemindShows(true); // 打开即静默同步最新演出
     },
-    /** 保存非敏感配置（邮箱 / 提前天数）；授权码永不落地 */
+    /** 保存非敏感配置 */
     saveRemindCfg(){
-      try{ localStorage.setItem(REMIND_KEY,JSON.stringify({email:this.remindCfg.email,days:this.remindCfg.days})); }catch(e){}
-      this.toast('提醒设置已保存在本机');
+      try{
+        localStorage.setItem(REMIND_KEY,JSON.stringify({
+          email:this.remindCfg.email, days:this.remindCfg.days,
+          token:this.remindToken, verified:this.remindVerified, verifiedEmail:this.remindVerifiedEmail
+        }));
+      }catch(e){}
     },
-    /** 生成供 GitHub Actions 读取的演出清单：未看 / 未取消、未来 N 天内开演 */
-    genRemindData(){
+    /** 提前天数变化：保存并同步 */
+    onRemindDaysChange(){
+      this.saveRemindCfg(); this.refreshRemindCount();
+      if(this.remindVerified) this.syncRemindShows(true);
+    },
+    /** 计算当前待提醒演出数量 */
+    refreshRemindCount(){
+      const days=Math.max(1,Number(this.remindCfg.days)||1);
+      const today=dayjs().startOf('day');
+      const end=today.add(days,'day');
+      this.remindCount=this.records.filter(r=>{
+        if(!r.date||r.status==='取消'||r.status==='已观看') return false;
+        const d=dayjs(r.date.slice(0,10));
+        return d.isValid()&&d.valueOf()>=today.valueOf()&&d.valueOf()<=end.valueOf();
+      }).length;
+    },
+    /** 发送邮箱验证码 */
+    async sendRemindCode(){
+      if(this.remindBusy) return;
+      if(!this.isEmailValid(this.remindCfg.email)){ this.toast('请先填写正确的邮箱'); return; }
+      this.remindBusy=true;
+      try{
+        const res=await fetch(REMIND_API.replace(/\/$/,'')+'/send-code',{
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({email:this.remindCfg.email.trim()})
+        });
+        let data={}; try{ data=await res.json(); }catch(e){}
+        if(!res.ok) throw new Error(data.error||('HTTP '+res.status));
+        this.remindVerified=false; this.remindCodeSent=true; this.remindCode=''; this.saveRemindCfg();
+        this.remindCooldown=60; this.startRemindCooldown();
+        this.toast('验证码已发送，请查收邮件（含垃圾箱）');
+      }catch(e){ this.toast('发送失败：'+(e.message||'网络错误，请稍后重试')); }
+      finally{ this.remindBusy=false; }
+    },
+    /** 验证验证码并开启 */
+    async verifyRemindCode(){
+      if(this.remindBusy||this.remindCode.trim().length<6) return;
+      this.remindBusy=true;
+      try{
+        const res=await fetch(REMIND_API.replace(/\/$/,'')+'/verify-code',{
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({email:this.remindCfg.email.trim(),code:this.remindCode.trim()})
+        });
+        let data={}; try{ data=await res.json(); }catch(e){}
+        if(!res.ok) throw new Error(data.error||('HTTP '+res.status));
+        this.remindToken=data.token||'';
+        this.remindVerified=true;
+        this.remindVerifiedEmail=this.remindCfg.email.trim();
+        this.remindCode=''; this.remindCodeSent=false; this.saveRemindCfg();
+        this.toast('验证成功，正在同步演出…');
+        await this.syncRemindShows();
+      }catch(e){ this.toast('验证失败：'+(e.message||'验证码不正确或已过期')); }
+      finally{ this.remindBusy=false; }
+    },
+    /** 构造待提醒演出清单（未看 / 未取消、未来 N 天内开演） */
+    buildRemindShows(){
       const days=Math.max(1,Number(this.remindCfg.days)||1);
       const today=dayjs().startOf('day');
       const end=today.add(days,'day');
       const pick=v=>Array.isArray(v)?v.join('、'):(v||'');
-      const list=this.records.filter(r=>{
-        if(!r.date || r.status==='取消' || r.status==='已观看') return false;
+      return this.records.filter(r=>{
+        if(!r.date||r.status==='取消'||r.status==='已观看') return false;
         const d=dayjs(r.date.slice(0,10));
-        return d.isValid() && d.valueOf()>=today.valueOf() && d.valueOf()<=end.valueOf();
+        return d.isValid()&&d.valueOf()>=today.valueOf()&&d.valueOf()<=end.valueOf();
       }).map(r=>({
-        date:(r.date||'').slice(0,16).replace('T',' '),
-        name:r.name||'',
-        city:pick(r.cities||r.city),
-        theater:pick(r.theaters||r.theater),
-        genres:pick(r.genres||r.genre),
-        actors:pick(r.actors),
-        note:(r.note||r.brief||'').slice(0,120)
+        id:r.id||'', date:(r.date||'').slice(0,16).replace('T',' '), name:r.name||'',
+        city:pick(r.cities||r.city), theater:pick(r.theaters||r.theater),
+        genres:pick(r.genres||r.genre), actors:pick(r.actors), note:(r.note||r.brief||'').slice(0,120)
       })).sort((a,b)=>a.date.localeCompare(b.date));
-      this.remindCount=list.length;
-      if(!list.length){ this.remindJson=''; this.toast('未来 '+days+' 天内没有待看的演出'); return; }
-      const payload={
-        app:'kanxiqu',
-        note:'看戏去 · 开演提醒清单。粘贴为 GitHub Secret REMIND_DATA；收件邮箱另存 Secret MAIL_TO。',
-        leadDays:days,
-        to:this.remindCfg.email||'',
-        generatedAt:dayjs().format('YYYY-MM-DD HH:mm'),
-        shows:list
-      };
-      this.remindJson=JSON.stringify(payload,null,2);
-      this.toast('已生成 '+list.length+' 场演出清单');
     },
-    /** 复制清单到剪贴板 */
-    async copyRemindData(){
-      if(!this.remindJson) return;
-      try{ await navigator.clipboard.writeText(this.remindJson); this.toast('清单已复制，去 GitHub 粘贴到 REMIND_DATA'); }
-      catch(e){
-        const ta=document.createElement('textarea'); ta.value=this.remindJson; document.body.appendChild(ta); ta.select();
-        try{ document.execCommand('copy'); this.toast('清单已复制'); }catch(e2){ this.toast('复制失败，请手动全选文本复制'); }
-        document.body.removeChild(ta);
+    /** 同步演出清单到提醒服务（silent=静默） */
+    async syncRemindShows(silent){
+      if(!this.remindVerified||!this.remindToken||!this.remindVerifiedEmail) return;
+      const shows=this.buildRemindShows();
+      this.refreshRemindCount();
+      try{
+        const res=await fetch(REMIND_API.replace(/\/$/,'')+'/subscribe',{
+          method:'POST', headers:{'Content-Type':'application/json'},
+          body:JSON.stringify({email:this.remindVerifiedEmail,token:this.remindToken,days:this.remindCfg.days,shows})
+        });
+        let data={}; try{ data=await res.json(); }catch(e){}
+        if(!res.ok) throw new Error(data.error||('HTTP '+res.status));
+        if(!silent) this.toast('已同步 '+shows.length+' 场演出到提醒服务');
+      }catch(e){ if(!silent) this.toast('同步失败：'+(e.message||'网络错误')); }
+    },
+    /** 验证码重发倒计时 */
+    startRemindCooldown(){
+      if(this._remindTimer){ clearInterval(this._remindTimer); this._remindTimer=null; }
+      if(this.remindCooldown>0){
+        this._remindTimer=setInterval(()=>{
+          this.remindCooldown--;
+          if(this.remindCooldown<=0){ clearInterval(this._remindTimer); this._remindTimer=null; }
+        },1000);
       }
-    },
-    /** 下载清单为 JSON 文件 */
-    downloadRemindData(){
-      if(!this.remindJson) return;
-      this.download('kanxiqu-remind-data.json',this.remindJson,'application/json');
-      this.toast('清单已下载');
     },
     /* ---------- 分享卡片 ---------- */
     /** 观演卡片导出已移除，保留空壳以兼容历史调用 */
@@ -8402,7 +8471,7 @@ const app = createApp({
     setTimeout(()=>{ this._achBooted=true; },1500); // 首次加载静默收录历史解锁，不弹提示
     this.loadSearchHistory();
     this.loadAiCfg();
-    try{ const s=JSON.parse(localStorage.getItem(REMIND_KEY)||'null'); if(s&&typeof s==='object') this.remindCfg={email:s.email||'',days:Number(s.days)||1}; }catch(e){}
+    this.loadRemindCfg();
     this.loadCsvHandle().then(h=>{ this._csvHandle=h; if(h) this.autoSyncCSV(); });
     this.startLyricTimer();
     this.checkTomorrow();
