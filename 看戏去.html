@@ -8,7 +8,7 @@
 <script data-page-node-id="8fQtfNeg3GGkdziHacpx23" data-pnid-children="uFqzGalrCrtd9aDMNT18zp">
 /* 构建版本自检：版本变化时以新参数重载一次，绕开浏览器对旧 HTML 的缓存 */
 (function(){
-  var V='v26.12.14';
+  var V='v26.12.15';
   try{
     var u=new URL(location.href);
     if(!u.searchParams.has('__v')){
@@ -1181,10 +1181,10 @@ body.rpt-open{overflow:hidden!important}
   background-position:calc(100% - 13px) 52%,calc(100% - 9px) 52%;background-size:4px 4px,4px 4px;background-repeat:no-repeat;transition:background-color .2s,transform .18s}
 .rpt-year-sel:hover{background-color:var(--surface-2);transform:translateY(-1px)}
 .rpt-ro-tag{font-size:0.80rem;letter-spacing:.14em;color:var(--accent);background:var(--accent-soft);padding:.28rem .7rem;border-radius:var(--r)!important}
-.rpt-close{position:absolute;right:clamp(.75rem,2.2vw,1.6rem);top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:32px;height:32px;padding:0;border-radius:50%!important;background:transparent;color:var(--muted);opacity:.5;cursor:pointer;transition:opacity .2s,background-color .2s,color .2s}
-.rpt-close svg{width:16px;height:16px;transition:transform .22s var(--ease)}
+.rpt-close{position:absolute;z-index:30;right:clamp(.75rem,2.2vw,1.6rem);top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:50%!important;background:transparent;color:var(--muted);opacity:.8;cursor:pointer;transition:opacity .16s,background-color .16s,color .16s}
+.rpt-close svg{width:18px;height:18px;transition:none}
 .rpt-close:hover{opacity:1;color:var(--accent);background:var(--accent-soft)}
-.rpt-close:hover svg{transform:rotate(90deg)}
+.rpt-close:hover svg{transform:none}
 
 /* 舞台与册页 */
 .rpt-stage{position:relative;z-index:5;flex:1;min-height:0;display:flex;align-items:center;justify-content:center;padding:.25rem clamp(.6rem,3vw,2.4rem) .1rem;cursor:grab}
@@ -1544,7 +1544,7 @@ body.rpt-open{overflow:hidden!important}
 /* ===== 年度愿望 ===== */
 .rpt-wishes{flex:1;min-height:0;display:flex;flex-direction:column;gap:.6rem}
 .rpt-wish-list{display:flex;flex-direction:column;gap:.42rem;overflow-y:auto;padding-right:.2rem}
-.rpt-wish{position:relative;display:flex;align-items:center;gap:.65rem;padding:.5rem .7rem .5rem .6rem;background:linear-gradient(100deg,var(--soft),var(--surface) 70%);border:1px solid var(--line)!important;border-radius:var(--r)!important;overflow:hidden;transition:transform .2s var(--ease)}
+.rpt-wish{position:relative;display:flex;align-items:center;gap:.65rem;padding:.5rem .7rem .5rem .6rem;background:linear-gradient(100deg,var(--soft),var(--surface) 70%);border:1px solid var(--line)!important;border-radius:var(--r)!important;overflow:hidden;transform:none!important}
 .rpt-wish:hover{border-color:var(--accent)!important}
 .rpt-wish-no{width:1.65rem;height:1.65rem;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;border-radius:var(--r)!important;font-size:0.94rem;box-shadow:inset 0 0 0 1px rgba(255,255,255,.3)!important}
 .rpt-wish-input{flex:1;min-width:0;background:transparent;border:0!important;border-bottom:1px dashed transparent!important;border-radius:0!important;color:var(--text);font-family:inherit;font-size:1.09rem;letter-spacing:.06em;padding:.15rem 0;outline:none;transition:border-color .2s}
@@ -3950,7 +3950,7 @@ body.rpt-open{overflow:hidden!important}
     <!-- 顶栏 -->
     <header class="rpt-top">
       <span class="rpt-ro-tag" v-if="readOnly">只读分享 · {{ year }} 年</span>
-      <button class="rpt-close" @click="close" :aria-label="readOnly?'关闭':'收起报告'">
+      <button class="rpt-close" @click="close" aria-label="关闭" title="关闭">
         <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8"><path d="M6 6l12 12M18 6L6 18" stroke-linecap="round"/></svg>
       </button>
     </header>
@@ -4341,7 +4341,7 @@ body.rpt-open{overflow:hidden!important}
                       </template>
                     </div>
                     <div class="rpt-video-caption" v-if="video.hasShot"><b>{{ video.title }}</b><span v-if="video.url">{{ video.platformLabel }}</span></div>
-                    <div class="rpt-video-foot">
+                    <div class="rpt-video-foot" v-if="!readOnly">
                       <span class="rpt-video-url">{{ video.url || '上传的珍藏截图' }}</span>
                       <a v-if="video.url" :href="video.url" target="_blank" rel="noopener" class="rpt-video-open rpt-no-drag" @click.stop>打开原链接 ↗</a>
                     </div>
@@ -4389,7 +4389,7 @@ body.rpt-open{overflow:hidden!important}
               </div>
               <div class="rpt-wishes">
                 <div class="rpt-wish-list" v-if="rep.wishes.length">
-                  <div class="rpt-wish rpt-tilt" v-for="(w,i) in rep.wishes" :key="w.id" @mousemove="onTilt" @mouseleave="resetTilt">
+                  <div class="rpt-wish" v-for="(w,i) in rep.wishes" :key="w.id">
                     <span class="rpt-wish-no">{{ toCN(i+1) }}</span>
                     <input v-if="!readOnly" class="rpt-wish-input" v-model="w.text" maxlength="60" @keyup.enter="$event.target.blur()">
                     <span v-else class="rpt-wish-text">{{ w.text }}</span>
@@ -4457,7 +4457,7 @@ body.rpt-open{overflow:hidden!important}
                     <div class="rpt-share-err" v-if="shareErr">{{ shareErr }}</div>
                     <div class="rpt-share-qr" v-if="rep.share">
                       <canvas ref="qrBox" class="rpt-qr-canvas"></canvas>
-                      <div><b>扫码查看</b><span>链接 180 天内有效，仅展示生成时的只读快照</span></div>
+                      <div><b>扫码查看</b><span>链接 30 天内有效，仅展示生成时的只读快照</span></div>
                     </div>
                   </template>
                   <template v-else>
@@ -4723,8 +4723,19 @@ achA('eggAge3','egg','戏龄三年','首场观演距今满 3 周年',3,'<circle 
 achA('eggRich','egg','一掷千金','单场花费超过 ¥1000',1,'<path d="M4.5 15.5h15c0 2.5-2.5 4-7.5 4s-7.5-1.5-7.5-4z"/><path d="M7 15.5c0-4 2-6.5 5-6.5s5 2.5 5 6.5"/><path d="M18.5 4.5l.9 1.8M20.3 6.3l-1.8.9"/>',c=>{ const r=c.w.find(x=>c.cost(x)>1000); return r?{cur:1,date:c.d(r)}:{cur:0,date:null}; },true),
 ];
 
-const CHANGELOG_VERSION = 'v26.12.14';
+const CHANGELOG_VERSION = 'v26.12.15';
 const CHANGELOG = [
+  { ver:'v26.12.15', date:'2026-12-17 11:15', title:'分享隐私、导出重绘与有效期收紧', groups:[
+    { name:'优化', lines:[
+      {k:'优化', t:'只读分享链接的「最喜欢的录像」页不再显示具体视频网址与「打开原链接」入口，只保留封面与名称。'},
+      {k:'优化', t:'年报右上角关闭按钮加大点击范围、去掉旋转动画并提高层级，确保分享页与「想看的戏」页都能及时关闭。'},
+      {k:'优化', t:'减弱「想看的戏」页的鼠标视差动画，避免栏目跟随鼠标抖动影响操作。'},
+      {k:'优化', t:'「保存海报」改为按年度报告数据直接绘制图片，不再截取网页，避免文字错位与无关内容混入。'},
+      {k:'优化', t:'分享链接有效期由 180 天缩短为 30 天；每次重新生成链接后，旧链接立即失效，只保留最新一条。'},
+      {k:'修复', t:'总场次统计不再计入已取消演出，并正确显示「已取消」数量（兼容历史「已取消」状态值）。'},
+      {k:'修复', t:'月度观演曲线中已取消演出不计入场次，但出票/退票价低于实付的差价损失计入花费。'},
+    ]},
+  ]},
   { ver:'v26.12.14', date:'2026-12-17 10:10', title:'年报分享压缩、之最多选、导出全页', groups:[
     { name:'新增', lines:[
       {k:'新增', t:'年度报告之最页左右两栏各可留下最多三场演出，支持多选、移除与恢复默认；此前填写的内容在版本更新后继续保留。'},
@@ -5936,7 +5947,7 @@ const app = createApp({
   /* ==================== 计算属性 ==================== */
   computed: {
     /** 参与剧场/演员/团体统计的记录：已取消演出不计入 */
-    statRecords(){ return this.records.filter(r=>r.status!=='取消'); },
+    statRecords(){ return this.records.filter(r=>r.status!=='取消' && r.status!=='已取消'); },
     /** 统计时间区间：快捷显示最近五个「有记录」的年份，没有记录的年份不出现 */
     statRangeQuickYears(){
       const ys=new Set(this.records.map(r=>String(r.date||'').slice(0,4)).filter(y=>/^\d{4}$/.test(y)));
@@ -5958,6 +5969,17 @@ const app = createApp({
     /** 统计页统一数据源：按时间区间过滤后的有效记录（作用于所有排行与图表） */
     statRangeRecords(){
       const base=this.statRecords;
+      if(this.statRange==='all') return base;
+      if(this.statRange==='custom'){
+        const a=Number(this.statCustom.from)||0, b=Number(this.statCustom.to)||9999;
+        const lo=Math.min(a,b), hi=Math.max(a,b);
+        return base.filter(r=>{ const y=Number(String(r.date||'').slice(0,4)); return y>=lo && y<=hi; });
+      }
+      return base.filter(r=>String(r.date||'').slice(0,4)===String(this.statRange));
+    },
+    /** 统计范围全量记录（含已取消）：用于总场次拆分与花费（取消的出票差价损失计入） */
+    statRangeAllRecords(){
+      const base=this.records;
       if(this.statRange==='all') return base;
       if(this.statRange==='custom'){
         const a=Number(this.statCustom.from)||0, b=Number(this.statCustom.to)||9999;
@@ -6397,12 +6419,14 @@ const app = createApp({
         .sort((a,b)=>a.date.localeCompare(b.date));
     },
     stats(){
-      const rs=this.statRangeRecords, cost=r=>this.costOf(r), num=this.num;
+      const rs=this.statRangeAllRecords, cost=r=>this.costOf(r), num=this.num;
+      const isCancel=r=>r.status==='取消' || r.status==='已取消';
+      const live=rs.filter(r=>!isCancel(r)), cn=rs.filter(isCancel);
       return {
-        total: rs.length,
-        watched: rs.filter(r=>r.status==='已看').length,
-        wish: rs.filter(r=>r.status==='未观看').length,
-        canceled: rs.filter(r=>r.status==='取消').length,
+        total: live.length,
+        watched: live.filter(r=>r.status==='已看').length,
+        wish: live.filter(r=>r.status==='未观看').length,
+        canceled: cn.length,
         totalCost: rs.reduce((s,r)=>s+cost(r),0),
         ticketCost: rs.reduce((s,r)=>s+num(r.priceActual),0),
         extraCost: rs.reduce((s,r)=>s+this.extrasSum(r),0),
@@ -6608,8 +6632,8 @@ const app = createApp({
     isWatched(r){ if(!r || r.status==='取消') return false; return !!r.date && new Date(r.date.replace(' ','T')).getTime() < Date.now(); },
     /** 需要淡化的记录：已观看与已取消视觉保持一致（浅色半透明） */
     isDimmed(r){ return !!r && (r.status==='取消' || this.isWatched(r)); },
-    isCanceledStatus(s){ return s==='取消'; },
-    isCanceled(r){ return !!r && r.status==='取消'; },
+    isCanceledStatus(s){ return s==='取消' || s==='已取消'; },
+    isCanceled(r){ return !!r && (r.status==='取消' || r.status==='已取消'); },
     /** 统一的状态显示口径：取消优先；手动标已看或时间已过都显示「已看」；其余「未观看」。
      *  列表 / 卡片 / 详情全部使用本函数，避免"点开是已看、卡片仍显示未观看"。 */
     displayStatus(r){
@@ -10181,7 +10205,7 @@ const app = createApp({
       const txt=getComputedStyle(document.body).color, grid=getComputedStyle(document.documentElement).getPropertyValue('--border').trim()||'#DED4C3';
       const accent=getComputedStyle(document.documentElement).getPropertyValue('--accent').trim()||'#C91F37';
       Chart.defaults.color=txt; Chart.defaults.font.family='system-ui';
-      const rs=this.statRangeRecords;
+      const rs=this.statRangeAllRecords;
       const bar=(canvas,field)=>{
         const k=this.tagStatsFor(field,field==='cities'?this.citySort:this.theaterSort).slice(0,8);
         chartInstances[field]=new Chart(canvas,{type:'bar',data:{labels:k.map(x=>x.name),datasets:[{data:k.map(x=>this[field==='cities'?'citySort':'theaterSort']==='cost'?x.cost:x.count),
@@ -10192,7 +10216,10 @@ const app = createApp({
       if(!this.cityMapMode) bar(canvases.chCity,'cities');
       bar(canvases.chTheater,'theaters');
       const mc={},cc={};
-      rs.forEach(r=>{ const k=r.date.slice(0,7); if(!k) return; mc[k]=(mc[k]||0)+1; cc[k]=(cc[k]||0)+this.costOf(r); });
+      rs.forEach(r=>{ const k=r.date.slice(0,7); if(!k) return;
+        if(r.status!=='取消' && r.status!=='已取消') mc[k]=(mc[k]||0)+1;
+        cc[k]=(cc[k]||0)+this.costOf(r); // 取消场次亦计入：出票差价损失属于实际消费
+      });
       const keys=Array.from({length:12},(_,i)=>dayjs().add(i-11,'month').format('YYYY-MM'));
       const labels=keys.map(k=>k.slice(0,4)+'年'+Number(k.slice(5))+'月');
       chartInstances.m=new Chart(canvases.chMonth,{type:'line',data:{labels,datasets:[
@@ -11318,6 +11345,11 @@ const AnnualReport = {
       if (this.shareBusy || this.readOnly) return;
       this.shareBusy = true; this.shareErr = ''; this.shareMsg = '';
       try {
+        // 重新生成前先撤回旧链接，保证同时只有一个分享链接有效
+        const old = this.rep.share;
+        if (old && old.id && old.token) {
+          try { await fetch(this.apiBase + '/report/delete', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ id: old.id, token: old.token }) }); } catch (e) {}
+        }
         const snapshot = await this.buildSnapshot();
         const res = await fetch(this.apiBase + '/report/share', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
@@ -11483,86 +11515,242 @@ const AnnualReport = {
       });
       return () => undo.forEach(fn => { try { fn(); } catch (e) {} });
     },
+    /* ---------- Canvas 数据驱动导出（不截图网页，避免文字偏移/冗余信息） ---------- */
+    _posterImg(src) {
+      return new Promise(resolve => {
+        const str = String(src || '');
+        if (!str) return resolve(null);
+        const img = new Image();
+        img.onload = () => resolve(img);
+        img.onerror = () => resolve(null);
+        if (/^data:/.test(str)) img.src = str;
+        else { img.crossOrigin = 'anonymous'; img.src = str; }
+        setTimeout(() => resolve(img.complete && img.naturalWidth ? img : null), 2500);
+      });
+    },
+    _posterCover(img, ctx, x, y, w, h) {
+      if (!img || !img.naturalWidth) return false;
+      const r = Math.max(w, h) / Math.min(w, h), iw = img.naturalWidth, ih = img.naturalHeight;
+      let sw = iw, sh = ih, sx = 0, sy = 0;
+      if (iw / ih > w / h) { sw = ih * w / h; sx = (iw - sw) / 2; }
+      else { sh = iw * h / w; sy = (ih - sh) / 2; }
+      try { ctx.drawImage(img, sx, sy, sw, sh, x, y, w, h); return true; } catch (e) { return false; }
+    },
     async exportPoster() {
       if (this.posterBusy) return;
       this.posterBusy = true; this.shareErr = '';
-      const originPage = this.page;
-      const restoreColors = this.sanitizeReportColors();
       try {
-        if (typeof html2canvas === 'undefined') throw new Error('截图组件未加载，请检查网络后重试');
-        if (document.fonts && document.fonts.ready) {
-          try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 900))]); } catch (e) {}
-        }
-        const scale = 1.5, gap = 18, canvases = [];
-        for (let i = 0; i < this.PAGES.length; i++) {
-          this.page = i;
-          await this.$nextTick();
-          await new Promise(r => setTimeout(r, 650));
-          if (this.pageDef && this.pageDef.id === 'lyric') {
-            clearInterval(this._lyricTimer); this._lyricTimer = null;
-            this.lyricShown = this.lyricText.length;
+        await this.$nextTick();
+        const W = 900, PAD = 56, CW = W - PAD * 2;
+        const d = this.rep, b = this.bundle || {};
+        const st = b.stats || {};
+        const accent = '#C91F37', ink = '#2a2622', sub = '#8a8178', line = '#e3dbd0', paper = '#faf7f1', soft = '#f3ede3';
+        const titleFont = '"Kaiti SC","STKaiti","KaiTi",serif';
+        const bodyFont = 'system-ui,-apple-system,"PingFang SC","Microsoft YaHei",sans-serif';
+        // 预加载图片
+        const showImgs = {};
+        const picks = [b.first, b.last, ...(Array.isArray(b.bestShows) ? b.bestShows : []), ...(Array.isArray(b.worstShows) ? b.worstShows : [])].filter(Boolean);
+        for (const sh of picks) { if (sh && sh.id && sh.poster && !showImgs[sh.id]) showImgs[sh.id] = await this._posterImg(sh.poster); }
+        const actorImg = await this._posterImg(this.actorPhoto);
+        const videoImg = await this._posterImg((d.videoImage || (this.video && this.video.cover)));
+        // 预换行戏词/总结
+        const wrap = (ctx, text, maxW) => {
+          const out = []; let cur = '';
+          for (const ch of String(text || '')) {
+            if (ch === '\n') { out.push(cur); cur = ''; continue; }
+            if (ctx.measureText(cur + ch).width > maxW && cur) { out.push(cur); cur = ch; }
+            else cur += ch;
           }
-          if (this.pageDef && this.pageDef.id === 'actor') this.radarIn = true;
-          await this.$nextTick();
-          const el = this.$refs.root && this.$refs.root.querySelector('.rpt-page');
-          if (!el) continue;
-          const imgs = Array.from(el.querySelectorAll('img'));
-          await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = img.onerror = res; setTimeout(res, 2200); })));
-          const bg = getComputedStyle(this.$refs.root).getPropertyValue('--surface').trim() || '#fff';
-          const cv = await Promise.race([
-            html2canvas(el, {
-              scale, backgroundColor: bg, useCORS: true, logging: false,
-              onclone: doc => {
-                const conv = v => String(v || '').replace(/color\(\s*(?:srgb|display-p3)\s+([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)[^)]*\)/gi, (m, a, b, c) => 'rgb(' + Math.round(Number(a) * 255) + ',' + Math.round(Number(b) * 255) + ',' + Math.round(Number(c) * 255) + ')').replace(/color-mix\([^)]*\)/gi, 'transparent');
-                const fix = el => {
-                  if (!el || el.nodeType !== 1) return;
-                  try {
-                    const cs = doc.defaultView.getComputedStyle(el);
-                    const props = ['color', 'backgroundColor', 'borderColor', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'outlineColor', 'boxShadow', 'textShadow', 'backgroundImage', 'fill', 'stroke'];
-                    const add = [];
-                    props.forEach(pr => { const v = cs.getPropertyValue(pr); if (/color\(|color-mix\(/.test(v)) add.push(pr + ':' + conv(v) + '!important'); });
-                    if (add.length) el.setAttribute('style', (el.getAttribute('style') || '') + ';' + add.join(';'));
-                    Array.from(el.attributes || []).forEach(at => { if (at.name !== 'style' && /color\(|color-mix\(/.test(at.value)) el.setAttribute(at.name, conv(at.value)); });
-                  } catch (e) {}
-                  Array.from(el.children || []).forEach(fix);
-                };
-                fix(doc.documentElement);
-                const fixRules = rules => { Array.from(rules || []).forEach(rule => { try { if (rule.style && rule.style.cssText && /color\(|color-mix\(/.test(rule.style.cssText)) rule.style.cssText = conv(rule.style.cssText); } catch (e) {} if (rule.cssRules) fixRules(rule.cssRules); }); };
-                Array.from(doc.styleSheets || []).forEach(sh => { try { fixRules(sh.cssRules); } catch (e) {} });
-                const st = doc.createElement('style');
-                st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}'
-                  + '.rpt-page{position:relative!important;inset:auto!important;height:auto!important;max-height:none!important;overflow:visible!important}'
-                  + '.rpt-page .rpt-wish-list,.rpt-page .rpt-bw-list,.rpt-page .rpt-modal-list{max-height:none!important;overflow:visible!important}'
-                  + '.no-export{display:none!important}'
-                  + '.rpt-ticket-back{display:none!important}.rpt-ticket-inner,.rpt-ticket,.rpt-tilt,.rpt-book{transform:none!important;perspective:none!important;transform-style:flat!important}.rpt-fl{height:540px!important}.rpt-ticket{width:320px!important;height:480px!important}.rpt-ticket-inner{height:100%!important}.rpt-ticket-face{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;backface-visibility:visible!important;-webkit-backface-visibility:visible!important;transform:none!important;display:flex!important}';
-                doc.head.appendChild(st);
-              },
-              ignoreElements: node => !!(node && node.classList && node.classList.contains('no-export')),
-            }),
-            new Promise((_, rej) => setTimeout(() => rej(new Error('图片生成超时，请重试')), 20000)),
-          ]);
-          canvases.push(cv);
-        }
-        if (!canvases.length) throw new Error('未找到可导出的页面');
-        const totalW = Math.max.apply(null, canvases.map(c => c.width));
-        const totalH = canvases.reduce((sum, c) => sum + c.height, 0) + gap * (canvases.length - 1);
-        const out = document.createElement('canvas'); out.width = totalW; out.height = totalH;
-        const octx = out.getContext('2d');
-        octx.fillStyle = getComputedStyle(this.$refs.root).getPropertyValue('--bg').trim() || '#000';
-        octx.fillRect(0, 0, totalW, totalH);
+          if (cur) out.push(cur);
+          return out;
+        };
+        const lyricLines = [], summaryLines = [];
+        // 用测量临时画布
+        const mc = document.createElement('canvas').getContext('2d');
+        mc.font = '30px ' + titleFont;
+        wrap(mc, b.lyric || '', CW - 40).forEach(x => lyricLines.push(x));
+        mc.font = '22px ' + bodyFont;
+        wrap(mc, d.summary || b.autoSummary || '', CW - 40).forEach(x => summaryLines.push(x));
+        const wishList = Array.isArray(d.wishes) ? d.wishes : [];
+        const bestList = Array.isArray(b.bestShows) ? b.bestShows : (b.bestShow ? [b.bestShow] : []);
+        const worstList = Array.isArray(b.worstShows) ? b.worstShows : (b.worstShow ? [b.worstShow] : []);
+        // 估算总高（各节高度累加）
+        const H_COVER = 520, H_OVER = 430, H_TICKET = 470, H_GENRE = 470, H_BW = 430,
+              H_ACTOR = 470, H_VIDEO = 430, H_LYRIC = 190 + lyricLines.length * 46,
+              H_WISH = 220 + wishList.length * 62, H_SUM = 180 + summaryLines.length * 38, H_END = 190;
+        const totalH = H_COVER + H_OVER + H_TICKET + H_GENRE + H_BW + H_ACTOR + H_VIDEO + H_LYRIC + H_WISH + H_SUM + H_END;
+        const cv = document.createElement('canvas');
+        cv.width = W; cv.height = totalH;
+        const ctx = cv.getContext('2d');
+        ctx.textBaseline = 'top';
         let y = 0;
-        canvases.forEach(c => { octx.drawImage(c, Math.round((totalW - c.width) / 2), y); y += c.height + gap; });
+        const fill = (c, h) => { ctx.fillStyle = c; ctx.fillRect(0, y, W, h); };
+        const secBg = () => { ctx.fillStyle = paper; ctx.fillRect(0, y, W, H_COVER); };
+        const text = (t, x, yy, font, color, align) => { ctx.font = font; ctx.fillStyle = color || ink; ctx.textAlign = align || 'left'; ctx.fillText(String(t), x, yy); ctx.textAlign = 'left'; };
+        const rule = (yy) => { ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.beginPath(); ctx.moveTo(PAD, yy); ctx.lineTo(W - PAD, yy); ctx.stroke(); };
+        const header = (num, title, desc) => {
+          text(num, PAD, y + 40, '28px ' + titleFont, accent);
+          text(title, PAD + 52, y + 36, '40px ' + titleFont, ink);
+          if (desc) text(desc, PAD + 54, y + 92, '18px ' + bodyFont, sub);
+          rule(y + 126);
+        };
+
+        /* 1 封面 */
+        ctx.fillStyle = soft; ctx.fillRect(0, y, W, H_COVER);
+        ctx.fillStyle = accent; ctx.fillRect(0, y, 12, H_COVER);
+        text('戏', W / 2, y + 120, '120px ' + titleFont, accent, 'center');
+        text(String(this.year) + ' 年度看戏报告', W / 2, y + 280, '52px ' + titleFont, ink, 'center');
+        text('把这一年的锣鼓与灯火，装订成册', W / 2, y + 356, '22px ' + bodyFont, sub, 'center');
+        rule(y + 430);
+        text('看戏去 · 年度看戏报告', W / 2, y + 456, '18px ' + bodyFont, sub, 'center');
+        y += H_COVER;
+
+        /* 2 总览 */
+        ctx.fillStyle = paper; ctx.fillRect(0, y, W, H_OVER);
+        header('壹', '这一年', '数字里的戏台春秋');
+        const items = [
+          ['观看演出', st.count || 0, '场'], ['座城市', st.cities || 0, '城'],
+          ['个剧场', st.theaters || 0, '座'], ['种戏曲', st.genres || 0, '种'],
+          ['位演员', st.actors || 0, '位'], ['有戏的日子', st.days || 0, '天'],
+        ];
+        const cw = CW / 3, ch = 118;
+        items.forEach((it, i) => {
+          const col = i % 3, row = Math.floor(i / 3);
+          const x = PAD + col * cw, yy = y + 160 + row * ch;
+          text(it[0], x, yy, '18px ' + bodyFont, sub);
+          text(String(it[1]), x, yy + 26, '44px ' + titleFont, accent);
+          text(it[2], x + ctx.measureText(String(it[1])).width + 8, yy + 48, '18px ' + bodyFont, sub);
+        });
+        y += H_OVER;
+
+        /* 3 首尾票根 */
+        ctx.fillStyle = soft; ctx.fillRect(0, y, W, H_TICKET);
+        header('贰', '首尾之间', '年初第一场，年末最后一场');
+        const tks = [['第一场', b.first], ['最后一场', b.last]];
+        tks.forEach((tk, i) => {
+          const x = PAD + i * (CW / 2 + 8), w = CW / 2 - 8, th = 250, yy = y + 156;
+          ctx.fillStyle = '#fff'; ctx.fillRect(x, yy, w, th);
+          const im = tk[1] && showImgs[tk[1].id];
+          if (!this._posterCover(im, ctx, x, yy, w, 150)) { ctx.fillStyle = soft; ctx.fillRect(x, yy, w, 150); text('戏', x + w / 2, yy + 50, '56px ' + titleFont, accent, 'center'); }
+          text(tk[0], x + 14, yy + 164, '16px ' + bodyFont, accent);
+          text((tk[1] && tk[1].name) || '—', x + 14, yy + 188, '22px ' + titleFont, ink);
+          text((tk[1] && tk[1].place) || '', x + 14, yy + 220, '15px ' + bodyFont, sub);
+        });
+        y += H_TICKET;
+
+        /* 4 剧种 */
+        ctx.fillStyle = paper; ctx.fillRect(0, y, W, H_GENRE);
+        header('叁', '曲种分布', '这一年你听了哪些声腔');
+        const segs = Array.isArray(b.genres) ? b.genres : [];
+        const totalG = segs.reduce((s, g) => s + (g.count || 0), 0) || 1;
+        const cx = PAD + 130, cy = y + 300, rr = 96, lw = 26;
+        const palette = [accent, '#d98a3a', '#6a8f6a', '#5a7fa8', '#8a6fa8', '#b06a7a', '#7a8f4a', '#9a7a5a'];
+        let acc = -Math.PI / 2;
+        segs.forEach((g, i) => {
+          const a0 = acc, a1 = acc + Math.PI * 2 * (g.count || 0) / totalG; acc = a1;
+          ctx.beginPath(); ctx.strokeStyle = palette[i % palette.length]; ctx.lineWidth = lw;
+          ctx.arc(cx, cy, rr, a0 + 0.015, a1 - 0.015); ctx.stroke();
+        });
+        text(st.topGenre || '', cx, cy - 14, '26px ' + titleFont, ink, 'center');
+        text(st.genres + ' 种', cx, cy + 20, '16px ' + bodyFont, sub, 'center');
+        segs.slice(0, 8).forEach((g, i) => {
+          const yy = y + 174 + i * 38;
+          ctx.fillStyle = palette[i % palette.length]; ctx.fillRect(PAD + 280, yy + 6, 14, 14);
+          text(g.name, PAD + 304, yy, '19px ' + bodyFont, ink);
+          text(g.count + ' 场', W - PAD, yy, '17px ' + bodyFont, sub, 'right');
+        });
+        y += H_GENRE;
+
+        /* 5 之最 */
+        ctx.fillStyle = soft; ctx.fillRect(0, y, W, H_BW);
+        header('肆', '最喜欢的戏', '也有想吐槽的');
+        const bw = [['最喜欢', bestList, accent], ['最失望', worstList, sub]];
+        bw.forEach((grp, gi) => {
+          const gx = PAD + gi * (CW / 2 + 10), gw = CW / 2 - 10;
+          text(grp[0], gx, y + 150, '19px ' + bodyFont, grp[2]);
+          (grp[1].length ? grp[1] : [null]).slice(0, 3).forEach((sh, i) => {
+            const yy = y + 184 + i * 76;
+            ctx.fillStyle = '#fff'; ctx.fillRect(gx, yy, gw, 66);
+            const im = sh && showImgs[sh.id];
+            if (this._posterCover(im, ctx, gx, yy, 50, 66)) { /* 已绘 */ }
+            text((sh && sh.name) || '—', gx + 60, yy + 10, '18px ' + titleFont, ink);
+            text(sh ? (sh.rating + ' 分 · ' + (sh.place || '')) : '', gx + 60, yy + 38, '14px ' + bodyFont, sub);
+          });
+        });
+        y += H_BW;
+
+        /* 6 演员 */
+        ctx.fillStyle = paper; ctx.fillRect(0, y, W, H_ACTOR);
+        header('伍', '最爱的演员', '台上风光，台下功夫');
+        const actor = b.actor || null;
+        if (actor) {
+          if (!this._posterCover(actorImg, ctx, PAD, y + 150, 180, 240)) { ctx.fillStyle = soft; ctx.fillRect(PAD, y + 150, 180, 240); text('角', PAD + 90, y + 250, '80px ' + titleFont, accent, 'center'); }
+          text(actor.name, PAD + 210, y + 154, '34px ' + titleFont, ink);
+          text('综合分 ' + (actor.overall != null ? actor.overall.toFixed(1) : '—') + ' · ' + (actor.tier || '？'), PAD + 210, y + 204, '20px ' + bodyFont, accent);
+          text('共 ' + actor.count + ' 场 · ' + actor.allCount + ' 次同台', PAD + 210, y + 238, '17px ' + bodyFont, sub);
+          // 六维雷达
+          const keys = ['sing', 'act', 'shape', 'stage', 'look', 'manner'], labels = ['唱念', '做打', '塑造', '控场', '扮相', '态度'];
+          const rcx = PAD + 470, rcy = y + 370, R = 88;
+          for (let lv = 1; lv <= 5; lv++) {
+            ctx.beginPath();
+            for (let i = 0; i < 6; i++) { const a = (-90 + i * 60) * Math.PI / 180, r = R * lv / 5; const px = rcx + Math.cos(a) * r, py = rcy + Math.sin(a) * r; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+            ctx.closePath(); ctx.strokeStyle = line; ctx.lineWidth = 1; ctx.stroke();
+          }
+          ctx.beginPath();
+          for (let i = 0; i < 6; i++) { const a = (-90 + i * 60) * Math.PI / 180, r = R * Math.min(5, Math.max(0, actor.dims[keys[i]] || 0)) / 5; const px = rcx + Math.cos(a) * r, py = rcy + Math.sin(a) * r; i ? ctx.lineTo(px, py) : ctx.moveTo(px, py); }
+          ctx.closePath(); ctx.fillStyle = 'rgba(201,31,55,.22)'; ctx.fill(); ctx.strokeStyle = accent; ctx.stroke();
+          for (let i = 0; i < 6; i++) { const a = (-90 + i * 60) * Math.PI / 180; text(labels[i], rcx + Math.cos(a) * (R + 18) - 18, rcy + Math.sin(a) * (R + 18) - 10, '13px ' + bodyFont, sub); }
+        } else text('这一年还没有特别想记下的演员。', PAD, y + 180, '20px ' + bodyFont, sub);
+        y += H_ACTOR;
+
+        /* 7 录像 */
+        ctx.fillStyle = soft; ctx.fillRect(0, y, W, H_VIDEO);
+        header('陆', '最喜欢的录像', '把最想重温的那一幕，留在这里');
+        const vid = this.video || {};
+        const vx = PAD, vy = y + 150, vw = 360, vh = 202;
+        if (!this._posterCover(videoImg, ctx, vx, vy, vw, vh)) { ctx.fillStyle = paper; ctx.fillRect(vx, vy, vw, vh); ctx.strokeStyle = line; ctx.strokeRect(vx, vy, vw, vh); text('▶', vx + vw / 2, vy + 66, '54px ' + bodyFont, accent, 'center'); text('珍藏的这一幕', vx + vw / 2, vy + 140, '18px ' + bodyFont, sub, 'center'); }
+        text(vid.title || '—', vx + vw + 30, vy + 8, '26px ' + titleFont, ink);
+        text(vid.platformLabel || '', vx + vw + 30, vy + 52, '17px ' + bodyFont, sub);
+        y += H_VIDEO;
+
+        /* 8 戏词 */
+        ctx.fillStyle = paper; ctx.fillRect(0, y, W, H_LYRIC);
+        header('柒', '这一年的一句戏词', this.lyricFromName ? ('—— ' + this.lyricFromName) : '');
+        lyricLines.forEach((ln, i) => text(ln, PAD + 20, y + 158 + i * 46, '30px ' + titleFont, ink));
+        y += H_LYRIC;
+
+        /* 9 愿望 */
+        ctx.fillStyle = soft; ctx.fillRect(0, y, W, H_WISH);
+        header('捌', (Number(this.year) + 1) + ' 年想看的戏', '一条一条记下来，来年剧场见');
+        wishList.forEach((w, i) => {
+          const yy = y + 150 + i * 62;
+          ctx.fillStyle = '#fff'; ctx.fillRect(PAD, yy, CW, 52);
+          text(['壹', '贰', '叁', '肆', '伍', '陆', '柒', '捌', '玖', '拾'][i] || String(i + 1), PAD + 14, yy + 13, '20px ' + titleFont, accent);
+          text(String(w.text || ''), PAD + 62, yy + 15, '19px ' + bodyFont, ink);
+        });
+        y += H_WISH;
+
+        /* 10 总结 */
+        ctx.fillStyle = paper; ctx.fillRect(0, y, W, H_SUM);
+        header('玖', '这一年', '写给自己的观演小结');
+        summaryLines.forEach((ln, i) => text(ln, PAD + 20, y + 158 + i * 38, '22px ' + bodyFont, ink));
+        y += H_SUM;
+
+        /* 11 尾注 */
+        ctx.fillStyle = accent; ctx.fillRect(0, y, W, H_END);
+        text('看戏去', W / 2, y + 54, '44px ' + titleFont, '#fff', 'center');
+        text(String(this.year) + ' 年度看戏报告', W / 2, y + 116, '20px ' + bodyFont, 'rgba(255,255,255,.85)', 'center');
+        y += H_END;
+
         const a = document.createElement('a');
-        a.download = this.year + '年度看戏报告_全页.png';
-        a.href = out.toDataURL('image/png');
+        a.download = this.year + '年度看戏报告_海报.png';
+        a.href = cv.toDataURL('image/png');
         document.body.appendChild(a); a.click(); a.remove();
-        this.shareMsg = '年度报告长图已生成，共 ' + canvases.length + ' 页';
-        this.$emit('toast', '年度报告长图已生成');
+        this.shareMsg = '年度报告海报已生成（' + W + '×' + totalH + '）';
+        this.$emit('toast', '年度报告海报已生成');
       } catch (e) {
         this.shareErr = '海报生成失败：' + ((e && e.message) || e);
       } finally {
-        restoreColors();
-        this.page = originPage;
         this.posterBusy = false;
       }
     },
