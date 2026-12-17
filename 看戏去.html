@@ -2262,6 +2262,21 @@ body.rpt-open{overflow:hidden!important}
       <div class="text-[.68rem] muted mt-2">按起止年份筛选统计页的全部排行与图表（含首尾年份）</div>
     </div>
   </div>
+  <div class="annual-entry mb-4">
+    <div class="ae-orn" aria-hidden="true">
+      <svg viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 52c18-2 28-10 36-22 5-8 4-16 1-24 8 6 12 16 8 27-3 9-11 15-22 19"/><path d="M31 37c5-7 12-10 21-9-5 5-12 8-21 9"/><path d="M24 45c3-8 8-13 16-15-3 7-8 12-16 15"/><circle cx="100" cy="16" r="3" fill="currentColor" stroke="none"/><path d="M84 22c8-6 16-6 24-1"/></svg>
+    </div>
+    <div class="ae-copy">
+      <div class="ae-kicker">ANNUAL REPORT · {{ reportEntryYear }}</div>
+      <div class="ae-title serif">{{ reportEntryYear }} 年度看戏报告</div>
+      <div class="ae-sub">把这一年的锣鼓与灯火，装订成册</div>
+    </div>
+    <div class="ae-actions">
+      <button @click="openAnnualReport()" class="btn-accent ae-go">翻开年度报告
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+    </div>
+  </div>
   <div data-page-node-id="pFEtYUeJS7Z1ACZGIMm4Xo" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
     <div data-page-node-id="YWawWgbbWNYxGVHQ5HD3ae" class="card p-4"><div data-page-node-id="nAJXm4gtdDziHETIOOmLjr" class="text-xs muted mb-1"><!--pnid:KPDQ3gV37iMw4ycjkuLVFP-->总场次</div>
       <div data-page-node-id="STA5gpADiJdYdkmQV1qotA" class="serif text-3xl font-bold"><!--pnid:8t5MbUsm0cYpr5UkzbZNsa-->{{ stats.total }}</div>
@@ -2429,130 +2444,6 @@ body.rpt-open{overflow:hidden!important}
     <h3 data-page-node-id="6DBc6Ek9tIxXrIFOBMt6i4" class="serif font-bold"><!--pnid:fUrBlUmaJm5srzE3nwQ5OD-->月度观演趋势</h3><span data-page-node-id="ctWMVu6thUD2A9enRFo6J6" class="text-xs muted"><!--pnid:1vy31tw7OYNaLVLjU7Jbyt-->最近 12 个月 · 场次与花费</span>
   </div><div data-page-node-id="J9ibAUu6b5TcgTdn9Yr55f" class="h-72"><canvas data-page-node-id="gg3aLMMIxJR5PhJkmnll8H" id="chMonth"></canvas></div></div>
 
-  <!--pnid:3We3gxnpXUYRAbbSuP9Zmf--><!-- 年终总结 -->
-  <div data-page-node-id="38FU8QVw7fB28COmciACtA" class="card p-5 mb-4 cal-wrap" ref="yearCard">
-    <div data-page-node-id="9m9GtwZ7P9WUrRdu1HQ1bN" class="flex flex-wrap items-center gap-2 mb-4">
-      <h2 data-page-node-id="7t1B8iASgFNdHmFEgiK71Y" class="serif text-xl font-bold mr-auto"><!--pnid:ioidv6FYASKIAkw7IYNa3U-->年终总结</h2>
-      <div data-page-node-id="cdbtIOBVb7GfQ940H6Gjn5" class="segmented">
-        <button data-page-node-id="fOrbeymXlZR3UajGOYtbqy" :key="y" :style="summaryYear===y?'background:var(--accent);color:#fff':'color:var(--muted)'" @click="summaryYear=y" v-for="y in summaryYears"><!--pnid:SwfpQRDwC8beDhQFuQuLkl-->{{ y==='all'?('全部（'+stats.total+'）'):(y+' 年') }}</button>
-      </div>
-      <button data-page-node-id="t8eijZVYsIRum5XGZlklxx" :disabled="yearExporting" @click="exportYearJPG" class="btn-ghost rounded-lg px-3 py-1.5 text-sm flex items-center gap-1.5 no-export" title="导出为 JPG 图片">
-        <svg data-page-node-id="4YmgmMvLMeDb0fpGUfZYyd" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path data-page-node-id="TeC93QlPyhA45bUACl3GqA" d="M3 16.5v2.25A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75V16.5m-13.5-3L12 12m0 0l4.5-4.5M12 12v9" stroke-linecap="round" stroke-linejoin="round"/></svg><!--pnid:SvSCxiPChJDrJqL4rdjXWp-->
-        {{ yearExporting?'导出中…':'导出 JPG' }}
-      </button>
-    </div>
-    <div data-page-node-id="yNC7Wu7C1B7NsBz2YQ3Ev8" class="grid grid-cols-2 md:grid-cols-4 gap-3 mb-4">
-      <div data-page-node-id="AftQbBQRKT3Gx3X1HwqMSg" class="card p-3" style="box-shadow:none; background:var(--surface)"><div data-page-node-id="ReAm7NTYQ6jW0OWswikpbS" class="text-xs muted"><!--pnid:xPltlvTHlkkzmfbhHzpJMA-->观看演出次数</div><div data-page-node-id="CICkHkR0dGfnCvx5RkzPIj" class="serif text-2xl font-bold"><!--pnid:4pzqV5HNEDz0yRrQlLYx94-->{{ yearSummary.count }}</div></div>
-      <div data-page-node-id="nDUEW0TsCubmLDS9BCO5MG" class="card p-3" style="box-shadow:none; background:var(--surface)"><div data-page-node-id="uEO3XEuXHL79TWVO1WzkfN" class="text-xs muted"><!--pnid:jwjI0kJvrsS4CKcAr97ZPs-->场馆数量</div><div data-page-node-id="gQl7lsihsviJGDUPw1v2YL" class="serif text-2xl font-bold"><!--pnid:osZ6W1j3DAcBktS8hw8Tq5-->{{ yearSummary.theaters }}</div><div data-page-node-id="A9wXJ5LWkKg0uqeSgAerEg" :title="yearSummary.topTheater" class="text-[.66rem] muted truncate mt-0.5" v-if="yearSummary.topTheater"><!--pnid:c6jehJLDoNZghYrX3ueZNB-->最常去：{{ yearSummary.topTheater }} · {{ yearSummary.topTheaterCount }} 场</div></div>
-      <div data-page-node-id="bXNPjdKhNrSx22v3tPO7pJ" class="card p-3" style="box-shadow:none; background:var(--surface)"><div data-page-node-id="xciuCIjClMB1EkOJzio4Op" class="text-xs muted"><!--pnid:mG95UQtw282vikjkYBVzkq-->看过演员</div><div data-page-node-id="Ym5lT70nEpftdJmooTintO" class="serif text-2xl font-bold"><!--pnid:tTtzRx68pXbkZx9eKivEy5-->{{ yearSummary.actors }}</div></div>
-      <div data-page-node-id="F7SaqXWttMjDkBxrfCBazp" class="card p-3" style="box-shadow:none; background:var(--surface)"><div data-page-node-id="hKlMnnSeH0coppBmEOohsn" class="text-xs muted"><!--pnid:ws8JjU61sSzENetUsayLwY-->最常去城市</div><div data-page-node-id="l3q5LUNERk16o8DCpNLDp4" class="serif text-xl font-bold truncate"><!--pnid:HQs12cNZG5AaYsaZkp2WZI-->{{ yearSummary.topCity||'—' }}</div></div>
-    </div>
-    <!--pnid:X8ShdJHtpTkXk4dgAf6Zlz--><!-- 评分之最 + 观演高峰 -->
-    <div data-page-node-id="OgNknENnCwz95FfqFEj9QS" class="grid md:grid-cols-3 gap-3 mb-4">
-      <div data-page-node-id="xa4oZOnJr7ohuZ0PvaeoW6" :class="{'cursor-pointer hover:opacity-75':yearSummary.bestShow}" :title="yearSummary.bestShow?'点击查看详情':''" @click="yearSummary.bestShow&&openDetail(yearSummary.bestShow.id)" class="card p-3" style="box-shadow:none; background:var(--surface)">
-        <div data-page-node-id="dFZx7bT2gib6OsyEyi7VKc" class="text-xs muted mb-1"><!--pnid:Z7HRhanBHuwDMKNgPv2X25-->来凿了指数最高</div>
-        <template data-page-node-id="TSZWrEygyPY9fymcdwUybh" v-if="yearSummary.bestShow">
-          <div data-page-node-id="JnGqpBqmG1xmdSaxAIHy8M" class="text-sm font-medium truncate"><!--pnid:705J1oUmvgNJCOeSlgmGnf-->{{ yearSummary.bestShow.name }}</div>
-          <div data-page-node-id="6rkoMHlUXxBqxJwE227BOI" class="text-xs mt-0.5" style="color:var(--accent)"><b data-page-node-id="fHI59L5jI3sjsqRsOT3n6x"><!--pnid:DWaCK9A3mtrJWRWmZwf9ZT-->{{ yearSummary.bestShow.rating }}</b><!--pnid:SseVnyiMrlDiL6CMW5T2l6--> 分 · {{ fmtDate(yearSummary.bestShow.date) }}</div>
-        </template>
-        <div data-page-node-id="ixROCFozBAWGvaIEnDPAe9" class="serif text-xl muted" v-else><!--pnid:aEWV4mf1J4wI7J9ZzkEkIh-->—</div>
-      </div>
-      <div data-page-node-id="HnOun9APd0uYMznhcGsnah" :class="{'cursor-pointer hover:opacity-75':yearSummary.worstShow}" :title="yearSummary.worstShow?'点击查看详情':''" @click="yearSummary.worstShow&&openDetail(yearSummary.worstShow.id)" class="card p-3" style="box-shadow:none; background:var(--surface)">
-        <div data-page-node-id="2swkz1I21b4ajpfh9bXi1Y" class="text-xs muted mb-1"><!--pnid:fzWGdgPm5uImAqP5mMBXYY-->来凿了指数最低</div>
-        <template data-page-node-id="lK1kqxhzRIyIpU4umcwFtu" v-if="yearSummary.worstShow">
-          <div data-page-node-id="d9MShAAWTZ0oDQjWk32uju" class="text-sm font-medium truncate"><!--pnid:rPujytcVG8Co1P5mZgWeyn-->{{ yearSummary.worstShow.name }}</div>
-          <div data-page-node-id="yk3lzvrQHTYsM8vO1CSUDs" class="text-xs mt-0.5" style="color:var(--accent)"><b data-page-node-id="gccFFLCS7mPpr5Q9iARsu8"><!--pnid:vfhLKww3C0fdTViaayIvjn-->{{ yearSummary.worstShow.rating }}</b><!--pnid:QP6i0qAFknNXM09xmGnc1k--> 分 · {{ fmtDate(yearSummary.worstShow.date) }}</div>
-        </template>
-        <div data-page-node-id="9JGk3JhZGqYPIqIyxxGUEa" class="serif text-xl muted" v-else><!--pnid:3mtvbtE3G1iq4qX8BuDNCn-->—</div>
-      </div>
-      <div data-page-node-id="XYPF3XluVeMHeeAA61YjEV" class="card p-3" style="box-shadow:none; background:var(--surface)">
-        <div data-page-node-id="4LLJu7Trh2bO9jRA3cKt7i" class="text-xs muted mb-1"><!--pnid:zp6PLrqIJhmP3l9BpmiCsO-->观演高峰</div>
-        <template data-page-node-id="7ac6ixRZbujEe5UrznAM4Q" v-if="yearSummary.peakYm">
-          <div data-page-node-id="J6ijxWOWmvYmCZCKOpc0tT" class="serif text-xl font-bold"><!--pnid:DTX3U5NxRQioIub0HlepMs-->{{ yearSummary.peakYm.slice(0,4) }} 年 {{ Number(yearSummary.peakYm.slice(5,7)) }} 月</div>
-          <div data-page-node-id="Xicbfyg1yYCc3puzt8lHI6" class="text-xs muted mt-0.5"><!--pnid:MZ5XRMUOJ4zb7duXDC12R6-->当月共 {{ yearSummary.peakCount }} 场</div>
-        </template>
-        <div data-page-node-id="rXyInFCORNBHzLkfYpcYGF" class="serif text-xl muted" v-else><!--pnid:oRlfakuLTwc6aulGXsRhz0-->—</div>
-      </div>
-    </div>
-    <div data-page-node-id="AY1SoZo5SQ7m3Ums5p8UM6" class="grid md:grid-cols-3 gap-3 mb-4">
-      <div data-page-node-id="0ZwG9TM0B7akMJqV620iPo" class="card p-3" style="box-shadow:none; background:var(--surface)"><div data-page-node-id="tWYyU82ZOMSG7JvtEOlHlD" class="text-xs muted mb-1"><!--pnid:bZfUqcd2BgdQv9bIeKpulP-->城市足迹（{{ yearSummary.cities.length }} 城）</div>
-        <div data-page-node-id="TWBxsJ5aJVifPcora6RMjH" class="flex flex-wrap gap-1"><span data-page-node-id="pYTL6hoHFsymNRXjatEJMo" :key="c" class="chip !cursor-default !text-[.7rem]" v-for="c in yearSummary.cities"><!--pnid:5beloG24BsB0ZWFfCmIXf8-->{{ c }}</span><span data-page-node-id="OT4zb7ZGiu8UvnzSlLTbPp" class="text-xs muted" v-if="!yearSummary.cities.length"><!--pnid:fdSgSQVSfKs1I6cfeP2VSW-->暂无</span></div></div>
-      <div data-page-node-id="o5t1mqGIR5qIc95KGj2QlH" class="card p-3" style="box-shadow:none; background:var(--surface)"><div data-page-node-id="Odi8MG4oTfp3WdkBu2u0i9" class="text-xs muted mb-1"><!--pnid:qnSrJHf8kcUecLin3nHsce-->票价总计</div>
-        <div data-page-node-id="rJzwMnwiGsSecRSd9tnzSC" class="text-sm"><!--pnid:JiMYJSN0EQPdmkz6NBqio8-->标价 <b data-page-node-id="g6ew27HkdjcQbij6icaVjA" @click="toggleMoney" class="money"><!--pnid:WIjmeXS5ww5oxLD8gXArla-->{{ fmtMoney(yearSummary.original) }}</b></div>
-        <div data-page-node-id="xYnrKuTLhALXs5gXyWoaeE" class="text-sm"><!--pnid:0xPjYLqRnqfuJwcj9EVwPr-->实付 <b data-page-node-id="9yuDUySwErm2GexIbe1U1g" @click="toggleMoney" class="accent money"><!--pnid:xXPBeqa6OnIE1xakflNkQl-->{{ fmtMoney(yearSummary.actual) }}</b></div>
-        <div data-page-node-id="J3bHYMx4wJpm9iaSsCKzvp" class="text-sm"><!--pnid:FiQEGMo8QNYjUgIxCLFuDF-->其他支出 <b data-page-node-id="IJLvOg0151tcjCCQTvQ6ij" @click="toggleMoney" class="money"><!--pnid:mEHpNHeVSe9JMG7uxn0HDO-->{{ fmtMoney(yearSummary.extra) }}</b></div>
-        <div data-page-node-id="gFa31VxzGkCF4XFII836c5" class="serif text-[.7rem] muted mt-2 italic"><!--pnid:CaUj8KlNBpG7KBPPCkPQse-->反正，你赚了钱，刨去吃饭，不就是看戏嘛</div></div>
-      <div data-page-node-id="jm9a1ONibIMhlBrTpDZTHh" class="card p-3" style="box-shadow:none; background:var(--surface)"><div data-page-node-id="b6v43LlQXmqL1p2Up9RNmK" class="text-xs muted mb-1"><!--pnid:KsaygtDm9N6JdaEd5PYv57-->最爱看剧种</div>
-        <div data-page-node-id="f8Rx77qUGlrFazXNMLK4n2" class="flex items-center gap-2"><span data-page-node-id="cJXZXlYAHq06FV7p5AipY3" class="serif text-xl font-bold"><!--pnid:rnf9SUS3L16j23VceAA0ms-->{{ yearSummary.topGenre||'—' }}</span></div>
-        <div data-page-node-id="jl4zfDZo1Tt21KTutxuyK2" class="text-xs muted mt-1" v-if="yearSummary.topGenre"><!--pnid:34zGkwIozNHg8i1cXIcE1d-->共 {{ yearSummary.genreCount }} 场</div></div>
-    </div>
-    <div data-page-node-id="5fMnAmvhB4on1UvH7aiFNp" class="card p-3 mb-4" style="box-shadow:none; background:var(--surface)">
-      <div data-page-node-id="ji9IpsXsJ5iVAYpCSAKhKA" class="text-xs muted mb-1.5"><!--pnid:JgDgJgx97vzDoCVZatqBa8-->历年观演记录（共 {{ yearBreakdown.length }} 个年份）</div>
-      <div data-page-node-id="ywHgkL22H7jSkJA9EQsZhq" class="flex flex-wrap gap-2">
-        <div data-page-node-id="sPTX6LURcndCuH6WWScE5V" :class="{on:summaryYear===y.year}" :key="y.year" @click="summaryYear=y.year" class="chip !cursor-default" v-for="y in yearBreakdown"><!--pnid:WsFqwJtz62xp6mF16VMYIi-->
-          {{ y.year }} · {{ y.count }} 场 · <span data-page-node-id="TGvcdMD3JQapp8Zl5PpdtV" @click.stop="toggleMoney" class="money"><!--pnid:YKIiL2wQpzStHbhNMJTKUH-->{{ fmtMoney(y.cost) }}</span>
-        </div>
-      </div>
-    </div>
-    <!--pnid:HdQYFw3Splnw8vuQ9bE8Yh--><!-- 年度金句 -->
-    <div data-page-node-id="3n1m02vZwsQL12UNqTXIjb" class="card p-3 mb-4" v-if="yearSummary.quotes.length" style="box-shadow:none; background:var(--surface)">
-      <div data-page-node-id="hljkPAxzA1mpSnCQA9vzKH" class="text-xs muted mb-1.5"><!--pnid:B5HnIb7DfkEp0e7BVhXA3B-->年度金句（随机抽选你写下的一句话简评）</div>
-      <div data-page-node-id="dJtdqwBBFXNgfwEz8kldNH" class="space-y-1.5">
-        <div data-page-node-id="cH9nXhkfvoHEx6eOYdMCjR" :key="'q'+i" class="serif italic text-sm" v-for="(q,i) in yearSummary.quotes"><!--pnid:JO7XI96QvqF0dSREsrqH29-->「{{ q.brief }}」<span data-page-node-id="rQyD7iTykulFNE9KWGW0Mh" class="text-[.66rem] muted" style="font-style:normal"><!--pnid:eJIGOwl0i2woMg2neiL4Wq-->—— {{ q.name }}</span></div>
-      </div>
-    </div>
-    <div data-page-node-id="sZwtSFKvJTo41V3lYKxYLo" class="card p-4 mb-4" style="box-shadow:none; background:var(--surface)">
-      <div data-page-node-id="zTlHrAEwNuXfd2RT5RE6yC" class="flex items-center justify-between flex-wrap gap-2 mb-2">
-        <div data-page-node-id="Pu1dEk42K64Z6JpLE32TYY" class="text-sm font-bold serif"><!--pnid:hpgPf7Rq1RTByNNsxXNtKY-->最爱看演员 TOP 5</div>
-        <div data-page-node-id="zUR8H6KDX8z2JdQ5xLPAD2" class="flex flex-wrap gap-1.5">
-          <button data-page-node-id="jaerqPgQNQutTNWh8UA8An" :class="{on:actorSort==='count'}" @click="setActorSort('count')" class="chip !text-[.68rem]"><!--pnid:gxtLquAzMaUbhlWZg8wKX0-->次数{{ actorSort==='count'?(actorDir==='asc'?'↑':'↓'):'' }}</button>
-          <button data-page-node-id="qZklpCrxtaxiq5tJtNwkKF" :class="{on:actorSort==='cost'}" @click="setActorSort('cost')" class="chip !text-[.68rem]"><!--pnid:YEvfNpoQc6ZMuJly1Gb1oD-->花费{{ actorSort==='cost'?(actorDir==='asc'?'↑':'↓'):'' }}</button>
-          <button data-page-node-id="CfpYmYVcQNB41zk9mlLdRW" :class="{on:actorSort==='scoreSum'}" @click="setActorSort('scoreSum')" class="chip !text-[.68rem]"><!--pnid:5I1WyoZZUqiEprUe5U4pQr-->总分{{ actorSort==='scoreSum'?(actorDir==='asc'?'↑':'↓'):'' }}</button>
-          <button data-page-node-id="bsfGhtE7Cx6MscjZc4XXPy" :class="{on:actorSort==='scoreAvg'}" @click="setActorSort('scoreAvg')" class="chip !text-[.68rem]"><!--pnid:8KxI8gd0VeVfoixURlG7cU-->平均分{{ actorSort==='scoreAvg'?(actorDir==='asc'?'↑':'↓'):'' }}</button>
-          <button data-page-node-id="oh3nLm5vQ0Eisd6Jw8Mbz1" :class="{on:actorSort==='overall'}" @click="setActorSort('overall')" class="chip !text-[.68rem]"><!--pnid:VZElQZv9oR5xHV16cVnruQ-->综合分{{ actorSort==='overall'?(actorDir==='asc'?'↑':'↓'):'' }}</button>
-        </div>
-      </div>
-      <div data-page-node-id="bGJRx8BLop6JIWYYf2HXwu" class="space-y-1.5">
-        <div data-page-node-id="nMMz7Y7lCTcQdCuRDtnWfs" :key="a.name" @click="openActorProfile(a.name)" class="flex items-center gap-2 text-sm cursor-pointer hover:opacity-70" v-for="(a,i) in yearSummary.topActors">
-          <span data-page-node-id="EtXt9Ff4rvugD7q4nVk7Po" :style="{background:i===0?'var(--accent)':'var(--muted)'}" class="w-6 h-6 rounded-full flex items-center justify-center text-xs text-white"><!--pnid:f26dHqr4TkE3xCX4MOHMtZ-->{{ i+1 }}</span>
-          <img data-page-node-id="nfUvGHSUQHf0Xuc2IDm7oZ" :src="actorAvatars[a.name]" class="avatar w-6 h-6" v-if="actorAvatars[a.name]">
-          <span data-page-node-id="vvizaGSg8VNclBjn1MysjR" class="avatar-ph w-6 h-6 rounded-md text-[.65rem]" v-else><!--pnid:bQUrfmtGz5BuQJiKjhQF1U-->{{ a.name.slice(0,1) }}</span>
-          <span data-page-node-id="qsnPThExIn4xvCJXcfqcKt" class="font-medium flex-1"><!--pnid:3plYiu1KjKYjfaKh2cg8jz-->{{ a.name }}</span>
-          <span data-page-node-id="VpBSWVuv7byf8tqPGWa56J" :title="'综合分 '+a.overall.toFixed(2)" class="wenkai text-sm" style="color:var(--accent); opacity:.85"><!--pnid:Qdzow8blFwkPGstRaJVJrq-->{{ a.tier }}</span>
-          <span data-page-node-id="ofBduGnxg9G8gv6ndAvNes" class="text-xs muted"><!--pnid:pF0fsQmQKt6WWxb2nwjfKf-->{{ a.count }} 场</span>
-        </div>
-        <div data-page-node-id="2iJPmdhZAxGozBBl8edJy6" class="text-xs muted" v-if="!yearSummary.topActors.length"><!--pnid:6AZ2obuHrX4aAeDIWZCoOi-->暂无演员数据</div>
-      </div>
-      <div data-page-node-id="kfBtYShvecHBWqVbLnsOam" class="mt-2 pt-2 border-t text-xs" v-if="yearSummary.bestPartner && yearSummary.topActors.length" style="border-color:var(--border)"><!--pnid:m37eLyhgFs1eXhAaT0qKbC-->
-        年度最佳搭档：<b data-page-node-id="29VSkBqGfjVL46sfH7XCGT"><!--pnid:qVsAF85cxDziytHKKsFwWd-->{{ yearSummary.topActors[0].name }}</b><!--pnid:RgqQiZUI7spNT9DT7PzGJc--> × {{ yearSummary.bestPartner.name }} · 同台 {{ yearSummary.bestPartner.count }} 次
-      </div>
-      <div data-page-node-id="wVTWZWrObt1rxBsTHdVcUZ" class="mt-3 pt-3 border-t" style="border-color:var(--border)">
-        <div data-page-node-id="ZIjjN7U7uSTc36CpfvWJAV" class="text-xs muted mb-1.5"><!--pnid:PJOocfEAP8O0eA0IpAs01c-->特别鸣谢（其余 {{ yearSummary.restActors.length }} 位）</div>
-        <div data-page-node-id="RH6sYnunOXDSC6yJckgtnW" class="flex flex-wrap gap-1"><span data-page-node-id="gxuo4KsBbbjFpYZZHNO7Vq" :key="a" class="chip !cursor-default !text-[.7rem]" v-for="a in yearSummary.restActors"><!--pnid:fKgiZqpcPp050XAMjVFEGd-->{{ a }}</span>
-          <span data-page-node-id="582MFVetbYEdRg5YcfB64o" class="text-xs muted" v-if="!yearSummary.restActors.length"><!--pnid:edZVJ8DDksSBP1fu94eSIP-->无</span></div>
-      </div>
-    </div>
-    <div data-page-node-id="2ODrvELUjLh8NzBzlkDhgp" class="card p-4" style="box-shadow:none; background:var(--surface)">
-      <div data-page-node-id="n0qkztgbvDIXpNZeyg6FSy" class="flex items-center justify-between flex-wrap gap-2 mb-2">
-        <div data-page-node-id="taPB67y8mbmxtTTj10FeTv" class="text-sm font-bold serif"><!--pnid:gSm361jr67OBVm2jcpOLhk-->最常合作剧团 TOP 5</div>
-        <div data-page-node-id="1cSp5CUX6HecMzsm7nqwdm" class="flex flex-wrap gap-1.5">
-          <button data-page-node-id="Ka62HjaHWZ3lgohALeEcFJ" :class="{on:troupeSort==='count'}" @click="setTroupeSort('count')" class="chip !text-[.68rem]"><!--pnid:9sugT9a0djwhZiPnjYbQPx-->次数</button>
-          <button data-page-node-id="WIfgPNOKtOFDVOSiSnwR1k" :class="{on:troupeSort==='cost'}" @click="setTroupeSort('cost')" class="chip !text-[.68rem]"><!--pnid:WoO0nJ7o0WiJqaBKR2xmGy-->花费</button>
-          <button data-page-node-id="bSi2wOfPNsgSvirthNtVJJ" :class="{on:troupeSort==='scoreSum'}" @click="setTroupeSort('scoreSum')" class="chip !text-[.68rem]"><!--pnid:SzuwbcDkxizH7g4aKRWEPn-->总分</button>
-          <button data-page-node-id="EWjeGey28pzosZvieQdDof" :class="{on:troupeSort==='scoreAvg'}" @click="setTroupeSort('scoreAvg')" class="chip !text-[.68rem]"><!--pnid:i7BXWpuarguZibCAD1pCGW-->平均分</button>
-        </div>
-      </div>
-      <div data-page-node-id="UuyXkNUJAdWE4haW2KjbNH" class="space-y-1.5">
-        <div data-page-node-id="JPJiHNx9q4jvROnWdjSBIR" :key="a.name" @click="filterByTroupe(a.name)" class="flex items-center gap-2 text-sm cursor-pointer hover:opacity-70" v-for="(a,i) in yearSummary.topTroupes">
-          <span data-page-node-id="ye2cqmFYtRJye8SgnHdYig" :style="{background:i===0?'var(--accent)':'var(--muted)'}" class="w-6 h-6 rounded-full flex items-center justify-center text-xs text-white"><!--pnid:KO4TO7UW2vFWBx5wcdih2M-->{{ i+1 }}</span>
-          <span data-page-node-id="m1kGHAHGu3ttvh8SQ5HR44" class="font-medium flex-1 truncate"><!--pnid:5qqlCjdzMpDiR4WBcVfuXM-->{{ a.name }}</span>
-          <span data-page-node-id="gADMgflAd8QIBCw6XaviC6" class="text-xs muted"><!--pnid:BHl2US0IQfG2y7WYLLojul-->{{ a.count }} 场</span>
-          <span data-page-node-id="pr8mrFtcUkqp8IBwkOYVM9" @click.stop="toggleMoney" class="text-xs accent money"><!--pnid:F2I2QxlrUAbHwOLS2qpWL1-->{{ fmtMoney(a.cost) }}</span>
-        </div>
-        <div data-page-node-id="8EaB8DdsyyOcEW3S9Kbh0P" class="text-xs muted" v-if="!yearSummary.topTroupes.length"><!--pnid:HxFGvyruNaScMU4RvlFUiQ-->暂无剧团数据</div>
-      </div>
-    </div>
-  </div>
 </section>
 
 <!--pnid:bAmWpXtKAEb9azkFOYPmNF--><!-- ==================== 里程碑成就 ==================== -->
