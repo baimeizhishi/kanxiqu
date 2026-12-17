@@ -1385,7 +1385,7 @@ body.rpt-open{overflow:hidden!important}
 .rpt-theater-row em{font-style:normal;font-size:0.80rem;color:var(--muted);flex:none}
 
 /* ===== 最喜欢 / 最失望 ===== */
-.rpt-bw{flex:1;min-height:0;display:grid;grid-template-columns:1fr 1fr;gap:clamp(.8rem,2vw,1.5rem);align-items:stretch;padding:.2rem 0 .5rem}
+.rpt-bw{flex:none;min-height:auto;display:grid;grid-template-columns:1fr 1fr;gap:clamp(.8rem,2vw,1.5rem);align-items:start;padding:.2rem 0 .5rem}
 .rpt-bw-col{position:relative;display:flex;flex-direction:column;min-height:0;min-width:0}
 .rpt-bw-head{display:flex;align-items:center;gap:.55rem;margin-bottom:.55rem}
 .rpt-bw-seal{width:34px;height:34px;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;border-radius:var(--r)!important;font-size:1.24rem;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3)!important;transform:rotate(-3deg)}
@@ -1393,7 +1393,7 @@ body.rpt-open{overflow:hidden!important}
 .rpt-bw-head b{display:block;font-size:1.12rem;letter-spacing:.12em;font-weight:400;line-height:1.2}
 .rpt-bw-head em{display:block;font-style:normal;font-size:0.80rem;color:var(--muted);letter-spacing:.06em;margin-top:.12rem}
 .rpt-bw-head .rpt-mini-btn{margin-left:auto}
-.rpt-bw-list{flex:1;min-height:0;display:flex;flex-direction:column;gap:.5rem;overflow-y:auto;padding-right:.15rem}
+.rpt-bw-list{flex:none;min-height:auto;display:flex;flex-direction:column;gap:.5rem;overflow:visible;padding-right:.15rem}
 .rpt-bw-card{position:relative;flex:none;min-height:0;overflow:hidden;display:flex;gap:clamp(.7rem,1.5vw,1.1rem);align-items:center;padding:clamp(.55rem,1.2vw,.85rem) clamp(.7rem,1.4vw,1rem) 1.9rem;background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 10%,var(--surface)),var(--surface) 72%);border:1px solid var(--line)!important;border-radius:var(--r)!important;cursor:default}
 .rpt-bw-list .rpt-bw-poster{width:clamp(5rem,9vw,7rem);height:clamp(6.8rem,12.5vw,9.4rem)}
 .rpt-bw-list .rpt-bw-info h3{font-size:clamp(1.1rem,2vw,1.5rem)}
@@ -1703,8 +1703,8 @@ body.rpt-open{overflow:hidden!important}
   .rpt-fl{flex-direction:column;gap:.8rem;overflow-y:auto;align-items:center;justify-content:flex-start;padding:.4rem 0}
   .rpt-ticket{width:min(100%,360px);height:430px;min-height:0;flex:none}
   .rpt-fl-mid{display:none}
-  .rpt-bw{grid-template-columns:1fr;align-items:start;overflow-y:auto}
-  .rpt-bw-card{min-height:180px;flex:none}
+  .rpt-bw{grid-template-columns:1fr;align-items:start;overflow:visible}
+  .rpt-bw-card{min-height:0;flex:none}
   .rpt-actor{grid-template-columns:1fr;align-items:start;align-content:start;grid-auto-rows:max-content;overflow-y:auto}
   .rpt-actor-card{min-height:0;height:auto;max-height:none;align-self:start;width:100%;padding-bottom:1rem}
   .rpt-actor-actions{position:static;align-self:flex-start;margin-top:.45rem}
@@ -1753,6 +1753,14 @@ body.rpt-open{overflow:hidden!important}
 .rpt-pick-row.selected .rpt-pick-main b{color:var(--accent)}
 .rpt-modal-foot{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-top:.55rem;padding-top:.5rem;font-size:0.94rem;color:var(--muted)}
 .rpt-modal-foot .rpt-btn{padding:.35rem 1rem;font-size:0.94rem}
+
+/* ===== v26.12.15 补改：桌面两侧翻页按钮（半透明，移动端隐藏） ===== */
+.rpt-nav{position:absolute;top:50%;z-index:16;transform:translateY(-50%);width:clamp(40px,3.6vw,54px);height:clamp(64px,7vw,92px);display:flex;align-items:center;justify-content:center;background:rgba(20,20,24,.42);color:rgba(244,239,228,.55);border:1px solid rgba(244,239,228,.12)!important;border-radius:var(--r)!important;opacity:.6;cursor:pointer;backdrop-filter:blur(4px);transition:opacity .22s,background-color .22s,color .22s}
+.rpt-nav svg{width:clamp(20px,2vw,28px);height:clamp(20px,2vw,28px)}
+.rpt-nav:hover{opacity:1;color:#e0bf7c;background:rgba(40,40,46,.66)}
+.rpt-nav.prev{left:clamp(.25rem,1.5vw,1.3rem)}
+.rpt-nav.next{right:clamp(.25rem,1.5vw,1.3rem)}
+@media(max-width:820px){.rpt-nav{display:none!important}}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#C91F37">
@@ -4492,6 +4500,12 @@ body.rpt-open{overflow:hidden!important}
           </section>
         </Transition>
       </div>
+      <button class="rpt-nav prev" v-if="!isFirst && pageDef.id!=='cover'" @click.stop="prev" aria-label="上一页" title="上一页">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M15 5l-7 7 7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
+      <button class="rpt-nav next" v-if="!isLast && pageDef.id!=='cover'" @click.stop="next" aria-label="下一页" title="下一页">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M9 5l7 7-7 7" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      </button>
     </main>
 
     <!-- 底部导航（圆点；左右翻页支持键盘 / 拖拽 / 滑动 / 滚轮） -->
@@ -4749,6 +4763,8 @@ const CHANGELOG = [
       {k:'优化', t:'之最页多选至三场时自动缩小卡片，确保完整显示；每张卡片加入轻微整卡鼠标视差。'},
       {k:'优化', t:'关闭年报的鼠标滚轮翻页，保留移动端左右滑动翻页。'},
       {k:'修复', t:'取消年报右上角关闭按钮的动画并进一步提高层级，避免点击被动画遮挡。'},
+      {k:'修复', t:'之最页左右各选满三场时，卡片不再被内部滚动区裁切，桌面与移动端均可完整显示。'},
+      {k:'优化', t:'电脑端重新加回两侧翻页按钮，采用半透明样式，移动端继续用左右滑动翻页。'},
     ]},
   ]},
   { ver:'v26.12.14', date:'2026-12-17 10:10', title:'年报分享压缩、之最多选、导出全页', groups:[
