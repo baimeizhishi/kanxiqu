@@ -1761,6 +1761,9 @@ body.rpt-open{overflow:hidden!important}
 .rpt-nav.prev{left:clamp(.25rem,1.5vw,1.3rem)}
 .rpt-nav.next{right:clamp(.25rem,1.5vw,1.3rem)}
 @media(max-width:820px){.rpt-nav{display:none!important}}
+/* 关闭按钮：抵消全局 button:active 的 scale(.965) 缩放漂移，按下的每一帧都保持垂直居中定位 */
+.rpt-root .rpt-close,.rpt-root .rpt-close:active,.rpt-root .rpt-close:hover,.rpt-root .rpt-close:focus{transform:translateY(-50%)!important;transition:none!important;animation:none!important}
+.rpt-root .rpt-close svg,.rpt-root .rpt-close:active svg{transform:none!important;transition:none!important;animation:none!important}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#C91F37">
@@ -4765,6 +4768,7 @@ const CHANGELOG = [
       {k:'修复', t:'取消年报右上角关闭按钮的动画并进一步提高层级，避免点击被动画遮挡。'},
       {k:'修复', t:'之最页左右各选满三场时，卡片不再被内部滚动区裁切，桌面与移动端均可完整显示。'},
       {k:'优化', t:'电脑端重新加回两侧翻页按钮，采用半透明样式，移动端继续用左右滑动翻页。'},
+      {k:'修复', t:'关闭按钮按下时不再因全局按钮缩放样式产生位移漂移，点击位置保持稳定。'},
     ]},
   ]},
   { ver:'v26.12.14', date:'2026-12-17 10:10', title:'年报分享压缩、之最多选、导出全页', groups:[
