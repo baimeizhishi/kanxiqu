@@ -1764,6 +1764,9 @@ body.rpt-open{overflow:hidden!important}
 /* 关闭按钮：抵消全局 button:active 的 scale(.965) 缩放漂移，按下的每一帧都保持垂直居中定位 */
 .rpt-root .rpt-close,.rpt-root .rpt-close:active,.rpt-root .rpt-close:hover,.rpt-root .rpt-close:focus{transform:translateY(-50%)!important;transition:none!important;animation:none!important}
 .rpt-root .rpt-close svg,.rpt-root .rpt-close:active svg{transform:none!important;transition:none!important;animation:none!important}
+/* 翻页按钮：取消点击/悬停动画，抵消全局 button:active 的 scale 缩放，避免按下跳位导致点击无反应 */
+.rpt-root .rpt-nav,.rpt-root .rpt-nav:active,.rpt-root .rpt-nav:hover,.rpt-root .rpt-nav:focus{transform:translateY(-50%)!important;transition:none!important;animation:none!important}
+.rpt-root .rpt-nav svg,.rpt-root .rpt-nav:active svg{transform:none!important;transition:none!important;animation:none!important}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#C91F37">
@@ -4515,7 +4518,7 @@ body.rpt-open{overflow:hidden!important}
     <footer class="rpt-bottom">
       <div class="rpt-pager">
         <div class="rpt-dots">
-          <button class="rpt-dot" v-for="(p,i) in PAGES" :key="'dot'+p.id" :class="{on:i===page}" @click="jump(i)" :aria-label="p.label"><span>{{ p.label }}</span></button>
+          <button class="rpt-dot" v-for="(p,i) in activePages" :key="'dot'+p.id" :class="{on:i===page}" @click="jump(i)" :aria-label="p.label"><span>{{ p.label }}</span></button>
         </div>
       </div>
     </footer>
@@ -4769,6 +4772,8 @@ const CHANGELOG = [
       {k:'修复', t:'之最页左右各选满三场时，卡片不再被内部滚动区裁切，桌面与移动端均可完整显示。'},
       {k:'优化', t:'电脑端重新加回两侧翻页按钮，采用半透明样式，移动端继续用左右滑动翻页。'},
       {k:'修复', t:'关闭按钮按下时不再因全局按钮缩放样式产生位移漂移，点击位置保持稳定。'},
+      {k:'修复', t:'只读分享快照不再显示「分享」这一页，访客看到的最后一页为年度报告正文。'},
+      {k:'修复', t:'两侧翻页按钮取消点击与悬停动画，避免全局按钮缩放导致按下跳位、点击无反应。'},
     ]},
   ]},
   { ver:'v26.12.14', date:'2026-12-17 10:10', title:'年报分享压缩、之最多选、导出全页', groups:[
@@ -10641,9 +10646,10 @@ const AnnualReport = {
       if (/^\d{4}$/.test(String(this.year))) ys.add(String(this.year));
       return [...ys].sort((a, b) => b.localeCompare(a));
     },
-    pageDef() { return this.PAGES[this.page] || this.PAGES[0]; },
+    activePages() { return this.readOnly ? this.PAGES.filter(p => p.id !== 'share') : this.PAGES; },
+    pageDef() { return this.activePages[this.page] || this.activePages[0]; },
     isFirst() { return this.page === 0; },
-    isLast() { return this.page === this.PAGES.length - 1; },
+    isLast() { return this.page === this.activePages.length - 1; },
     themeStyle() {
       if (!this.snap || !this.snap.theme) return {};
       const th = this.snap.theme, o = {};
@@ -10856,7 +10862,7 @@ const AnnualReport = {
     },
     /* ---------- 翻页与导航 ---------- */
     go(n) {
-      const i = Math.max(0, Math.min(this.PAGES.length - 1, n));
+      const i = Math.max(0, Math.min(this.activePages.length - 1, n));
       if (i === this.page) return;
       this.dir = i > this.page ? 1 : -1;
       this.page = i;
@@ -11825,7 +11831,7 @@ const AnnualReport = {
         } else if (e.key === 'ArrowLeft' || e.key === 'ArrowUp' || e.key === 'PageUp') {
           if (e.cancelable) e.preventDefault(); this.prev();
         } else if (e.key === 'Home') { this.jump(0); }
-        else if (e.key === 'End') { this.jump(this.PAGES.length - 1); }
+        else if (e.key === 'End') { this.jump(this.activePages.length - 1); }
       };
       window.addEventListener('keydown', this._onKey);
     },
