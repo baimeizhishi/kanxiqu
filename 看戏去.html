@@ -8,7 +8,7 @@
 <script data-page-node-id="8fQtfNeg3GGkdziHacpx23" data-pnid-children="uFqzGalrCrtd9aDMNT18zp">
 /* 构建版本自检：版本变化时以新参数重载一次，绕开浏览器对旧 HTML 的缓存 */
 (function(){
-  var V='v26.12.13';
+  var V='v26.12.14';
   try{
     var u=new URL(location.href);
     if(!u.searchParams.has('__v')){
@@ -1393,7 +1393,15 @@ body.rpt-open{overflow:hidden!important}
 .rpt-bw-head b{display:block;font-size:1.12rem;letter-spacing:.12em;font-weight:400;line-height:1.2}
 .rpt-bw-head em{display:block;font-style:normal;font-size:0.80rem;color:var(--muted);letter-spacing:.06em;margin-top:.12rem}
 .rpt-bw-head .rpt-mini-btn{margin-left:auto}
-.rpt-bw-card{position:relative;flex:1;min-height:0;overflow:hidden;display:flex;gap:clamp(.7rem,1.5vw,1.1rem);align-items:center;padding:clamp(.85rem,1.8vw,1.35rem) clamp(.85rem,1.8vw,1.35rem) clamp(1.4rem,3vw,2rem);background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 10%,var(--surface)),var(--surface) 72%);border:1px solid var(--line)!important;border-radius:var(--r)!important;cursor:default}
+.rpt-bw-list{flex:1;min-height:0;display:flex;flex-direction:column;gap:.5rem;overflow-y:auto;padding-right:.15rem}
+.rpt-bw-card{position:relative;flex:none;min-height:0;overflow:hidden;display:flex;gap:clamp(.7rem,1.5vw,1.1rem);align-items:center;padding:clamp(.55rem,1.2vw,.85rem) clamp(.7rem,1.4vw,1rem) 1.9rem;background:linear-gradient(150deg,color-mix(in srgb,var(--accent) 10%,var(--surface)),var(--surface) 72%);border:1px solid var(--line)!important;border-radius:var(--r)!important;cursor:default}
+.rpt-bw-list .rpt-bw-poster{width:clamp(5rem,9vw,7rem);height:clamp(6.8rem,12.5vw,9.4rem)}
+.rpt-bw-list .rpt-bw-info h3{font-size:clamp(1.1rem,2vw,1.5rem)}
+.rpt-bw-list .rpt-bw-card:only-child{padding:clamp(.85rem,1.8vw,1.35rem) clamp(.85rem,1.8vw,1.35rem) clamp(1.4rem,3vw,2rem)}
+.rpt-bw-list .rpt-bw-card:only-child .rpt-bw-poster{width:clamp(7rem,14vw,10.5rem);height:clamp(9.4rem,19vw,14.2rem)}
+.rpt-bw-list .rpt-bw-card:only-child .rpt-bw-info h3{font-size:clamp(1.53rem,2.83vw,2.24rem)}
+.rpt-bw-del{position:absolute;right:.45rem;top:.35rem;width:1.3rem;height:1.3rem;font-size:1rem;line-height:1;color:var(--muted);opacity:.5;background:transparent;border:0!important;border-radius:var(--r)!important;cursor:pointer}
+.rpt-bw-del:hover{color:var(--accent);opacity:1}
 .rpt-bw-col:nth-child(2) .rpt-bw-card{background:linear-gradient(150deg,color-mix(in srgb,var(--text) 6%,var(--surface)),var(--surface) 72%)}
 .rpt-bw-poster{width:clamp(7rem,14vw,10.5rem);height:clamp(9.4rem,19vw,14.2rem);flex:none;overflow:hidden;display:flex;align-items:center;justify-content:center;background:transparent;border:0!important;border-radius:var(--r)!important;box-shadow:none!important}
 .rpt-bw-img{display:block;width:100%;height:100%;object-fit:contain}
@@ -1409,7 +1417,7 @@ body.rpt-open{overflow:hidden!important}
 .rpt-bw-rating em{font-style:normal;font-size:0.80rem;color:var(--muted)}
 .rpt-bw-brief{margin-top:.55rem!important;font-size:0.99rem!important;color:var(--text)!important;opacity:.8;line-height:1.75!important;display:-webkit-box;-webkit-line-clamp:3;-webkit-box-orient:vertical;overflow:hidden}
 .rpt-bw-empty{flex:1;display:flex;align-items:center;justify-content:center;text-align:center;padding:1rem;color:var(--muted);font-size:0.94rem;background:var(--soft);border-radius:var(--r)!important;border:1px dashed var(--line)!important}
-.rpt-bw-foot{position:absolute;left:clamp(.85rem,1.8vw,1.35rem);bottom:.5rem;display:flex;gap:.85rem;align-items:center;z-index:2}
+.rpt-bw-foot{position:static;display:flex;gap:.85rem;align-items:center;flex-wrap:wrap;margin-top:.35rem;padding-left:.15rem}
 .rpt-bw-foot .rpt-linkbtn{font-size:0.80rem;color:var(--muted);text-decoration:none;opacity:.55;letter-spacing:.08em}
 .rpt-bw-foot .rpt-linkbtn:hover{color:var(--accent);opacity:1;text-decoration:underline}
 
@@ -1552,20 +1560,20 @@ body.rpt-open{overflow:hidden!important}
 
 /* ===== 明年想看的戏 ===== */
 .rpt-next{position:relative;flex:1;min-height:0;display:flex;flex-direction:column;gap:.65rem}
-.rpt-lantern{position:absolute;right:2%;top:-.2rem;width:54px;display:flex;flex-direction:column;align-items:center;opacity:.8;pointer-events:none;transform-origin:top center;animation:rptSway 4.5s ease-in-out infinite}
+.rpt-lantern{position:absolute;right:2%;top:-.2rem;width:54px;display:flex;flex-direction:column;align-items:center;opacity:.55;pointer-events:none;transform-origin:top center;animation:rptSway 12s ease-in-out infinite}
 .rpt-lantern i{width:1px;height:26px;background:var(--accent);opacity:.6}
 .rpt-lantern span{width:42px;height:52px;display:flex;align-items:center;justify-content:center;background:var(--accent);color:#fff;border-radius:42% 42% 46% 46%!important;font-size:1.24rem;box-shadow:inset 0 0 0 2px rgba(255,255,255,.26)!important}
-@keyframes rptSway{0%,100%{transform:rotate(-4deg)}50%{transform:rotate(4deg)}}
+@keyframes rptSway{0%,100%{transform:rotate(-1.5deg)}50%{transform:rotate(1.5deg)}}
 .rpt-next-tags{display:flex;flex-wrap:wrap;gap:.6rem .65rem;padding:.6rem .2rem .2rem;align-items:flex-start}
 .rpt-next-tag{position:relative;display:flex;flex-direction:column;align-items:center;padding-top:15px;transition:transform .25s var(--ease)}
 .rpt-tag-string{position:absolute;top:-16px;left:50%;width:1px;height:31px;background:linear-gradient(180deg,transparent,var(--accent));opacity:.55;pointer-events:none}
-.rpt-next-tag .rpt-tag-paper{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:.35rem;padding:.42rem .72rem .42rem .62rem;background:linear-gradient(160deg,var(--surface),var(--soft));border:1px solid var(--line)!important;border-radius:var(--r)!important;font-size:0.97rem;letter-spacing:.05em;line-height:1.45;max-width:14rem;transform-origin:top center;animation:rptTagIn .45s var(--ease) both}
-.rpt-next-tag:nth-child(2n) .rpt-tag-paper{animation-delay:.06s}
-.rpt-next-tag:nth-child(3n) .rpt-tag-paper{animation-delay:.12s}
+.rpt-next-tag .rpt-tag-paper{position:relative;overflow:hidden;display:inline-flex;align-items:center;gap:.35rem;padding:.42rem .72rem .42rem .62rem;background:linear-gradient(160deg,var(--surface),var(--soft));border:1px solid var(--line)!important;border-radius:var(--r)!important;font-size:0.97rem;letter-spacing:.05em;line-height:1.45;max-width:14rem;transform-origin:top center;animation:rptTagIn .25s var(--ease) both}
+.rpt-next-tag:nth-child(2n) .rpt-tag-paper{animation-delay:.03s}
+.rpt-next-tag:nth-child(3n) .rpt-tag-paper{animation-delay:.06s}
 .rpt-next-tag:hover .rpt-tag-paper{border-color:var(--accent)!important}
 .rpt-next-tag .rpt-x{position:absolute;right:-.35rem;top:12px;width:1.05rem;height:1.05rem;font-size:0.94rem;background:var(--surface);opacity:0;transition:opacity .2s}
 .rpt-next-tag:hover .rpt-x{opacity:1}
-@keyframes rptTagIn{from{opacity:0;transform:translateY(-8px) rotate(-3deg)}to{opacity:1;transform:none}}
+@keyframes rptTagIn{from{opacity:.25;transform:translateY(-3px)}to{opacity:1;transform:none}}
 .rpt-next-sug{display:flex;align-items:center;flex-wrap:wrap;gap:.35rem;margin-top:auto;padding-top:.3rem}
 .rpt-sug-chip{font-size:0.85rem;padding:.24rem .6rem;background:var(--soft);color:var(--text);border-radius:var(--r)!important;cursor:pointer;transition:background-color .2s,color .2s,transform .18s var(--ease)}
 .rpt-sug-chip:hover{background:var(--accent-soft);color:var(--accent);transform:translateY(-1px)}
@@ -1727,6 +1735,12 @@ body.rpt-open{overflow:hidden!important}
 .rpt-state .rpt-btn:hover{background:rgba(255,255,255,.18)}
 
 /* ===== v26.12.11 整体字号放大（移动端清晰、桌面端正常） ===== */
+
+/* ===== v26.12.14 之最多选 / 分享压缩 ===== */
+.rpt-pick-row.selected{background:var(--accent-soft)!important;color:var(--accent)}
+.rpt-pick-row.selected .rpt-pick-main b{color:var(--accent)}
+.rpt-modal-foot{display:flex;align-items:center;justify-content:space-between;gap:.8rem;margin-top:.55rem;padding-top:.5rem;font-size:0.94rem;color:var(--muted)}
+.rpt-modal-foot .rpt-btn{padding:.35rem 1rem;font-size:0.94rem}
 </style>
 <link rel="manifest" href="manifest.json">
 <meta name="theme-color" content="#C91F37">
@@ -2246,21 +2260,6 @@ body.rpt-open{overflow:hidden!important}
         <button @click="statCustomOpen=false" class="btn-ghost px-3 py-1.5 text-sm stat-btn">取消</button>
       </div>
       <div class="text-[.68rem] muted mt-2">按起止年份筛选统计页的全部排行与图表（含首尾年份）</div>
-    </div>
-  </div>
-  <div class="annual-entry mb-4">
-    <div class="ae-orn" aria-hidden="true">
-      <svg viewBox="0 0 120 60" fill="none" stroke="currentColor" stroke-width="1.2"><path d="M2 52c18-2 28-10 36-22 5-8 4-16 1-24 8 6 12 16 8 27-3 9-11 15-22 19"/><path d="M31 37c5-7 12-10 21-9-5 5-12 8-21 9"/><path d="M24 45c3-8 8-13 16-15-3 7-8 12-16 15"/><circle cx="100" cy="16" r="3" fill="currentColor" stroke="none"/><path d="M84 22c8-6 16-6 24-1"/></svg>
-    </div>
-    <div class="ae-copy">
-      <div class="ae-kicker">ANNUAL REPORT · {{ reportEntryYear }}</div>
-      <div class="ae-title serif">{{ reportEntryYear }} 年度看戏报告</div>
-      <div class="ae-sub">把这一年的锣鼓与灯火，装订成册</div>
-    </div>
-    <div class="ae-actions">
-      <button @click="openAnnualReport()" class="btn-accent ae-go">翻开年度报告
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><path d="M5 12h14M13 6l6 6-6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      </button>
     </div>
   </div>
   <div data-page-node-id="pFEtYUeJS7Z1ACZGIMm4Xo" class="grid grid-cols-2 lg:grid-cols-4 gap-3 mb-4">
@@ -4280,58 +4279,64 @@ body.rpt-open{overflow:hidden!important}
             <template v-else-if="pageDef.id==='bestworst'">
               <div class="rpt-phead">
                 <span class="rpt-pnum">肆</span>
-                <div><h2>最喜欢的一场 · 最失望的一场</h2></div>
+                <div><h2>最喜欢的演出 · 最失望的演出</h2><p>左右各可留下最多三场</p></div>
                 <span class="rpt-pmark">之最</span>
               </div>
               <div class="rpt-bw">
                 <div class="rpt-bw-col">
-                  <div class="rpt-bw-card" v-if="bundle.bestShow">
-                    <div class="rpt-bw-poster">
-                      <img v-if="bundle.bestShow.poster" :src="bundle.bestShow.poster" :alt="bundle.bestShow.name" class="rpt-bw-img">
-                      <span v-else class="rpt-bw-fallback">喜</span>
-                    </div>
-                    <div class="rpt-bw-info">
-                      <h3>{{ bundle.bestShow.name }}</h3>
-                      <p class="rpt-bw-when">{{ fmtDate(bundle.bestShow.date) }}</p>
-                      <p class="rpt-bw-where">{{ placeOf(bundle.bestShow) || '—' }}</p>
-                      <div class="rpt-bw-genres" v-if="bundle.bestShow.genres.length"><span v-for="g in bundle.bestShow.genres" :key="'bg'+g">{{ g }}</span></div>
-                      <div class="rpt-bw-rating">
-                        <span>来凿了指数</span>
-                        <star-rate v-if="bundle.bestShow.rating" :size="18" :value="bundle.bestShow.rating" readonly></star-rate>
-                        <em v-else>未评分</em>
+                  <div class="rpt-bw-list">
+                    <div class="rpt-bw-card" v-for="(s, si) in bestList" :key="'bwbest'+si">
+                      <div class="rpt-bw-poster">
+                        <img v-if="s.poster" :src="s.poster" :alt="s.name" class="rpt-bw-img">
+                        <span v-else class="rpt-bw-fallback">喜</span>
                       </div>
-                      <p class="rpt-bw-brief" v-if="bundle.bestShow.brief">「{{ bundle.bestShow.brief }}」</p>
+                      <div class="rpt-bw-info">
+                        <h3>{{ s.name }}</h3>
+                        <p class="rpt-bw-when">{{ fmtDate(s.date) }}</p>
+                        <p class="rpt-bw-where">{{ placeOf(s) || '—' }}</p>
+                        <div class="rpt-bw-genres" v-if="s.genres && s.genres.length"><span v-for="g in s.genres" :key="'bg'+si+g">{{ g }}</span></div>
+                        <div class="rpt-bw-rating">
+                          <span>来凿了指数</span>
+                          <star-rate v-if="s.rating" :size="18" :value="s.rating" readonly></star-rate>
+                          <em v-else>未评分</em>
+                        </div>
+                        <p class="rpt-bw-brief" v-if="s.brief">「{{ s.brief }}」</p>
+                      </div>
+                      <button v-if="!readOnly && !bundle.bestIsAuto" class="rpt-bw-del" @click="removePick('best', s.id)" aria-label="移除">×</button>
                     </div>
+                    <div class="rpt-bw-empty" v-if="!bestList.length">这一年还没有评分的演出，先在观演记录里打个分吧。</div>
                   </div>
-                  <div class="rpt-bw-empty" v-else>这一年还没有评分的演出，先在观演记录里打个分吧。</div>
-                  <div class="rpt-bw-foot" v-if="!readOnly && bundle.bestShow">
-                    <button class="rpt-linkbtn" @click="openPicker('best')">更换</button>
-                    <button v-if="!bundle.bestIsAuto" class="rpt-linkbtn" @click="rep.showBest=''">恢复默认</button>
+                  <div class="rpt-bw-foot" v-if="!readOnly">
+                    <button class="rpt-linkbtn" @click="openPicker('best')">更换 / 添加（最多 3 场）</button>
+                    <button v-if="!bundle.bestIsAuto" class="rpt-linkbtn" @click="resetPicks('best')">恢复默认</button>
                   </div>
                 </div>
                 <div class="rpt-bw-col">
-                  <div class="rpt-bw-card" v-if="bundle.worstShow">
-                    <div class="rpt-bw-poster">
-                      <img v-if="bundle.worstShow.poster" :src="bundle.worstShow.poster" :alt="bundle.worstShow.name" class="rpt-bw-img">
-                      <span v-else class="rpt-bw-fallback">憾</span>
-                    </div>
-                    <div class="rpt-bw-info">
-                      <h3>{{ bundle.worstShow.name }}</h3>
-                      <p class="rpt-bw-when">{{ fmtDate(bundle.worstShow.date) }}</p>
-                      <p class="rpt-bw-where">{{ placeOf(bundle.worstShow) || '—' }}</p>
-                      <div class="rpt-bw-genres" v-if="bundle.worstShow.genres.length"><span v-for="g in bundle.worstShow.genres" :key="'wg'+g">{{ g }}</span></div>
-                      <div class="rpt-bw-rating">
-                        <span>来凿了指数</span>
-                        <star-rate v-if="bundle.worstShow.rating" :size="18" :value="bundle.worstShow.rating" readonly></star-rate>
-                        <em v-else>未评分</em>
+                  <div class="rpt-bw-list">
+                    <div class="rpt-bw-card" v-for="(s, si) in worstList" :key="'bwworst'+si">
+                      <div class="rpt-bw-poster">
+                        <img v-if="s.poster" :src="s.poster" :alt="s.name" class="rpt-bw-img">
+                        <span v-else class="rpt-bw-fallback">憾</span>
                       </div>
-                      <p class="rpt-bw-brief" v-if="bundle.worstShow.brief">「{{ bundle.worstShow.brief }}」</p>
+                      <div class="rpt-bw-info">
+                        <h3>{{ s.name }}</h3>
+                        <p class="rpt-bw-when">{{ fmtDate(s.date) }}</p>
+                        <p class="rpt-bw-where">{{ placeOf(s) || '—' }}</p>
+                        <div class="rpt-bw-genres" v-if="s.genres && s.genres.length"><span v-for="g in s.genres" :key="'wg'+si+g">{{ g }}</span></div>
+                        <div class="rpt-bw-rating">
+                          <span>来凿了指数</span>
+                          <star-rate v-if="s.rating" :size="18" :value="s.rating" readonly></star-rate>
+                          <em v-else>未评分</em>
+                        </div>
+                        <p class="rpt-bw-brief" v-if="s.brief">「{{ s.brief }}」</p>
+                      </div>
+                      <button v-if="!readOnly && !bundle.worstIsAuto" class="rpt-bw-del" @click="removePick('worst', s.id)" aria-label="移除">×</button>
                     </div>
+                    <div class="rpt-bw-empty" v-if="!worstList.length">这一年只有一场评分演出，或还没有评分记录。</div>
                   </div>
-                  <div class="rpt-bw-empty" v-else>这一年只有一场评分演出，或还没有评分记录。</div>
-                  <div class="rpt-bw-foot" v-if="!readOnly && bundle.worstShow">
-                    <button class="rpt-linkbtn" @click="openPicker('worst')">更换</button>
-                    <button v-if="!bundle.worstIsAuto" class="rpt-linkbtn" @click="rep.showWorst=''">恢复默认</button>
+                  <div class="rpt-bw-foot" v-if="!readOnly">
+                    <button class="rpt-linkbtn" @click="openPicker('worst')">更换 / 添加（最多 3 场）</button>
+                    <button v-if="!bundle.worstIsAuto" class="rpt-linkbtn" @click="resetPicks('worst')">恢复默认</button>
                   </div>
                 </div>
               </div>
@@ -4597,19 +4602,23 @@ body.rpt-open{overflow:hidden!important}
 
     <!-- 选择弹窗 -->
     <Transition name="modal">
-      <div class="rpt-modal-mask" v-if="picker" @click.self="picker=''">
+      <div class="rpt-modal-mask" v-if="picker" @click.self="closePicker()">
         <div class="rpt-modal">
           <div class="rpt-modal-head">
-            <h4>{{ picker==='best' ? '选择最喜欢的一场' : (picker==='worst' ? '选择最失望的一场' : '选择最想推荐的演员') }}</h4>
-            <button class="rpt-x" @click="picker=''" aria-label="关闭">×</button>
+            <h4>{{ picker==='best' ? '选择最喜欢的演出（最多 3 场）' : (picker==='worst' ? '选择最失望的演出（最多 3 场）' : '选择最想推荐的演员') }}</h4>
+            <button class="rpt-x" @click="closePicker()" aria-label="关闭">×</button>
           </div>
           <input class="rpt-input" v-model.trim="pickerQuery" :placeholder="picker==='actor' ? '搜索演员' : '搜索剧目'">
           <div class="rpt-modal-list" v-if="picker!=='actor'">
-            <button class="rpt-pick-row" v-for="s in pickerShows" :key="'ps'+s.id" @click="chooseShow(s.id)">
+            <button class="rpt-pick-row" v-for="s in pickerShows" :key="'ps'+s.id" :class="{selected: pickerDraft.map(String).includes(String(s.id))}" @click="chooseShow(s.id)">
               <span class="rpt-pick-main"><b>{{ s.name }}</b><em>{{ fmtDate(s.date) }} · {{ placeOf(s) || '—' }}</em></span>
-              <span class="rpt-pick-rate">{{ s.rating ? s.rating + ' 分' : '未评分' }}</span>
+              <span class="rpt-pick-rate">{{ pickerDraft.map(String).includes(String(s.id)) ? ('已选 ' + (pickerDraft.map(String).indexOf(String(s.id)) + 1)) : (s.rating ? s.rating + ' 分' : '未评分') }}</span>
             </button>
             <div class="rpt-empty-mini" v-if="!pickerShows.length">没有匹配的演出</div>
+          </div>
+          <div class="rpt-modal-foot" v-if="picker!=='actor'">
+            <span>已选 {{ pickerDraft.length }}/3</span>
+            <button class="rpt-btn primary" @click="confirmPicker">完成</button>
           </div>
           <div class="rpt-modal-list" v-else>
             <button class="rpt-pick-row" v-for="a in pickerActors" :key="'pa'+a.name" @click="chooseActor(a.name)">
@@ -4823,8 +4832,18 @@ achA('eggAge3','egg','戏龄三年','首场观演距今满 3 周年',3,'<circle 
 achA('eggRich','egg','一掷千金','单场花费超过 ¥1000',1,'<path d="M4.5 15.5h15c0 2.5-2.5 4-7.5 4s-7.5-1.5-7.5-4z"/><path d="M7 15.5c0-4 2-6.5 5-6.5s5 2.5 5 6.5"/><path d="M18.5 4.5l.9 1.8M20.3 6.3l-1.8.9"/>',c=>{ const r=c.w.find(x=>c.cost(x)>1000); return r?{cur:1,date:c.d(r)}:{cur:0,date:null}; },true),
 ];
 
-const CHANGELOG_VERSION = 'v26.12.13';
+const CHANGELOG_VERSION = 'v26.12.14';
 const CHANGELOG = [
+  { ver:'v26.12.14', date:'2026-12-17 10:10', title:'年报分享压缩、之最多选、导出全页', groups:[
+    { name:'新增', lines:[
+      {k:'新增', t:'年度报告之最页左右两栏各可留下最多三场演出，支持多选、移除与恢复默认；此前填写的内容在版本更新后继续保留。'},
+    ]},
+    { name:'优化', lines:[
+      {k:'优化', t:'生成年报分享链接时自动压缩海报、头像等图片并控制快照体积，避免因图片过大而无法分享。'},
+      {k:'优化', t:'「保存海报」改为导出包含全部页面的长图，图片与填写内容一致；「想看的戏」页面动画减弱。'},
+      {k:'优化', t:'移除统计页底部的年度报告入口。'},
+    ]},
+  ]},
   { ver:'v26.12.13', date:'2026-12-17 08:40', title:'修复评分同步回退', groups:[
     { name:'优化', lines:[
       {k:'优化', t:'修复本地 CSV 自动同步与数据合并时旧数据覆盖新修改的问题：修改「来凿了指数」、演员评分、简评或剧照后，保存与同步都不再回退到修改前的值；合并仅以更新时间更新的一方为准，写盘期间的连续修改会自动补写。'},
@@ -10365,7 +10384,7 @@ const app = createApp({
   beforeUnmount(){ clearInterval(this._lyricTimer); clearInterval(this._clock); clearTimeout(this._csvWriteTimer); clearTimeout(this._tagBlurTimer); clearTimeout(this._remindSyncTimer); clearTimeout(this._remindRetryTimer); if(this._stickyRO) this._stickyRO.disconnect(); document.removeEventListener('click',this.onDocClick); document.removeEventListener('mousedown',this.onDocMouseDown); document.removeEventListener('keydown',this.onDocKeyDown); document.removeEventListener('scroll',this._onAnyScroll,{capture:true}); document.removeEventListener('visibilitychange',this._onRemindVisible); window.removeEventListener('scroll',this._onScroll); window.removeEventListener('resize',this.onViewportResize); window.removeEventListener('popstate',this._onPop); window.removeEventListener('online',this._onRemindOnline); window.removeEventListener('focus',this._onRemindVisible); }
 });
 
-/* ==================== v26.12.13 年度看戏报告组件 ==================== */
+/* ==================== v26.12.14 年度看戏报告组件 ==================== */
 const REPORT_PAGES = [
   { id:'cover', label:'封面' },
   { id:'overview', label:'总览' },
@@ -10382,6 +10401,7 @@ const REPORT_PAGES = [
 const RPT_LYRIC_FALLBACK = ['原来姹紫嫣红开遍，似这般都付与断井颓垣。'];
 const rptNum = v => { const n = Number(v); return Number.isFinite(n) ? n : 0; };
 const rptYearOf = r => String((r && r.date) || '').slice(0, 4);
+const rptIdList = v => (Array.isArray(v) ? v : (v ? [v] : [])).map(x => String(x || '')).filter(Boolean).slice(0, 3);
 const rptArr = (r, key, oldKey) => {
   if (!r) return [];
   if (Array.isArray(r[key])) return r[key].filter(Boolean);
@@ -10492,8 +10512,13 @@ function computeReportBundle(records, year, data, profiles, lyrics) {
   const autoBest = byRatingDesc[0] || null;
   const autoWorst = byRatingDesc.length ? byRatingDesc[byRatingDesc.length - 1] : null;
   const findById = id => (id ? yr.find(r => String(r.id) === String(id)) : null);
-  const pickBest = findById(data.showBest), pickWorst = findById(data.showWorst);
-  const best = pickBest || autoBest, worst = pickWorst || autoWorst;
+  const bestIds = rptIdList(data.showBestIds || data.showBest);
+  const worstIds = rptIdList(data.showWorstIds || data.showWorst);
+  const pickedBest = bestIds.map(findById).filter(Boolean);
+  const pickedWorst = worstIds.map(findById).filter(Boolean);
+  const best = pickedBest[0] || autoBest, worst = pickedWorst[0] || autoWorst;
+  const bestShows = (pickedBest.length ? pickedBest : (autoBest ? [autoBest] : [])).map(rptShowVO);
+  const worstShows = (pickedWorst.length ? pickedWorst : (autoWorst ? [autoWorst] : [])).map(rptShowVO);
   const actorPool = Object.values(aMap).map(a => ({ ...a, avg: a.scoreCnt ? a.scoreSum / a.scoreCnt : 0 }))
     .sort((x, y) => y.count - x.count || y.avg - x.avg || x.name.localeCompare(y.name, 'zh-CN'));
   const actorName = (data.actor && String(data.actor).trim()) || (actorPool[0] ? actorPool[0].name : '');
@@ -10526,7 +10551,8 @@ function computeReportBundle(records, year, data, profiles, lyrics) {
   return {
     year: ys, stats, months, first, last,
     bestShow: rptShowVO(best), worstShow: rptShowVO(worst),
-    bestIsAuto: !pickBest, worstIsAuto: !pickWorst,
+    bestShows, worstShows,
+    bestIsAuto: !pickedBest.length, worstIsAuto: !pickedWorst.length,
     genres, theaters, cities,
     actorPool: actorPool.map(a => ({ name:a.name, count:a.count, avg:a.avg })),
     showPool: sorted.slice().reverse().map(rptShowVO),
@@ -10562,6 +10588,7 @@ const AnnualReport = {
       loadErr: '',
       picker: '',
       pickerQuery: '',
+      pickerDraft: [],
       embed: false,
       videoEditing: false,
       videoDraft: { url: '', title: '', image: '', imageW: 0, imageH: 0 },
@@ -10618,6 +10645,8 @@ const AnnualReport = {
       if (this.snap) return this.snap.bundle || {};
       return computeReportBundle(this.records, this.year, this.rep, this.profiles, this.lyrics);
     },
+    bestList() { return Array.isArray(this.bundle.bestShows) ? this.bundle.bestShows : (this.bundle.bestShow ? [this.bundle.bestShow] : []); },
+    worstList() { return Array.isArray(this.bundle.worstShows) ? this.bundle.worstShows : (this.bundle.worstShow ? [this.bundle.worstShow] : []); },
     prevYear() { return String((Number(this.year) || 0) - 1); },
     nextYear() { return String((Number(this.year) || 0) + 1); },
     prevWishes() {
@@ -10797,7 +10826,9 @@ const AnnualReport = {
       }).filter(w => w.text.trim());
       return {
         owner: String(d.owner || ''),
-        showBest: String(d.showBest || ''), showWorst: String(d.showWorst || ''), actor: String(d.actor || ''),
+        showBest: String(d.showBest || ''), showWorst: String(d.showWorst || ''),
+        showBestIds: rptIdList(d.showBestIds || d.showBest), showWorstIds: rptIdList(d.showWorstIds || d.showWorst),
+        actor: String(d.actor || ''),
         actorPhotos: (d.actorPhotos && typeof d.actorPhotos === 'object') ? { ...d.actorPhotos } : {},
         videoUrl: String(d.videoUrl || ''), videoTitle: String(d.videoTitle || ''), videoCover: String(d.videoCover || ''),
         videoImage: String(d.videoImage || ''), videoImageW: rptNum(d.videoImageW), videoImageH: rptNum(d.videoImageH),
@@ -10883,7 +10914,7 @@ const AnnualReport = {
     close() { this.flushSave(); this.$emit('close'); },
     handleBack() {
       const hit = ok => { if (ok) this._backHandledAt = Date.now(); return ok; };
-      if (this.picker) { this.picker = ''; return hit(true); }
+      if (this.picker) { this.closePicker(); return hit(true); }
       if (this.embed) { this.embed = false; return hit(true); }
       if (this.videoEditing) { this.videoEditing = false; return hit(true); }
       if (this.lyricFromEditing) { this.lyricFromEditing = false; return hit(true); }
@@ -11044,13 +11075,33 @@ const AnnualReport = {
       if (Math.abs(dx) > 64 && Math.abs(dx) > Math.abs(dy) * 1.4) { if (dx < 0) this.next(); else this.prev(); }
     },
     /* ---------- 输入与选择 ---------- */
-    openPicker(kind) { this.picker = kind; this.pickerQuery = ''; },
-    chooseShow(id) {
-      if (this.picker === 'best') this.rep.showBest = String(id);
-      else if (this.picker === 'worst') this.rep.showWorst = String(id);
-      this.picker = '';
+    openPicker(kind) {
+      this.picker = kind; this.pickerQuery = '';
+      this.pickerDraft = ((kind === 'best' ? this.rep.showBestIds : this.rep.showWorstIds) || []).slice(0, 3);
     },
-    chooseActor(name) { this.rep.actor = String(name); this.picker = ''; },
+    closePicker() { this.picker = ''; this.pickerDraft = []; },
+    togglePick(id) {
+      const key = String(id), i = this.pickerDraft.map(String).indexOf(key);
+      if (i >= 0) { this.pickerDraft.splice(i, 1); return; }
+      if (this.pickerDraft.length >= 3) { this.$emit('toast', '最多选 3 场'); return; }
+      this.pickerDraft.push(key);
+    },
+    chooseShow(id) { this.togglePick(id); },
+    confirmPicker() {
+      if (this.picker === 'best') { this.rep.showBestIds = this.pickerDraft.slice(0, 3); this.rep.showBest = this.rep.showBestIds[0] || ''; }
+      else if (this.picker === 'worst') { this.rep.showWorstIds = this.pickerDraft.slice(0, 3); this.rep.showWorst = this.rep.showWorstIds[0] || ''; }
+      this.closePicker();
+    },
+    removePick(kind, id) {
+      const key = kind === 'best' ? 'showBestIds' : 'showWorstIds';
+      this.rep[key] = (this.rep[key] || []).filter(x => String(x) !== String(id));
+      this.rep[kind === 'best' ? 'showBest' : 'showWorst'] = this.rep[key][0] || '';
+    },
+    resetPicks(kind) {
+      if (kind === 'best') { this.rep.showBestIds = []; this.rep.showBest = ''; }
+      else { this.rep.showWorstIds = []; this.rep.showWorst = ''; }
+    },
+    chooseActor(name) { this.rep.actor = String(name); this.closePicker(); },
     /* ---------- 来年想看的戏（清单） ---------- */
     newId(prefix) { return prefix + Date.now().toString(36) + Math.random().toString(36).slice(2, 6); },
     addWish() {
@@ -11302,11 +11353,55 @@ const AnnualReport = {
       } catch (e) {}
     },
     /* ---------- 分享 / 海报 ---------- */
-    buildSnapshot() {
+    compressRptImage(url, maxSide, quality) {
+      return new Promise(resolve => {
+        if (!url || typeof url !== 'string' || !/^data:image\//i.test(url)) return resolve(url);
+        try {
+          const img = new Image();
+          img.onload = () => {
+            try {
+              const scale = Math.min(1, maxSide / Math.max(img.width || 1, img.height || 1));
+              const w = Math.max(1, Math.round((img.width || 1) * scale)), h = Math.max(1, Math.round((img.height || 1) * scale));
+              const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+              const ctx = cv.getContext('2d'); ctx.fillStyle = '#fff'; ctx.fillRect(0, 0, w, h); ctx.drawImage(img, 0, 0, w, h);
+              const out = cv.toDataURL('image/jpeg', quality);
+              resolve(out.length < url.length ? out : url);
+            } catch (e) { resolve(url); }
+          };
+          img.onerror = () => resolve(url);
+          img.src = url;
+        } catch (e) { resolve(url); }
+      });
+    },
+    compactSnapshot(snapshot) {
+      const collect = (node, out) => {
+        if (!node || typeof node !== 'object') return;
+        if (Array.isArray(node)) { node.forEach(x => collect(x, out)); return; }
+        Object.keys(node).forEach(k => {
+          const v = node[k];
+          if (typeof v === 'string' && /^data:image\//i.test(v)) out.push({ node, k });
+          else if (v && typeof v === 'object') collect(v, out);
+        });
+      };
+      const pass = async (maxSide, quality) => {
+        const imgs = []; collect(snapshot, imgs);
+        for (const it of imgs) {
+          if (typeof it.node[it.k] !== 'string' || !/^data:image\//i.test(it.node[it.k])) continue;
+          it.node[it.k] = await this.compressRptImage(it.node[it.k], maxSide, quality);
+        }
+      };
+      return (async () => {
+        await pass(560, 0.72);
+        if (JSON.stringify(snapshot).length < 240 * 1024) return snapshot;
+        await pass(380, 0.5);
+        return snapshot;
+      })();
+    },
+    async buildSnapshot() {
       const d = JSON.parse(JSON.stringify(this.rep));
       delete d.share;
       const bundle = JSON.parse(JSON.stringify(this.bundle));
-      // 快照带上报告里展示的演员照片（报告内替换的优先，否则取主应用头像）
+      delete bundle.showPool; delete bundle.actorPool; // 只读快照不需要选择列表，避免附带全部海报
       if (bundle.actor && bundle.actor.name) {
         const custom = d.actorPhotos && d.actorPhotos[bundle.actor.name];
         bundle.actor.avatar = custom || (this.avatars && this.avatars[bundle.actor.name]) || '';
@@ -11320,18 +11415,19 @@ const AnnualReport = {
       try { font = localStorage.getItem('opera-tracker-title-font') || 'wenkai'; } catch (e) {}
       let isDark = false;
       try { isDark = document.documentElement.classList.contains('dark'); } catch (e) {}
-      return {
+      const snapshot = {
         v: 1, year: String(this.year), data: d,
         bundle,
         prevWishes: JSON.parse(JSON.stringify(this.prevWishes)),
         theme: { isDark, font, vars }, createdAt: Date.now(),
       };
+      return await this.compactSnapshot(snapshot);
     },
     async createShare() {
       if (this.shareBusy || this.readOnly) return;
       this.shareBusy = true; this.shareErr = ''; this.shareMsg = '';
       try {
-        const snapshot = this.buildSnapshot();
+        const snapshot = await this.buildSnapshot();
         const res = await fetch(this.apiBase + '/report/share', {
           method: 'POST', headers: { 'Content-Type': 'application/json' },
           body: JSON.stringify({ snapshot }),
@@ -11452,104 +11548,130 @@ const AnnualReport = {
       out[maxLines - 1] = last + '…';
       return out;
     },
+    sanitizeReportColors() {
+      const conv = v => String(v || '').replace(/color\(\s*(?:srgb|display-p3)\s+([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)[^)]*\)/gi, (m, a, b, c) => 'rgb(' + Math.round(Number(a) * 255) + ',' + Math.round(Number(b) * 255) + ',' + Math.round(Number(c) * 255) + ')').replace(/color-mix\([^)]*\)/gi, 'transparent');
+      const undo = [];
+      const fixRules = rules => {
+        Array.from(rules || []).forEach(rule => {
+          try {
+            if (rule.style && rule.style.cssText && /color\(|color-mix\(/.test(rule.style.cssText)) {
+              const old = rule.style.cssText;
+              undo.push(() => { try { rule.style.cssText = old; } catch (e) {} });
+              rule.style.cssText = conv(old);
+            }
+          } catch (e) {}
+          if (rule.cssRules) fixRules(rule.cssRules);
+        });
+      };
+      Array.from(document.styleSheets || []).forEach(sh => { try { fixRules(sh.cssRules); } catch (e) {} });
+      Array.from(document.querySelectorAll('[style]')).forEach(el => {
+        const old = el.getAttribute('style') || '';
+        if (/color\(|color-mix\(/.test(old)) { undo.push(() => { try { el.setAttribute('style', old); } catch (e) {} }); el.setAttribute('style', conv(old)); }
+      });
+      return () => undo.forEach(fn => { try { fn(); } catch (e) {} });
+    },
+    sanitizeReportColors() {
+      const conv = v => String(v || '').replace(/color\(\s*(?:srgb|display-p3)\s+([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)[^)]*\)/gi, (m, a, b, c) => 'rgb(' + Math.round(Number(a) * 255) + ',' + Math.round(Number(b) * 255) + ',' + Math.round(Number(c) * 255) + ')').replace(/color-mix\([^)]*\)/gi, 'transparent');
+      const undo = [];
+      const fixRules = rules => {
+        Array.from(rules || []).forEach(rule => {
+          try {
+            if (rule.style && rule.style.cssText && /color\(|color-mix\(/.test(rule.style.cssText)) {
+              const old = rule.style.cssText;
+              undo.push(() => { try { rule.style.cssText = old; } catch (e) {} });
+              rule.style.cssText = conv(old);
+            }
+          } catch (e) {}
+          if (rule.cssRules) fixRules(rule.cssRules);
+        });
+      };
+      Array.from(document.styleSheets || []).forEach(sh => { try { fixRules(sh.cssRules); } catch (e) {} });
+      Array.from(document.querySelectorAll('[style]')).forEach(el => {
+        const old = el.getAttribute('style') || '';
+        if (/color\(|color-mix\(/.test(old)) { undo.push(() => { try { el.setAttribute('style', old); } catch (e) {} }); el.setAttribute('style', conv(old)); }
+      });
+      return () => undo.forEach(fn => { try { fn(); } catch (e) {} });
+    },
     async exportPoster() {
       if (this.posterBusy) return;
       this.posterBusy = true; this.shareErr = '';
+      const originPage = this.page;
+      const restoreColors = this.sanitizeReportColors();
       try {
-        if (document.fonts && document.fonts.ready) { try { await document.fonts.ready; } catch (e) {} }
-        const b = this.bundle, stats = b.stats || {};
-        const cs = getComputedStyle(this.$refs.root);
-        const get = k => cs.getPropertyValue(k).trim();
-        const bg = get('--bg') || '#F5F0E8', surface = get('--surface') || '#FFFFFF', text = get('--text') || '#1A1A1A', muted = get('--muted') || '#7A6F62', accent = get('--accent') || '#C91F37', border = get('--border') || '#DED4C3';
-        const W = 720, H = 1220;
-        const cv = document.createElement('canvas'); cv.width = W * 2; cv.height = H * 2;
-        const ctx = cv.getContext('2d'); ctx.scale(2, 2);
-        ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
-        ctx.globalAlpha = 0.035; ctx.fillStyle = text;
-        for (let y = 0; y < H; y += 6) ctx.fillRect(0, y, W, 1);
-        ctx.globalAlpha = 1;
-        ctx.strokeStyle = this.colorMixHex(border, accent, 0.35); ctx.lineWidth = 1; ctx.strokeRect(26, 26, W - 52, H - 52);
-        ctx.strokeStyle = this.colorMixHex(border, accent, 0.14); ctx.strokeRect(33, 33, W - 66, H - 66);
-        const fontFam = get('--title-font') || 'serif';
-        const F = (size, weight) => (weight || 400) + ' ' + size + 'px ' + fontFam;
-        const center = (txt, y, font, color) => { ctx.font = font; ctx.fillStyle = color; ctx.textAlign = 'center'; ctx.fillText(String(txt), W / 2, y); };
-        const left = (txt, x, y, font, color) => { ctx.font = font; ctx.fillStyle = color; ctx.textAlign = 'left'; ctx.fillText(String(txt), x, y); };
-        const clip = (txt, maxPx, font) => {
-          ctx.font = font; txt = String(txt == null ? '' : txt);
-          if (ctx.measureText(txt).width <= maxPx) return txt;
-          let t = txt; while (t.length > 1 && ctx.measureText(t + '…').width > maxPx) t = t.slice(0, -1);
-          return t + '…';
-        };
-        // 顶部
-        center('看 戏 去  ·  年 度 看 戏 报 告', 78, F(14), accent);
-        center(String(this.year), 176, F(84), accent);
-        center('年度看戏报告', 232, F(32), text);
-        center('锣鼓声里，又是一年', 266, F(15), muted);
-        // 小印章
-        ctx.save(); ctx.translate(W - 92, 70); ctx.rotate(-0.06); ctx.fillStyle = accent; this.roundRect(ctx, 0, 0, 46, 46, 3); ctx.fill();
-        ctx.fillStyle = '#ffffff'; ctx.font = F(13); ctx.textAlign = 'center'; ctx.fillText('看', 23, 19); ctx.fillText('戏', 23, 37); ctx.restore();
-        ctx.fillStyle = this.colorMixHex(border, accent, 0.45); ctx.fillRect(88, 290, W - 176, 1);
-        center((this.rep.owner || '一位看戏人') + ' 的年度报告', 322, F(15), muted);
-        // 核心数据
-        const sy = 362;
-        const items = [['观演场次', stats.count || 0], ['城市', stats.cities || 0], ['剧场', stats.theaters || 0], ['剧种', stats.genres || 0], ['演员', stats.actors || 0]];
-        const colW = (W - 120) / items.length;
-        ctx.textAlign = 'center';
-        items.forEach(([label, val], i) => {
-          const cx = 60 + colW * i + colW / 2;
-          ctx.fillStyle = accent; ctx.font = F(40); ctx.fillText(String(val), cx, sy + 34);
-          ctx.fillStyle = muted; ctx.font = F(13); ctx.fillText(label, cx, sy + 58);
-        });
-        ctx.fillStyle = this.colorMixHex(border, accent, 0.35); ctx.fillRect(60, 444, W - 120, 1);
-        // 剧种与剧场
-        left('常看剧种', 60, 486, F(14), muted);
-        left(clip((b.genres || []).slice(0, 3).map(g => g.name + ' ' + g.count + ' 场').join(' · ') || '—', W - 120, F(21)), 60, 522, F(21), text);
-        left('最常去剧场', 60, 566, F(14), muted);
-        left(clip(stats.topTheater || '—', W - 120, F(21)), 60, 602, F(21), text);
-        // 最喜欢的一场
-        if (b.bestShow) {
-          const bx = 60, by = 634, bw = W - 120, bh = 132;
-          ctx.fillStyle = surface; this.roundRect(ctx, bx, by, bw, bh, 4); ctx.fill();
-          ctx.strokeStyle = this.colorMixHex(border, accent, 0.38); ctx.strokeRect(bx + 0.5, by + 0.5, bw - 1, bh - 1);
-          left('最喜欢的一场', bx + 22, by + 34, F(13), accent);
-          left(clip(b.bestShow.name, bw - 44, F(27)), bx + 22, by + 76, F(27), text);
-          left(clip(rptDateCN(b.bestShow.date) + ' · ' + (this.placeOf(b.bestShow) || '') + (b.bestShow.rating ? (' · ' + b.bestShow.rating + ' 分') : ''), bw - 44, F(13)), bx + 22, by + 106, F(13), muted);
+        if (typeof html2canvas === 'undefined') throw new Error('截图组件未加载，请检查网络后重试');
+        if (document.fonts && document.fonts.ready) {
+          try { await Promise.race([document.fonts.ready, new Promise(r => setTimeout(r, 900))]); } catch (e) {}
         }
-        // 推荐演员
-        if (b.actor) {
-          left('最想推荐的演员', 60, 820, F(14), muted);
-          left(clip(b.actor.name + (b.actor.tier && b.actor.tier !== '？' ? ('  ·  ' + b.actor.tier) : ''), W - 120, F(24)), 60, 856, F(24), text);
+        const scale = 1.5, gap = 18, canvases = [];
+        for (let i = 0; i < this.PAGES.length; i++) {
+          this.page = i;
+          await this.$nextTick();
+          await new Promise(r => setTimeout(r, 650));
+          if (this.pageDef && this.pageDef.id === 'lyric') {
+            clearInterval(this._lyricTimer); this._lyricTimer = null;
+            this.lyricShown = this.lyricText.length;
+          }
+          if (this.pageDef && this.pageDef.id === 'actor') this.radarIn = true;
+          await this.$nextTick();
+          const el = this.$refs.root && this.$refs.root.querySelector('.rpt-page');
+          if (!el) continue;
+          const imgs = Array.from(el.querySelectorAll('img'));
+          await Promise.all(imgs.map(img => img.complete ? Promise.resolve() : new Promise(res => { img.onload = img.onerror = res; setTimeout(res, 2200); })));
+          const bg = getComputedStyle(this.$refs.root).getPropertyValue('--surface').trim() || '#fff';
+          const cv = await Promise.race([
+            html2canvas(el, {
+              scale, backgroundColor: bg, useCORS: true, logging: false,
+              onclone: doc => {
+                const conv = v => String(v || '').replace(/color\(\s*(?:srgb|display-p3)\s+([\d.]+)[\s,]+([\d.]+)[\s,]+([\d.]+)[^)]*\)/gi, (m, a, b, c) => 'rgb(' + Math.round(Number(a) * 255) + ',' + Math.round(Number(b) * 255) + ',' + Math.round(Number(c) * 255) + ')').replace(/color-mix\([^)]*\)/gi, 'transparent');
+                const fix = el => {
+                  if (!el || el.nodeType !== 1) return;
+                  try {
+                    const cs = doc.defaultView.getComputedStyle(el);
+                    const props = ['color', 'backgroundColor', 'borderColor', 'borderTopColor', 'borderRightColor', 'borderBottomColor', 'borderLeftColor', 'outlineColor', 'boxShadow', 'textShadow', 'backgroundImage', 'fill', 'stroke'];
+                    const add = [];
+                    props.forEach(pr => { const v = cs.getPropertyValue(pr); if (/color\(|color-mix\(/.test(v)) add.push(pr + ':' + conv(v) + '!important'); });
+                    if (add.length) el.setAttribute('style', (el.getAttribute('style') || '') + ';' + add.join(';'));
+                    Array.from(el.attributes || []).forEach(at => { if (at.name !== 'style' && /color\(|color-mix\(/.test(at.value)) el.setAttribute(at.name, conv(at.value)); });
+                  } catch (e) {}
+                  Array.from(el.children || []).forEach(fix);
+                };
+                fix(doc.documentElement);
+                const fixRules = rules => { Array.from(rules || []).forEach(rule => { try { if (rule.style && rule.style.cssText && /color\(|color-mix\(/.test(rule.style.cssText)) rule.style.cssText = conv(rule.style.cssText); } catch (e) {} if (rule.cssRules) fixRules(rule.cssRules); }); };
+                Array.from(doc.styleSheets || []).forEach(sh => { try { fixRules(sh.cssRules); } catch (e) {} });
+                const st = doc.createElement('style');
+                st.textContent = '*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}'
+                  + '.rpt-page{position:relative!important;inset:auto!important;height:auto!important;max-height:none!important;overflow:visible!important}'
+                  + '.rpt-page .rpt-wish-list,.rpt-page .rpt-bw-list,.rpt-page .rpt-modal-list{max-height:none!important;overflow:visible!important}'
+                  + '.no-export{display:none!important}'
+                  + '.rpt-ticket-back{display:none!important}.rpt-ticket-inner,.rpt-ticket,.rpt-tilt,.rpt-book{transform:none!important;perspective:none!important;transform-style:flat!important}.rpt-fl{height:540px!important}.rpt-ticket{width:320px!important;height:480px!important}.rpt-ticket-inner{height:100%!important}.rpt-ticket-face{position:relative!important;inset:auto!important;width:100%!important;height:100%!important;backface-visibility:visible!important;-webkit-backface-visibility:visible!important;transform:none!important;display:flex!important}';
+                doc.head.appendChild(st);
+              },
+              ignoreElements: node => !!(node && node.classList && node.classList.contains('no-export')),
+            }),
+            new Promise((_, rej) => setTimeout(() => rej(new Error('图片生成超时，请重试')), 20000)),
+          ]);
+          canvases.push(cv);
         }
-        // 戏词
-        ctx.fillStyle = surface; this.roundRect(ctx, 60, 886, W - 120, 108, 4); ctx.fill();
-        ctx.strokeStyle = this.colorMixHex(border, accent, 0.32); ctx.strokeRect(60.5, 886.5, W - 121, 107);
-        ctx.textAlign = 'center'; ctx.font = F(19); ctx.fillStyle = text;
-        const lines = this.wrapCanvasText(ctx, b.lyric || '', W - 156, 2);
-        lines.forEach((ln, i) => ctx.fillText(ln, W / 2, 932 + i * 30));
-        // 愿望（宽度避开右下角二维码）
-        if (this.rep.wishes && this.rep.wishes.length) {
-          const wW = W - 250;
-          left((Number(this.year) + 1) + ' 年想看的戏', 60, 1038, F(13), muted);
-          left(clip('· ' + this.rep.wishes[0].text, wW, F(16)), 60, 1068, F(16), text);
-          if (this.rep.wishes[1]) left(clip('· ' + this.rep.wishes[1].text, wW, F(16)), 60, 1094, F(16), text);
-        }
-        // 二维码
-        const url = this.readOnly ? (typeof location !== 'undefined' ? location.href : 'https://kanxiqu.top/') : (this.rep.share && this.rep.share.url ? this.rep.share.url : 'https://kanxiqu.top/');
-        const qx = W - 154, qy = H - 160, qs = 98;
-        ctx.fillStyle = '#ffffff'; ctx.fillRect(qx - 5, qy - 5, qs + 10, qs + 10);
-        this.drawQRToCtx(ctx, url, qx, qy, qs, '#111111', '#ffffff');
-        ctx.strokeStyle = border; ctx.strokeRect(qx - 4.5, qy - 4.5, qs + 9, qs + 9);
-        left(this.rep.share || this.readOnly ? '扫码查看完整年度报告' : '扫码打开看戏去', 60, H - 110, F(14), muted);
-        left('kanxiqu.top · 记录你的每一次看戏', 60, H - 84, F(12), muted);
+        if (!canvases.length) throw new Error('未找到可导出的页面');
+        const totalW = Math.max.apply(null, canvases.map(c => c.width));
+        const totalH = canvases.reduce((sum, c) => sum + c.height, 0) + gap * (canvases.length - 1);
+        const out = document.createElement('canvas'); out.width = totalW; out.height = totalH;
+        const octx = out.getContext('2d');
+        octx.fillStyle = getComputedStyle(this.$refs.root).getPropertyValue('--bg').trim() || '#000';
+        octx.fillRect(0, 0, totalW, totalH);
+        let y = 0;
+        canvases.forEach(c => { octx.drawImage(c, Math.round((totalW - c.width) / 2), y); y += c.height + gap; });
         const a = document.createElement('a');
-        a.download = this.year + '年度看戏报告.png';
-        a.href = cv.toDataURL('image/png');
+        a.download = this.year + '年度看戏报告_全页.png';
+        a.href = out.toDataURL('image/png');
         document.body.appendChild(a); a.click(); a.remove();
-        this.shareMsg = '海报已生成，请查看浏览器下载';
-        this.$emit('toast', '海报已生成');
+        this.shareMsg = '年度报告长图已生成，共 ' + canvases.length + ' 页';
+        this.$emit('toast', '年度报告长图已生成');
       } catch (e) {
         this.shareErr = '海报生成失败：' + ((e && e.message) || e);
       } finally {
+        restoreColors();
+        this.page = originPage;
         this.posterBusy = false;
       }
     },
