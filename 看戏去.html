@@ -1181,9 +1181,9 @@ body.rpt-open{overflow:hidden!important}
   background-position:calc(100% - 13px) 52%,calc(100% - 9px) 52%;background-size:4px 4px,4px 4px;background-repeat:no-repeat;transition:background-color .2s,transform .18s}
 .rpt-year-sel:hover{background-color:var(--surface-2);transform:translateY(-1px)}
 .rpt-ro-tag{font-size:0.80rem;letter-spacing:.14em;color:var(--accent);background:var(--accent-soft);padding:.28rem .7rem;border-radius:var(--r)!important}
-.rpt-close{position:absolute;z-index:30;right:clamp(.75rem,2.2vw,1.6rem);top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:44px;height:44px;padding:0;border-radius:50%!important;background:transparent;color:var(--muted);opacity:.8;cursor:pointer;transition:opacity .16s,background-color .16s,color .16s}
+.rpt-close{position:absolute;z-index:60;right:clamp(.75rem,2.2vw,1.6rem);top:50%;transform:translateY(-50%);display:inline-flex;align-items:center;justify-content:center;width:48px;height:48px;padding:0;border-radius:50%!important;background:transparent;color:var(--muted);opacity:.85;cursor:pointer;transition:none!important;pointer-events:auto}
 .rpt-close svg{width:18px;height:18px;transition:none}
-.rpt-close:hover{opacity:1;color:var(--accent);background:var(--accent-soft)}
+.rpt-close:hover{opacity:1;color:var(--accent);background:var(--accent-soft);transition:none}
 .rpt-close:hover svg{transform:none}
 
 /* 舞台与册页 */
@@ -1213,7 +1213,7 @@ body.rpt-open{overflow:hidden!important}
 .rpt-phead>div{min-width:0}
 .rpt-phead h2{margin:0;font-family:var(--title-font);font-weight:var(--title-weight);font-size:clamp(1.44rem,2.71vw,2.03rem);letter-spacing:.12em;line-height:1.2}
 .rpt-phead p{margin:.28rem 0 0;font-size:0.86rem;letter-spacing:.06em;color:var(--muted)}
-.rpt-pmark{margin-left:auto;flex:none;font-size:0.80rem;letter-spacing:.28em;writing-mode:vertical-rl;color:var(--accent);opacity:.65;border:1px solid var(--accent)!important;border-radius:var(--r)!important;padding:.3rem .14rem;line-height:1}
+.rpt-pmark{margin-left:auto;flex:none;font-size:0.80rem;letter-spacing:.28em;writing-mode:vertical-rl;pointer-events:none;color:var(--accent);opacity:.65;border:1px solid var(--accent)!important;border-radius:var(--r)!important;padding:.3rem .14rem;line-height:1}
 .rpt-mini-title{display:flex;align-items:baseline;gap:.45rem;font-size:0.94rem;letter-spacing:.1em;margin-bottom:.45rem}
 .rpt-mini-title span{font-size:0.80rem;color:var(--muted);letter-spacing:.04em}
 .rpt-mini-label{font-size:0.80rem;color:var(--muted)}
@@ -1400,6 +1400,18 @@ body.rpt-open{overflow:hidden!important}
 .rpt-bw-list .rpt-bw-card:only-child{padding:clamp(.85rem,1.8vw,1.35rem) clamp(.85rem,1.8vw,1.35rem) clamp(1.4rem,3vw,2rem)}
 .rpt-bw-list .rpt-bw-card:only-child .rpt-bw-poster{width:clamp(7rem,14vw,10.5rem);height:clamp(9.4rem,19vw,14.2rem)}
 .rpt-bw-list .rpt-bw-card:only-child .rpt-bw-info h3{font-size:clamp(1.53rem,2.83vw,2.24rem)}
+.rpt-bw-list{gap:.38rem}
+.rpt-bw-list .rpt-bw-card:not(:only-child){gap:.6rem;padding:.5rem .62rem 1.15rem}
+.rpt-bw-list .rpt-bw-card:not(:only-child) .rpt-bw-poster{width:clamp(3.4rem,5.6vw,4.6rem);height:clamp(4.6rem,7.8vw,6.2rem)}
+.rpt-bw-list .rpt-bw-card:not(:only-child) .rpt-bw-info h3{font-size:clamp(.98rem,1.45vw,1.18rem);-webkit-line-clamp:1}
+.rpt-bw-list .rpt-bw-card:not(:only-child) .rpt-bw-info>p{font-size:.82rem;margin-top:.2rem;line-height:1.42}
+.rpt-bw-list .rpt-bw-card:not(:only-child) .rpt-bw-genres{margin-top:.3rem}
+.rpt-bw-list .rpt-bw-card:not(:only-child) .rpt-bw-genres span{font-size:.76rem;padding:.12rem .4rem}
+.rpt-bw-list .rpt-bw-card:not(:only-child) .rpt-bw-rating{margin-top:.32rem}
+.rpt-bw-list .rpt-bw-card:not(:only-child) .rpt-bw-rating span,.rpt-bw-list .rpt-bw-card:not(:only-child) .rpt-bw-rating em{font-size:.74rem}
+.rpt-bw-list .rpt-bw-card:not(:only-child) .rpt-bw-brief{margin-top:.28rem!important;font-size:.82rem!important;line-height:1.45!important;-webkit-line-clamp:2}
+.rpt-bw-card.rpt-tilt{transform:perspective(1100px) rotateX(var(--rx,0deg)) rotateY(var(--ry,0deg));transition:transform .28s var(--ease);will-change:transform}
+.rpt-bw-card.rpt-tilt:hover{transition:transform .05s linear}
 .rpt-bw-del{position:absolute;right:.45rem;top:.35rem;width:1.3rem;height:1.3rem;font-size:1rem;line-height:1;color:var(--muted);opacity:.5;background:transparent;border:0!important;border-radius:var(--r)!important;cursor:pointer}
 .rpt-bw-del:hover{color:var(--accent);opacity:1}
 .rpt-bw-col:nth-child(2) .rpt-bw-card{background:linear-gradient(150deg,color-mix(in srgb,var(--text) 6%,var(--surface)),var(--surface) 72%)}
@@ -3932,7 +3944,7 @@ body.rpt-open{overflow:hidden!important}
 </div>
 
 <script type="text/x-template" id="annual-report-tpl">
-<div class="rpt-root" :class="{'rpt-readonly':readOnly,'rpt-dark':isDarkSnap,'rpt-on-cover':!loading && !loadErr && pageDef.id==='cover'}" ref="root" :style="rootStyle" @wheel="onWheel" @mousemove="onRootMove" @mouseleave="onRootLeave" @touchstart.passive="onTouchStart" @touchend.passive="onTouchEnd">
+<div class="rpt-root" :class="{'rpt-readonly':readOnly,'rpt-dark':isDarkSnap,'rpt-on-cover':!loading && !loadErr && pageDef.id==='cover'}" ref="root" :style="rootStyle" @mousemove="onRootMove" @mouseleave="onRootLeave" @touchstart.passive="onTouchStart" @touchend.passive="onTouchEnd">
   <!-- 加载 / 错误 -->
   <div class="rpt-state" v-if="loading">
     <b>正在展开册页…</b>
@@ -4176,7 +4188,7 @@ body.rpt-open{overflow:hidden!important}
               <div class="rpt-bw">
                 <div class="rpt-bw-col">
                   <div class="rpt-bw-list">
-                    <div class="rpt-bw-card" v-for="(s, si) in bestList" :key="'bwbest'+si">
+                    <div class="rpt-bw-card rpt-tilt" v-for="(s, si) in bestList" :key="'bwbest'+si" @mousemove="onCardTilt" @mouseleave="resetTilt">
                       <div class="rpt-bw-poster">
                         <img v-if="s.poster" :src="s.poster" :alt="s.name" class="rpt-bw-img">
                         <span v-else class="rpt-bw-fallback">喜</span>
@@ -4204,7 +4216,7 @@ body.rpt-open{overflow:hidden!important}
                 </div>
                 <div class="rpt-bw-col">
                   <div class="rpt-bw-list">
-                    <div class="rpt-bw-card" v-for="(s, si) in worstList" :key="'bwworst'+si">
+                    <div class="rpt-bw-card rpt-tilt" v-for="(s, si) in worstList" :key="'bwworst'+si" @mousemove="onCardTilt" @mouseleave="resetTilt">
                       <div class="rpt-bw-poster">
                         <img v-if="s.poster" :src="s.poster" :alt="s.name" class="rpt-bw-img">
                         <span v-else class="rpt-bw-fallback">憾</span>
@@ -4734,6 +4746,9 @@ const CHANGELOG = [
       {k:'优化', t:'分享链接有效期由 180 天缩短为 30 天；每次重新生成链接后，旧链接立即失效，只保留最新一条。'},
       {k:'修复', t:'总场次统计不再计入已取消演出，并正确显示「已取消」数量（兼容历史「已取消」状态值）。'},
       {k:'修复', t:'月度观演曲线中已取消演出不计入场次，但出票/退票价低于实付的差价损失计入花费。'},
+      {k:'优化', t:'之最页多选至三场时自动缩小卡片，确保完整显示；每张卡片加入轻微整卡鼠标视差。'},
+      {k:'优化', t:'关闭年报的鼠标滚轮翻页，保留移动端左右滑动翻页。'},
+      {k:'修复', t:'取消年报右上角关闭按钮的动画并进一步提高层级，避免点击被动画遮挡。'},
     ]},
   ]},
   { ver:'v26.12.14', date:'2026-12-17 10:10', title:'年报分享压缩、之最多选、导出全页', groups:[
@@ -10930,6 +10945,16 @@ const AnnualReport = {
       el.style.setProperty('--rx', '0deg');
       el.style.setProperty('--gx', '50%');
       el.style.setProperty('--gy', '50%');
+    },
+    onCardTilt(e) {
+      if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+      const el = e && e.currentTarget, r = el && el.getBoundingClientRect && el.getBoundingClientRect();
+      if (!r || !r.width || !r.height) return;
+      const px = (e.clientX - r.left) / r.width, py = (e.clientY - r.top) / r.height;
+      el.style.setProperty('--ry', ((px - 0.5) * 5).toFixed(2) + 'deg');
+      el.style.setProperty('--rx', ((0.5 - py) * 4).toFixed(2) + 'deg');
+      el.style.setProperty('--gx', (px * 100).toFixed(1) + '%');
+      el.style.setProperty('--gy', (py * 100).toFixed(1) + '%');
     },
     onMagnet(e) {
       if (typeof window !== 'undefined' && window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches) return;
