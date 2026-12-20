@@ -8,7 +8,7 @@
 <script data-page-node-id="8fQtfNeg3GGkdziHacpx23" data-pnid-children="uFqzGalrCrtd9aDMNT18zp">
 /* 构建版本自检：版本变化时以新参数重载一次，绕开浏览器对旧 HTML 的缓存 */
 (function(){
-  var V='v26.12.17';
+  var V='v26.12.18';
   try{
     var u=new URL(location.href);
     if(!u.searchParams.has('__v')){
@@ -4757,8 +4757,16 @@ achA('eggAge3','egg','戏龄三年','首场观演距今满 3 周年',3,'<circle 
 achA('eggRich','egg','一掷千金','单场花费超过 ¥1000',1,'<path d="M4.5 15.5h15c0 2.5-2.5 4-7.5 4s-7.5-1.5-7.5-4z"/><path d="M7 15.5c0-4 2-6.5 5-6.5s5 2.5 5 6.5"/><path d="M18.5 4.5l.9 1.8M20.3 6.3l-1.8.9"/>',c=>{ const r=c.w.find(x=>c.cost(x)>1000); return r?{cur:1,date:c.d(r)}:{cur:0,date:null}; },true),
 ];
 
-const CHANGELOG_VERSION = 'v26.12.17';
+const CHANGELOG_VERSION = 'v26.12.18';
 const CHANGELOG = [
+  { ver:'v26.12.18', date:'2026-12-20 11:15', title:'数据同步准确性修复', groups:[
+    { name:'修复', lines:[
+      {k:'修复', t:'修复删除演出后记录立即复现的问题：CSV 自动写回不再把文件里的旧行合并回本地，删除后数据保持删除。'},
+    ]},
+    { name:'优化', lines:[
+      {k:'优化', t:'数据同步取消默认自动合并：文件与本地数据有差异时只提示并由你选择，无差异时以浏览器当前数据为准直接写回，保证同步的时效性与准确性。'},
+    ]},
+  ]},
   { ver:'v26.12.17', date:'2026-12-20 10:27', title:'编辑弹窗新增另存为', groups:[
     { name:'优化', lines:[
       {k:'优化', t:'观演信息编辑弹窗的「保存修改」简化为「保存」；新增「另存为」按钮，可把当前内容作为一条新演出记录保存，原记录保持不变，便于录入高度相似的场次。'},
@@ -8727,8 +8735,8 @@ const app = createApp({
           this.csvSyncState='synced'; this.csvSyncMsg='检测到数据差异，等待选择';
           this._csvWriting=false; return false;
         }
-        this.applyCsvText(text); // 合并 CSV 内容到当前数据（不弹 toast）
-        // 写回：以 CSV 为唯一权威源写回（CSV 内容即当前合并后的记录）
+        // v26.12.18：不再默认自动合并文件内容。detectCsvConflict 已在有差异时弹窗等待用户显式选择；
+        // 走到这里表示两边一致，直接以本地数据写回，保证同步的时效性与准确性。
         const csv=this.csvText();
         const writable=await this._csvHandle.createWritable();
         await writable.write(csv);
@@ -8754,21 +8762,10 @@ const app = createApp({
       if(!this._csvHandle||this._csvWriting) return;
       this._csvWriting=true; this._csvDirty=false; this.csvSyncState='syncing';
       try{
-        // 先读取文件现有内容（仅补充文件里独有的行 / 空字段），本地记录为准；读取后再取本地快照，避免写盘等待期间的新改动被旧快照覆盖
-        let fileRecs=[];
-        try{
-          const f=await this._csvHandle.getFile();
-          if(f&&f.size>0) fileRecs=this.parseCsvRecords(await f.text());
-        }catch(e){}
-        const merged=this.records.slice();
-        fileRecs.forEach(rec=>{
-          const i=this.findMergeTarget(rec);
-          if(i>=0) merged[i]=mergeRecordsPreferRich(merged[i],rec);
-          else { rec.updatedAt=Date.now(); merged.push(rec); }
-        });
-        if(fileRecs.length) this.records=merged;
+        // v26.12.18：以浏览器当前数据为唯一权威直接写回，不再读取文件旧行合并回本地。
+        // 旧逻辑会把文件里尚未刷新的已删记录当成「文件独有行」重新 push 回 records，导致删除后立即复现。
         this._csvDirty=false;
-        const csv=this.csvText(merged);
+        const csv=this.csvText();
         const writable=await this._csvHandle.createWritable();
         await writable.write(csv); await writable.close();
         this._csvLastWrite=Date.now();
@@ -8988,6 +8985,8 @@ const app = createApp({
       if(rows.length<2) return;
       const head=rows[0].map(h=>h.trim());
       const idx=n=>this.csvColIdx(head,n);
+      // v26.12.18：墓碑过滤——回收站里的记录不得从 CSV 复活（显式合并 / 降级导入同样遵守）
+      const tomb=new Set((this.trash||[]).map(r=>this.recKeyOf(r)).filter(Boolean));
       let added=0, updated=0;
       rows.slice(1).forEach(cols=>{
         const rateIdx=idx('来凿了指数')>=0?idx('来凿了指数'):idx('评分');
@@ -9004,6 +9003,7 @@ const app = createApp({
           actorScoreText:cols[idx('演员评分')]
         });
         if(!rec) return;
+        if(tomb.has(this.recKeyOf(rec))) return; // 已删除记录：不复活
         rec.updatedAt=0; // 来自 CSV 的行不带可信编辑时间
         const avaIdx=idx('演员头像'); if(avaIdx>=0) this.applyAvatarText(cols[avaIdx]);
         const exist=this.findMergeTarget(rec);
@@ -9043,6 +9043,7 @@ const app = createApp({
       const rows=this.parseCSV ? this.parseCSV(text) : null;
       if(!rows||rows.length<2) return [];
       const head=rows[0].map(h=>h.trim()), idx=n=>this.csvColIdx(head,n);
+      const tomb=new Set((this.trash||[]).map(r=>this.recKeyOf(r)).filter(Boolean));
       const out=[];
       rows.slice(1).forEach(cols=>{
         const rateIdx=idx('来凿了指数')>=0?idx('来凿了指数'):idx('评分');
@@ -9054,7 +9055,7 @@ const app = createApp({
           rating:cols[rateIdx], status:cols[idx('状态')], brief:cols[idx('一句话简评')], note:cols[idx('备注')], image:cols[idx('图片URL')],
           images:cols[idx('票根剧照')], actorScoreText:cols[idx('演员评分')]
         });
-        if(rec){ rec.updatedAt=0; out.push(rec); }
+        if(rec && !tomb.has(this.recKeyOf(rec))){ rec.updatedAt=0; out.push(rec); }
       });
       return out;
     },
@@ -9062,12 +9063,14 @@ const app = createApp({
     detectCsvConflict(text, file){
       const localCsv=this.csvText();
       if(text && text.trim()===localCsv.trim()) return false; // 完全一致，无需提示
-      const fileRecs=this.parseCsvRecords(text);
+      const fileRecs=this.parseCsvRecords(text); // 已按回收站墓碑过滤，删除后不会误报差异
       const fileInfo=this.dataSummary(fileRecs, file&&file.lastModified);
       const localInfo=this.dataSummary(this.records, this._localSavedAt||Date.now());
-      // 仅条目数不同即视为有实质差异；条目数相同但内容不同也提示
+      // v26.12.18：按记录身份键集合判断实质差异，忽略 CSV 中已删记录的旧行与格式差异
       const countDiff=fileInfo.count!==localInfo.count;
-      const contentDiff=text.trim()!==localCsv.trim();
+      const keySet=rs=>new Set((rs||[]).filter(r=>r&&r.status!=='取消').map(r=>this.recKeyOf(r)).filter(Boolean));
+      const fk=keySet(fileRecs), lk=keySet(this.records);
+      const contentDiff=fk.size!==lk.size || [...fk].some(k=>!lk.has(k));
       if(!countDiff && !contentDiff) return false;
       this.csvConflict={ fileInfo, localInfo, fileText:text, fileRecs };
       return true;
@@ -9799,6 +9802,15 @@ const app = createApp({
         this.toast(`CSV 导入完成：新增 ${ok} 条，更新 ${upd} 条${ext?'（含戏词 / 别名 / 卡片设置等）':''}${bad?'，跳过 '+bad+' 条（缺名称或日期）':''}`);
       };
       rd.readAsText(f,'utf-8');
+    },
+    /** 记录身份键：名称 + 日期 + 剧场（CSV 行无 id，用组合键识别回收站墓碑） */
+    recKeyOf(rec){
+      if(!rec) return '';
+      const nm=String(rec.name||'').trim();
+      const d=String(rec.date||'').slice(0,10);
+      const arr=Array.isArray(rec.theaters)?rec.theaters:String(rec.theater||'').split(/[、,]/);
+      const th=arr.map(x=>String(x||'').trim()).filter(Boolean).sort().join('|');
+      return nm+'\u0001'+d+'\u0001'+th;
     },
     /** 找可合并的现有记录：同 id 优先；否则同日+同剧场+名称相似 */
     findMergeTarget(rec){
