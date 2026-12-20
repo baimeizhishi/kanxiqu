@@ -8,7 +8,7 @@
 <script data-page-node-id="8fQtfNeg3GGkdziHacpx23" data-pnid-children="uFqzGalrCrtd9aDMNT18zp">
 /* 构建版本自检：版本变化时以新参数重载一次，绕开浏览器对旧 HTML 的缓存 */
 (function(){
-  var V='v26.12.16';
+  var V='v26.12.17';
   try{
     var u=new URL(location.href);
     if(!u.searchParams.has('__v')){
@@ -2859,7 +2859,8 @@ body.rpt-open{overflow:hidden!important}
     </div>
     <div data-page-node-id="ZTik622jCP9GXh40voHeqM" class="form-foot flex gap-2 justify-end px-5">
       <button data-page-node-id="dBUK5q9TZ782D7PRDmZgEz" @click="requestCloseForm" class="btn-ghost rounded-lg px-4 py-2 text-sm"><!--pnid:yBnSgwTDP42LZmblRCqJYm-->取消</button>
-      <button data-page-node-id="mzPImSQa0lIFmRUtArcJSg" @click="saveForm" class="btn-accent rounded-lg px-5 py-2 text-sm font-medium"><!--pnid:LTgchN179lUWs4QAdYwT83-->{{ editingId ? '保存修改' : '添加' }}</button>
+      <button data-page-node-id="mzPImSQa0lIFmRUtArcJSg" @click="saveForm" class="btn-accent rounded-lg px-5 py-2 text-sm font-medium"><!--pnid:LTgchN179lUWs4QAdYwT83-->{{ editingId ? '保存' : '添加' }}</button>
+      <button data-page-node-id="svAsNewBtn1217" @click="saveAsNew" class="btn-ghost rounded-lg px-5 py-2 text-sm font-medium" v-if="editingId"><!--pnid:svAsNewBtn1217P-->另存为</button>
     </div>
   </div>
 </div>
@@ -4756,8 +4757,13 @@ achA('eggAge3','egg','戏龄三年','首场观演距今满 3 周年',3,'<circle 
 achA('eggRich','egg','一掷千金','单场花费超过 ¥1000',1,'<path d="M4.5 15.5h15c0 2.5-2.5 4-7.5 4s-7.5-1.5-7.5-4z"/><path d="M7 15.5c0-4 2-6.5 5-6.5s5 2.5 5 6.5"/><path d="M18.5 4.5l.9 1.8M20.3 6.3l-1.8.9"/>',c=>{ const r=c.w.find(x=>c.cost(x)>1000); return r?{cur:1,date:c.d(r)}:{cur:0,date:null}; },true),
 ];
 
-const CHANGELOG_VERSION = 'v26.12.16';
+const CHANGELOG_VERSION = 'v26.12.17';
 const CHANGELOG = [
+  { ver:'v26.12.17', date:'2026-12-20 10:27', title:'编辑弹窗新增另存为', groups:[
+    { name:'优化', lines:[
+      {k:'优化', t:'观演信息编辑弹窗的「保存修改」简化为「保存」；新增「另存为」按钮，可把当前内容作为一条新演出记录保存，原记录保持不变，便于录入高度相似的场次。'},
+    ]},
+  ]},
   { ver:'v26.12.16', date:'2026-12-18 08:50', title:'成就实时刷新与反馈渠道', groups:[
     { name:'修复', lines:[
       {k:'修复', t:'成就改为按当前观演数据实时判定：新增或编辑观演信息后立即刷新，条件不再满足时已获得的成就也会收回。'},
@@ -5890,7 +5896,7 @@ const app = createApp({
       imgDragOver: false, dragImgIdx: -1, dragOverImgIdx: -1,   // 编辑表单图集拖拽状态
       /* 页面内确认弹窗：steps 为多步确认，替代浏览器原生 confirm */
       confirmDialog: { show:false, steps:[], step:0, action:'', payload:null },
-      dupDialog: { show:false, dupList:[], pendingData:null, isEdit:false },
+      dupDialog: { show:false, dupList:[], pendingData:null, isEdit:false, asNew:false },
       batchRecords: [], batchBusy: false, batchProgress: '',
       dcTab: 'sync',  // 数据中心左栏当前分类
       csvConflict: null,  // CSV 冲突对比数据：{ fileInfo, localInfo, fileText }
@@ -7490,14 +7496,15 @@ const app = createApp({
     normRating(v){ let n=this.num(v); n=Math.round(Math.max(-5,Math.min(5,n))*2)/2; return n; },
     /** 演员单独分：支持 −5 ~ +5（0 表示未评） */
     normScore(v){ let n=this.num(v); n=Math.round(Math.max(-5,Math.min(5,n))*2)/2; return n===0?0:n; },
-    saveForm(){
+    /** 构造待保存数据：校验失败返回 null */
+    buildFormData(){
       const e={};
       if(!this.form.name) e.name='演出名称必填';
       if(!this.form.date) e.date='日期时间必填';
       else if(!dayjs(this.form.date).isValid()) e.date='日期格式不正确';
-      this.errors=e; if(Object.keys(e).length) return;
+      this.errors=e; if(Object.keys(e).length) return null;
       const genres=mergeGenres(this.form.genres);
-      const data={
+      return {
         name:this.form.name, genres, genre:genres[0], date:this.form.date,
         programs:[...new Set((this.form.programs||[]).map(p=>String(p||'').trim()).filter(Boolean))],
         cities:[...this.form.cities], theaters:[...this.form.theaters], troupes:[...this.form.troupes],
@@ -7513,6 +7520,18 @@ const app = createApp({
         brief:this.form.brief||'', note:this.form.note, image:this.form.image,
         images:(this.form.images||[]).filter(Boolean), updatedAt:Date.now(),
       };
+    },
+    saveForm(){
+      const data=this.buildFormData(); if(!data) return;
+      this.commitWithDupCheck(data,false);
+    },
+    /** 另存为：把当前表单内容作为新记录追加，原记录保持不变 */
+    saveAsNew(){
+      const data=this.buildFormData(); if(!data) return;
+      this.commitWithDupCheck(data,true);
+    },
+    /** 重复检测后写入；asNew=true 时始终走新增分支 */
+    commitWithDupCheck(data, asNew){
       // v26.12.7：同日 + 同剧场重复检测（防手滑重复录入），编辑自身不算重复
       const dayOf=s=>String(s||'').slice(0,10);
       const tths=a=>new Set((a&&a.theaters||[]).map(t=>String(t).trim()).filter(Boolean));
@@ -7525,20 +7544,20 @@ const app = createApp({
         return false;
       });
       if(dups.length){
-        this.dupDialog={ show:true, dupList:dups, pendingData:data, isEdit:!!this.editingId };
+        this.dupDialog={ show:true, dupList:dups, pendingData:data, isEdit:!!this.editingId, asNew:!!asNew };
         return; // 暂不保存，等待用户选择
       }
-      this.commitSaveForm(data);
+      this.commitSaveForm(data, asNew);
     },
-    /** 真正写入记录（供正常保存与重复检测后强制新增共用） */
-    commitSaveForm(data){
-      if(this.editingId){
+    /** 真正写入记录（供正常保存、另存为与重复检测后强制新增共用） */
+    commitSaveForm(data, asNew){
+      if(this.editingId && !asNew){
         const i=this.records.findIndex(r=>r.id===this.editingId);
         if(i>=0) this.records.splice(i,1,{...this.records[i],...data});
-        this.toast('已保存修改');
+        this.toast('已保存');
       }else{
         this.records.push({ id:this.uid(), createdAt:Date.now(), ...data });
-        this.toast('已添加演出');
+        this.toast(asNew?'已另存为新演出':'已添加演出');
       }
       this.saveData(); this.closeModal();
     },
@@ -7549,7 +7568,7 @@ const app = createApp({
       const merged=mergeRecordsPreferRich(base,d.pendingData);
       const i=this.records.findIndex(r=>r.id===base.id);
       if(i>=0) this.records.splice(i,1,merged);
-      this.dupDialog={ show:false, dupList:[], pendingData:null, isEdit:false };
+      this.dupDialog={ show:false, dupList:[], pendingData:null, isEdit:false, asNew:false };
       this.saveData(); this.closeModal();
       this.toast('已合并到同名同场的现有记录');
     },
@@ -7557,10 +7576,10 @@ const app = createApp({
     dupForceAdd(){
       const d=this.dupDialog; if(!d) return;
       const data=d.pendingData;
-      this.dupDialog={ show:false, dupList:[], pendingData:null, isEdit:false };
-      this.commitSaveForm(data);
+      this.dupDialog={ show:false, dupList:[], pendingData:null, isEdit:false, asNew:false };
+      this.commitSaveForm(data, !!d.asNew);
     },
-    dupCancel(){ this.dupDialog={ show:false, dupList:[], pendingData:null, isEdit:false }; },
+    dupCancel(){ this.dupDialog={ show:false, dupList:[], pendingData:null, isEdit:false, asNew:false }; },
     /** 打开观演详情：列表模式用右侧浮层卡片，卡片模式用小红书式详情弹窗 */
     openDetail(id){
       if(this.listMode==='card' && this.view==='list'){
