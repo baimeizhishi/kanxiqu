@@ -8,7 +8,7 @@
 <script data-page-node-id="8fQtfNeg3GGkdziHacpx23" data-pnid-children="uFqzGalrCrtd9aDMNT18zp">
 /* 构建版本自检：版本变化时以新参数重载一次，绕开浏览器对旧 HTML 的缓存 */
 (function(){
-  var V='v26.12.18';
+  var V='v26.12.20';
   try{
     var u=new URL(location.href);
     if(!u.searchParams.has('__v')){
@@ -939,6 +939,19 @@ body.pane-open #fab{opacity:1;pointer-events:auto}
   .cal-cell.poster{min-height:0;height:clamp(56px,calc((100svh - 13rem)/6),88px)}
   .poster-ph .pd{font-size:1.5rem}
   .map-wrap{border-radius:12px}
+  /* v26.12.19：工具栏排序 / 列表卡片切换移入抽屉，顶栏下移避让小程序胶囊 */
+  .hide-mobile{display:none!important}
+  .mobile-header{padding-top:calc(env(safe-area-inset-top,0px) + 24px)}
+  .mobile-header .mh-inner{height:48px}
+  /* 详情弹窗真正全屏覆盖，不留浮层间隙 */
+  .cd-layer{padding:0!important}
+  .cd-layer>.absolute{display:none!important}
+  .cd-layer .xhs-detail{width:100vw!important;height:100dvh!important;max-height:none!important;border-radius:0!important;margin:0!important;grid-template-columns:1fr!important;grid-template-rows:minmax(0,62vh) minmax(0,1fr)!important}
+  .cd-layer .xhs-left{min-height:0!important;height:62vh!important;padding:0!important}
+  .cd-layer .xhs-left .gallery-stage{padding:.4rem!important}
+  .cd-layer .xhs-left .gallery-stage img{max-width:100%!important;max-height:100%!important;width:auto!important;height:auto!important;object-fit:contain;border-radius:6px}
+  .cd-layer .xhs-right{min-height:0!important;border-left:0!important;border-top:1px solid var(--border)}
+  /* 右栏月历在移动端不出现（详情走全屏弹窗） */
 }
 
 /* ===== v26.11.33 版式：小圆角 / 去多余彩边 / 标题字体 / 周末底色 ===== */
@@ -1146,6 +1159,39 @@ button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,te
 .gd-row.on .gd-name{color:var(--accent)}
 .gd-empty{flex:1;display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.85rem;height:16rem}
 @media(max-width:640px){.gd-wrap{gap:.6rem}.gd-ring{width:min(46%,9.5rem)}}
+
+/* ===== v26.12.19 右栏常驻月历（替换原空白诗句） ===== */
+.pane-card.pane-cal{height:var(--cal-pane-h,var(--list-h,calc(100vh - var(--pane-top) - 4.4rem)));padding:.85rem .9rem;
+  display:flex;flex-direction:column;gap:.5rem;overflow:hidden;animation:paneCardIn .26s var(--ease) both}
+.pane-cal-head{display:flex;align-items:center;gap:.35rem;flex:none}
+.pane-cal-head .cal-shift{height:30px;width:30px}
+.pane-cal-head .cal-num-input{width:3.1rem;font-size:.9rem}
+.pane-cal-head .cal-unit{font-size:.9rem;color:var(--muted);margin-right:.35rem}
+.pane-cal-head .cal-today{margin-left:auto;font-size:.68rem;padding:.28rem .55rem}
+.pane-cal-month{flex:1;min-height:0;display:flex;flex-direction:column;background:var(--surface);border-radius:var(--r)}
+.pane-cal-grid{flex:1;min-height:0;grid-auto-rows:1fr;padding:.5rem;gap:4px}
+.pane-cal-grid .nm-cell{min-height:0;padding:4px 5px;border-radius:var(--r)}
+.pane-cal-grid .nm-head{gap:3px}
+.pane-cal-grid .nm-day{font-size:.8rem}
+.pane-cal-grid .nm-count{font-size:.55rem;padding:0 4px}
+.pane-cal-grid .nm-show{gap:4px}
+.pane-cal-grid .nm-poster{height:26px;max-width:20px;border-radius:3px}
+.pane-cal-grid .nm-ph{height:26px;width:18px;border-radius:3px;font-size:.62rem}
+.pane-cal-grid .nm-title{font-size:.6rem;-webkit-line-clamp:1}
+.pane-cal-grid .nm-sub{font-size:.52rem}
+.pane-cal-genres{display:flex;flex-wrap:wrap;gap:.25rem .6rem;flex:none;padding-top:.35rem}
+.cal-genre{display:inline-flex;align-items:center;gap:.25rem;font-size:.64rem;color:var(--muted)}
+.cal-genre .dot{width:7px;height:7px;border-radius:50%;display:inline-block;flex:none}
+.cal-genre-empty{font-size:.64rem}
+.pane-cal-day{flex:none;max-height:26%;overflow-y:auto;padding-top:.35rem}
+.pane-cal-day-t{font-size:.74rem;margin-bottom:.35rem;color:var(--text);opacity:.85}
+.pane-cal-day-empty{font-size:.68rem}
+.pane-cal-ev{display:flex;align-items:center;gap:.4rem;padding:.3rem 0;cursor:pointer;border-radius:var(--r)}
+.pane-cal-ev:hover{background:var(--surface-2)}
+.pane-cal-ev-img,.pane-cal-ev-ph{width:22px;height:28px;border-radius:3px;object-fit:cover;flex:none;display:inline-flex;align-items:center;justify-content:center;background:var(--surface-2);color:var(--muted);font-size:.7rem}
+.pane-cal-ev-name{font-size:.72rem;flex:1;min-width:0}
+.pane-cal-ev-time{font-size:.6rem;flex:none}
+/* ===== /v26.12.19 右栏月历 ===== */
 body.rpt-open{overflow:hidden!important}
 
 /* ==================== v26.12.11 年度看戏报告（古风册页 · 跟随当前主题配色与字体） ==================== */
@@ -1775,6 +1821,126 @@ body.rpt-open{overflow:hidden!important}
 <meta name="apple-mobile-web-app-title" content="看戏去">
 <link rel="apple-touch-icon" href="icon-192.png">
 <link rel="icon" type="image/png" href="icon-192.png">
+<style id="v261220">
+/* ===== v26.12.20 移动端改版 / 月历 / 排行 ===== */
+/* 右栏月历：方形日期格，仅以主题色区分有无演出 */
+.nm-grid .nm-cell,.pane-cal-grid .nm-cell{aspect-ratio:1/1;min-height:0;height:auto!important}
+.pane-cal{max-height:var(--cal-pane-h);overflow:hidden}
+.pane-cal-month{overflow:hidden}
+.pane-cal-grid{grid-auto-rows:auto!important;align-content:start;padding:.4rem!important;gap:4px!important}
+.pane-cal-grid .nm-cell{padding:3px 4px!important;display:flex;flex-direction:column;align-items:flex-start;justify-content:flex-start;gap:2px;background:var(--surface-2)}
+.pane-cal-grid .nm-cell .nm-day{font-size:.72rem;line-height:1;width:1.35rem;height:1.35rem;display:inline-flex;align-items:center;justify-content:center}
+.pane-cal-grid .nm-cell.has{background:color-mix(in srgb,var(--accent) 14%,var(--surface))}
+.pane-cal-grid .nm-cell.has .nm-day{color:var(--accent);font-weight:700}
+.pane-cal-grid .nm-cell.today .nm-day{background:var(--accent);color:#fff;border-radius:50%;box-shadow:none!important;width:1.35rem;height:1.35rem;font-size:.68rem}
+.pane-cal-grid .nm-cell.today{background:var(--accent-soft)}
+.pane-cal-grid .nm-cell.sel{background:color-mix(in srgb,var(--accent) 24%,var(--surface))}
+.pane-cal-grid .nm-cell.other{background:var(--surface);opacity:.45}
+.pane-cal-grid .nm-cell.all-cancel{opacity:.62}
+.nm-evdot{display:block;width:5px;height:5px;border-radius:50%;background:var(--accent);margin:1px auto 0;flex:none}
+.pane-cal-grid .nm-cell.other .nm-evdot{display:none}
+/* 演员管理移动端返回按钮（桌面隐藏） */
+.amgr-mobile-back,.amgr-m-title{display:none}
+.mob-set-back{display:none}
+@media(max-width:767px){
+  /* 顶部搜索栏只留搜索框 */
+  .mobile-header .mh-csv,.mobile-header .mh-more{display:none!important}
+  /* 观演列表不显示戏词 */
+  .lyric-bar{display:none!important}
+  /* 观演列表：仅保留移动端卡片列表，关闭桌面行与右栏，避免重复信息 */
+  .list-shell .split-left>.show-list{display:none!important}
+  .split-right{display:none!important}
+  .list-shell,.list-shell.split-shell{display:block!important}
+  /* 空状态：移动端仅保留卡片列表中的一条提示，隐藏桌面白色卡片提示 */
+  .empty-desktop{display:none!important}
+  /* 筛选按钮：图标化、与多选按钮同尺寸（位于多选右侧） */
+  .toolbar-card>.tb-filter-btn{display:inline-flex!important;align-items:center;justify-content:center}
+  /* 分段控件：选中块与胶囊外框圆角一致 */
+  .toolbar-card .tb-seg button,.toolbar-card .segmented button{border-radius:999px!important}
+  .tb-filter-badge{position:absolute;top:-4px;right:-4px;min-width:15px;height:15px;padding:0 3px;border-radius:999px;background:var(--accent);color:#fff;font-size:.55rem;line-height:15px;text-align:center;font-weight:600}
+  /* 添加 / 编辑演出：全屏 */
+  .form-modal{align-items:stretch!important;padding:0!important}
+  .form-modal>.modal-box{width:100vw!important;height:100dvh!important;max-height:none!important;border-radius:0!important}
+  .form-modal .form-scroll{border-radius:0!important}
+  /* 统计页隐藏“统计范围”文字 */
+  .stat-range-label{display:none!important}
+  /* 排行：隐藏表头；仅显示当前排序指标并靠右；姓名完整显示 */
+  .actor-rank-head{display:none!important}
+  .actor-rank-row{display:flex!important;align-items:center!important;gap:.5rem!important}
+  .actor-rank-row>.min-w-0{flex:1!important;min-width:0!important}
+  .actor-rank-row>.min-w-0 .truncate{overflow:visible!important;text-overflow:clip!important;white-space:normal!important;word-break:break-word;line-height:1.25}
+  .actor-rank-row>.rk-col{display:none!important}
+  .actor-rank-row.rk-sort-count>.rk-col.rk-count,
+  .actor-rank-row.rk-sort-cost>.rk-col.rk-cost,
+  .actor-rank-row.rk-sort-scoreSum>.rk-col.rk-scoreSum,
+  .actor-rank-row.rk-sort-scoreAvg>.rk-col.rk-scoreAvg,
+  .actor-rank-row.rk-sort-overall>.rk-col.rk-overall{display:block!important;margin-left:auto!important;flex:none!important;text-align:right!important;white-space:nowrap}
+  /* 抽屉 6 项 3 列 */
+  .mobile-sheet .ms-grid{grid-template-columns:repeat(3,1fr)!important}
+  /* 设置 / 数据中心：移动端全屏 + 左右双栏 */
+  .set-box:has(>.set-side){position:fixed;inset:0;width:100vw!important;height:100dvh!important;max-height:none!important;border-radius:0!important;grid-template-columns:100px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+  .set-box>.set-side{display:flex!important;flex-direction:column!important;gap:.12rem!important;overflow-y:auto!important;overflow-x:hidden!important;border-right:1px solid var(--border)!important;border-bottom:0!important;padding:.4rem .3rem!important}
+  .set-box .set-side-hd{display:block!important;font-size:.56rem!important;text-align:center;padding:.45rem .1rem .2rem!important;letter-spacing:.02em}
+  .set-box .set-item{width:100%!important;min-width:0!important;margin:0 0 .12rem!important;flex:none!important;flex-direction:column;justify-content:center;gap:.22rem!important;padding:.45rem .18rem!important;font-size:.64rem!important;text-align:center;line-height:1.2}
+  .set-box .set-item span{white-space:normal!important;word-break:keep-all}
+  .set-box .set-item svg{width:16px!important;height:16px!important}
+  .set-box .set-item .ml-auto{margin-left:0!important;font-size:.5rem!important}
+  .set-box .set-main{padding:.7rem .65rem!important}
+  .set-box .set-main h3{font-size:1rem}
+  .set-box .set-card{padding:.7rem!important}
+  /* 设置页（非数据中心）：移动端取消左右栏，单栏列表 → 详情 */
+  .set-box.set-box-settings{grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important;background:var(--bg)!important}
+  .set-box.set-box-settings>.set-side{display:flex!important;flex-direction:column!important;gap:0!important;overflow-y:auto!important;overflow-x:hidden!important;border-right:0!important;border-bottom:0!important;padding:.8rem .75rem calc(1.5rem + env(safe-area-inset-bottom))!important;background:var(--bg)!important}
+  .set-box.set-box-settings.mob-detail>.set-side{display:none!important}
+  .set-box.set-box-settings.mob-list>.set-main{display:none!important}
+  .set-box.set-box-settings .set-side-hd{display:block!important;font-size:.68rem!important;text-align:left!important;padding:.9rem .35rem .5rem!important;letter-spacing:.04em;font-weight:400;color:var(--muted)}
+  .set-box.set-box-settings .set-item{display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;width:100%!important;min-width:0!important;flex:none!important;gap:.75rem!important;margin:0 0 .5rem!important;padding:.72rem .85rem!important;font-size:.86rem!important;line-height:1.3;text-align:left!important;background:var(--surface)!important;border-radius:14px!important;color:var(--text)}
+  .set-box.set-box-settings .set-item span{white-space:normal!important;word-break:keep-all}
+  .set-box.set-box-settings .set-item svg{width:20px!important;height:20px!important;padding:8px;box-sizing:content-box;border-radius:10px;background:var(--accent-soft);color:var(--accent);flex:none}
+  .set-box.set-box-settings .set-item::after{content:'\203A';margin-left:auto;color:var(--muted);font-size:1.1rem;line-height:1;flex:none}
+  .set-box.set-box-settings.mob-list .set-item,.set-box.set-box-settings.mob-list .set-item.on{color:var(--text)!important;font-weight:400!important;background:var(--surface)!important}
+  .set-box.set-box-settings .set-main{padding:.8rem .75rem calc(1.5rem + env(safe-area-inset-bottom))!important}
+  .mob-set-back{display:flex!important;align-items:center;gap:.4rem;margin:0 0 .7rem;min-height:1.8rem}
+  .mob-set-back-btn{display:inline-flex;align-items:center;gap:.05rem;font-size:.86rem;color:var(--accent);padding:.15rem .25rem .15rem 0;background:transparent}
+  .mob-set-back-btn svg{width:19px;height:19px;color:inherit!important;background:transparent!important;padding:0!important}
+  .mob-set-back-t{font-size:.82rem;color:var(--muted)}
+  /* 更新日志：移动端全屏 + 单栏（取消左栏），仅显示最新版本内容 */
+  .cl-box{position:fixed!important;inset:0!important;margin:0!important;width:100vw!important;max-width:100vw!important;height:100dvh!important;max-height:none!important;border-radius:0!important;grid-template-columns:minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+  .cl-side{display:none!important}
+  .cl-main{padding:.9rem .85rem calc(1.4rem + env(safe-area-inset-bottom))!important}
+  /* 演员管理：全屏页面 + 左右双栏 */
+  .amgr-layer{padding:0!important}
+  .amgr-layer>.amgr-box{position:fixed;inset:0;width:100vw!important;height:100dvh!important;max-height:none!important;border-radius:0!important;z-index:70}
+  .amgr-box .amgr-head{padding:.45rem .4rem!important;gap:.2rem!important;min-height:2.6rem}
+  .amgr-box .amgr-body{grid-template-columns:96px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
+  .amgr-box .amgr-body.has-sel{grid-template-columns:96px minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}
+  .amgr-box .amgr-body.has-sel .amgr-side,.amgr-box .amgr-body.has-sel .amgr-main{grid-row:2}
+  .amgr-box .amgr-side{border-right:1px solid var(--border)!important;border-bottom:0!important;max-height:none!important;overflow-y:auto!important;padding:.4rem .3rem!important}
+  .amgr-box .amgr-side-hd{font-size:.58rem!important;padding:.2rem .2rem .4rem!important;text-align:center}
+  .amgr-box .amgr-side .input{font-size:.62rem!important;padding:.25rem .3rem!important;margin-bottom:.35rem!important}
+  .amgr-box .amgr-troupe-item{font-size:.64rem!important;padding:.35rem .25rem!important;gap:.2rem!important}
+  .amgr-box .amgr-troupe-item .cnt{font-size:.52rem!important;margin-left:0!important;white-space:nowrap}
+  .amgr-box .amgr-main{padding:.55rem .5rem!important}
+  .amgr-box .amgr-top{max-height:none!important;padding:.6rem .55rem 1.2rem!important}
+  .amgr-box .amgr-grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important;gap:.35rem!important}
+  .amgr-box .amgr-rec-row{font-size:.64rem;gap:.3rem!important;padding:.4rem!important}
+  .amgr-box .amgr-radar-wrap{padding:.2rem 0 .4rem!important}
+  .amgr-box .amgr-backbtn{padding:.25rem .3rem!important;font-size:.64rem!important;gap:.15rem!important}
+  .amgr-mobile-back{display:inline-flex!important;align-items:center;gap:.15rem;padding:.25rem .3rem!important;font-size:.66rem!important;color:var(--muted);background:transparent;flex:none}
+  .amgr-m-title{display:block!important;font-size:.86rem!important;line-height:1.1;margin:0 auto;padding-right:1.6rem;white-space:nowrap}
+}
+</style>
+<style id="v261220-import-full">
+.import-full-layer{position:fixed!important;inset:0!important;z-index:90!important;align-items:stretch!important;padding:0!important}
+.import-full-page{width:100vw;max-width:100vw;height:100dvh;max-height:none;background:var(--bg);display:flex;flex-direction:column;overflow:hidden}
+.import-full-head{flex:none;display:grid;grid-template-columns:1fr auto 1fr;align-items:center;gap:.5rem;padding:.65rem .85rem;background:var(--bg);border-bottom:1px solid var(--border)}
+.import-full-head h2{font-size:1.05rem;font-family:var(--title-font);font-weight:400;white-space:nowrap}
+.import-head-spacer{width:3.5rem}
+.import-full-body{flex:1;min-height:0;overflow-y:auto;padding:1rem;max-width:720px;width:100%;margin:0 auto}
+.import-full-body .set-card{margin-bottom:.85rem}
+.import-full-body .grid.sm\:grid-cols-2{grid-template-columns:1fr}
+@media(min-width:768px){.import-full-layer{padding:1.5rem!important;align-items:center!important;justify-content:center!important}.import-full-page{width:min(720px,100%);height:calc(100dvh - 3rem);border-radius:var(--r)}}
+</style>
 </head>
 <body data-page-node-id="nw59FJb06J74bftm6A3TAT" class="min-h-screen">
 <div data-page-node-id="NIm1NaL1SgftMdSP5ytBSS" id="app" v-cloak @touchstart.passive="onBackTouchStart" @touchend.passive="onBackTouchEnd">
@@ -1786,13 +1952,8 @@ body.rpt-open{overflow:hidden!important}
       <svg data-page-node-id="vjfyA470jwPLOPfQnHKl2i" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path data-page-node-id="ImeRUZ8UGWCSwAfIFs232l" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <input data-page-node-id="wINBD1fbqMvzIoLCDOChHv" aria-label="搜索" placeholder="搜索演出 / 简评 / 演员" v-model.trim="filters.q">
     </div>
-    <button data-page-node-id="9ZsFeRC75Sgcl71EBrntod" @click="openCsvSync" aria-label="本地 CSV 自动同步" class="top-icon-btn relative flex-none" title="本地 CSV 自动同步">
-      <svg data-page-node-id="kwb1Ea0vKsGWroEoBJUSFt" :style="csvSyncEnabled?'color:var(--accent)':''" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path data-page-node-id="L8L8Wvpz1exGgd7OdcOg3V" d="M4 8h12m0 0-3-3m3 3-3 3M20 16H8m0 0 3-3m-3 3 3 3" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <span data-page-node-id="bmX3tA96qlS9U2CcyJKJL8" :style="{background:csvSyncColor}" class="absolute top-0.5 right-0.5 w-2 h-2 rounded-full"></span>
-    </button>
-    <button data-page-node-id="d8xMUdWlvDIlZ6JSbiuWsC" @click="mobileMenu=true" aria-label="更多功能" title="更多功能">
-      <svg data-page-node-id="hZTYnbrxrvteCxvkOHp0yH" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path data-page-node-id="L6D35kmFoG9MZmLZKG0qXq" d="M3.75 6.75h16.5M3.75 12h16.5M3.75 17.25h16.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    </button>
+    
+    
   </div>
 </header>
 
@@ -1804,7 +1965,7 @@ body.rpt-open{overflow:hidden!important}
     </div>
     <!--pnid:QBWMBVbsqX6zMBxqZ5M45b--><!-- 视图切换 -->
     <nav data-page-node-id="09EGx7rCjRHUBf5idFZBhn" class="flex gap-1 rounded-lg p-0.5" style="background:var(--surface-2)">
-      <button data-page-node-id="pcHQmi5gsl2GJq6XMs1U1U" :key="v.k" :style="view===v.k ? 'background:var(--accent);color:#fff' : 'color:var(--muted)'" @click="switchView(v.k)" class="px-3 py-1 rounded-md text-sm transition-all" v-for="v in [{k:'list',t:'列表'},{k:'calendar',t:'日历'},{k:'dashboard',t:'统计'},{k:'achievements',t:'成就'}]"><!--pnid:ZvkRAj7l7hTbTRVH2DtJC4-->{{ v.t }}</button>
+      <button data-page-node-id="pcHQmi5gsl2GJq6XMs1U1U" :key="v.k" :style="view===v.k ? 'background:var(--accent);color:#fff' : 'color:var(--muted)'" @click="switchView(v.k)" class="px-3 py-1 rounded-md text-sm transition-all" v-for="v in [{k:'list',t:'列表'},{k:'dashboard',t:'统计'},{k:'achievements',t:'成就'}]"><!--pnid:ZvkRAj7l7hTbTRVH2DtJC4-->{{ v.t }}</button>
     </nav>
     <div data-page-node-id="uhNhtBjn4PpGWPj2FNihDG" class="flex-1"></div>
     <!--pnid:KAjGktsOdPG46sTHeDQn38--><!-- CSV 自动同步：右侧图标组最左侧 -->
@@ -1845,7 +2006,7 @@ body.rpt-open{overflow:hidden!important}
 <main data-page-node-id="hZGHanKe4GVMLplxacizIL" class="app-main max-w-7xl mx-auto px-4 pt-3 pb-28">
 
 <!--pnid:sj2PXBQ345h7jZgDGrboWm--><!-- ========== 戏词签名横幅（列表 / 日历共用） ========== -->
-<div data-page-node-id="qaXOYOemOVUE67aCE3axw4" class="lyric-bar mb-4 flex items-center gap-3" v-if="view==='list'||view==='calendar'">
+<div data-page-node-id="qaXOYOemOVUE67aCE3axw4" class="lyric-bar mb-4 flex items-center gap-3" v-if="view==='list'">
   <div data-page-node-id="Y4TFiCGKu1ocMXnh8KsAXj" class="flex-1 min-w-0">
     <Transition data-page-node-id="HS8XmX9aJ0WxhdQ6VbJryZ" mode="out-in" name="fade">
       <div data-page-node-id="QAskUXipdFfFOhA069S8jr" :key="lyricIdx" class="lyric-text truncate"><!--pnid:tNnrytirSrNTkq3FdY2W0y-->{{ currentLyric }}</div>
@@ -1868,6 +2029,10 @@ body.rpt-open{overflow:hidden!important}
     <button data-page-node-id="ooz6WAxRMLWZqVWgDuXkJg" :style="selectMode?'background:var(--accent);color:#fff;border-color:var(--accent)':''" :title="selectMode?'退出多选模式':'进入多选模式（可批量删除）'" @click="toggleSelectMode" aria-label="选择" class="btn-ghost rounded-lg tb-btn !px-2 shrink-0">
       <svg data-page-node-id="PJx6z4l1tS6QBtR6tNZg9e" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="xMZ2x0jM8u051v1b99cYMQ" d="M9 12.75L11.25 15 15 9.75M6.75 4.5h10.5a2.25 2.25 0 012.25 2.25v10.5a2.25 2.25 0 01-2.25 2.25H6.75A2.25 2.25 0 014.5 17.25V6.75A2.25 2.25 0 016.75 4.5z" stroke-linecap="round" stroke-linejoin="round"/></svg>
     </button>
+    <button data-page-node-id="nI2iWXIa7cUtw7DJ70S76D" @click="showFilters=!showFilters" :title="showFilters?'收起筛选':'筛选'" aria-label="筛选" class="btn-ghost rounded-lg tb-btn tb-filter-btn relative !px-2 shrink-0">
+      <svg data-page-node-id="PPDuSTOJIUCMCUGV4nP4r9" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path data-page-node-id="JCLw0QTicK6Bc8DJP87ijO" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <span class="tb-filter-badge" v-if="activeFilterCount">{{ activeFilterCount }}</span>
+    </button>
     <div data-page-node-id="ZwZCunVBqchJ1LvMWGVJtN" class="relative flex-1 min-w-[200px]">
       <svg data-page-node-id="AdQC2s80rMxqLn1sYuLBgh" class="w-4 h-4 absolute left-3 top-1/2 -translate-y-1/2 muted" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path data-page-node-id="Uc8pHt4p9FdQkundJrQmnf" d="M21 21l-5.197-5.197m0 0A7.5 7.5 0 105.196 5.196a7.5 7.5 0 0010.607 10.607z" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <input data-page-node-id="9pLKHqTIhaNrzNhzFhc9Oh" @blur="onSearchBlur" @focus="qFocus=true" @keydown.enter="rememberSearch" class="input tb-input pl-9" placeholder="全文搜索：名称 / 简评 / 演员…" v-model.trim="filters.q">
@@ -1882,17 +2047,12 @@ body.rpt-open{overflow:hidden!important}
     <div data-page-node-id="3CB2aQyZddigV73EsB8Bn1" class="segmented tb-seg" title="按演出时间分类">
       <button data-page-node-id="fAgvEcTRGU1MfiN6BasIA3" :key="t.k" :style="timeFilter===t.k?'background:var(--accent);color:#fff':'color:var(--muted)'" @click="timeFilter=t.k" v-for="t in [{k:'all',t:'全部'},{k:'watched',t:'已观看'},{k:'unwatched',t:'未观看'},{k:'canceled',t:'已取消'}]"><!--pnid:elWZuo3gH2Mlf5KTzpIxhQ-->{{ t.t }}</button>
     </div>
-    <button data-page-node-id="nI2iWXIa7cUtw7DJ70S76D" @click="showFilters=!showFilters" class="btn-ghost rounded-lg tb-btn">
-      <svg data-page-node-id="PPDuSTOJIUCMCUGV4nP4r9" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path data-page-node-id="JCLw0QTicK6Bc8DJP87ijO" d="M12 3c2.755 0 5.455.232 8.083.678.533.09.917.556.917 1.096v1.044a2.25 2.25 0 01-.659 1.591l-5.432 5.432a2.25 2.25 0 00-.659 1.591v2.927a2.25 2.25 0 01-1.244 2.013L9.75 21v-6.568a2.25 2.25 0 00-.659-1.591L3.659 7.409A2.25 2.25 0 013 5.818V4.774c0-.54.384-1.006.917-1.096A48.32 48.32 0 0112 3z" stroke-linecap="round" stroke-linejoin="round"/></svg><!--pnid:lXaa80IIJXjDvJahknnCsK-->
-      筛选
-      <span data-page-node-id="LuXwTyp3chpP05yvgDZIQP" class="text-xs px-1.5 rounded-full text-white" v-if="activeFilterCount" style="background:var(--accent)"><!--pnid:zNV6tpZMhhJyum8Q9djwAA-->{{ activeFilterCount }}</span>
-    </button>
-    <select data-page-node-id="7F667eBCk9xOjKXjfImJxA" class="input tb-input !w-auto" v-model="filters.sort">
+        <select data-page-node-id="7F667eBCk9xOjKXjfImJxA" class="input tb-input !w-auto hide-mobile" v-model="filters.sort">
       <option data-page-node-id="BsGh3fV1XlFdcPvdRW9dp9" value="dateDesc"><!--pnid:STaFwvRmBjuRN1eQbMxaqA-->日期 ↓</option><option data-page-node-id="XSyHQo5OAEwmOSl4u0275C" value="dateAsc"><!--pnid:BMY79Swy66wMsbCGoWRXf5-->日期 ↑</option>
       <option data-page-node-id="L43HS9ZLzkW6UySK8ufKKz" value="watchedFirst"><!--pnid:gs6GYO8penxcglQPKUybw9-->已观看优先</option><option data-page-node-id="lw1oSSiuQYwHxQqtRnsm5s" value="unwatchedFirst"><!--pnid:w0D2t8VJea6ZnKFyhZYkUT-->未观看优先</option>
       <option data-page-node-id="osrNV0U7WhebFa4EuNyODQ" value="ratingDesc"><!--pnid:Ghr5HGc9CqPn6oCu4uDW7w-->来凿了指数 ↓</option><option data-page-node-id="pQWKqxC3WOBBLsuDyqzNpS" value="ratingAsc"><!--pnid:ge0zUZK3ljRnPbMgEfuXHt-->来凿了指数 ↑</option><option data-page-node-id="NdfzNC1MXoMio6JW1EBpnv" value="costDesc"><!--pnid:syAfUKglIY4QQCYeGhyL6A-->花费 ↓</option><option data-page-node-id="LnpQhchRLy5mjGX4bKaL1J" value="costAsc"><!--pnid:yt2sZpg2w3FfqJcuiWzgon-->花费 ↑</option>
     </select>
-    <div data-page-node-id="xoiP44gFi4FrSrsCQhCk58" class="segmented tb-seg">
+    <div data-page-node-id="xoiP44gFi4FrSrsCQhCk58" class="segmented tb-seg hide-mobile">
       <button data-page-node-id="tjvyvOjH83NWnchemBE9y8" :style="listMode==='list'?'background:var(--accent);color:#fff':'color:var(--muted)'" @click="backToList" title="列表视图"><!--pnid:BZ0nKIWQS59axFOO2ExYvg-->列表</button>
       <button data-page-node-id="CEa5a3i4DCq6KpBp455t19" :style="listMode==='card'?'background:var(--accent);color:#fff':'color:var(--muted)'" @click="listMode='card'" title="卡片视图（竖版票根）"><!--pnid:OdkZ5ChZvAI4uUtfldtra0-->卡片</button>
     </div>
@@ -2030,7 +2190,7 @@ body.rpt-open{overflow:hidden!important}
       </div>
     </div>
   </TransitionGroup>
-  <div data-page-node-id="E6Ic8YG3YW9a6bG3dq4Zmc" class="card py-16 text-center muted" v-if="!sortedRecords.length">暂无符合条件的演出记录</div>
+  <div data-page-node-id="E6Ic8YG3YW9a6bG3dq4Zmc" class="card py-16 text-center muted empty-desktop" v-if="!sortedRecords.length">暂无符合条件的演出记录</div>
 
   <!--pnid:n8CtJ3BKhRr5qi68WNFB5s--><!-- 移动端卡片 -->
   <div data-page-node-id="wUBZsfg3erVDqUQp2qMA0v" class="md:hidden space-y-3">
@@ -2111,155 +2271,6 @@ body.rpt-open{overflow:hidden!important}
     </TransitionGroup>
   </div>
   <div data-page-node-id="bcB1V8QyFo7egbNGWhqEhd" class="card py-16 text-center muted" v-if="listMode==='card' && !sortedRecords.length">暂无符合条件的演出记录</div>
-</section>
-
-<!--pnid:SOVu3V9MoPfaHAGJtkSjGH--><!-- ==================== 日历视图 ==================== -->
-<section data-page-node-id="JUYciHlYn5mahuAjbKzXvi" v-if="view==='calendar'">
-  <div data-page-node-id="MZ1PAWMhAiiaixgiOGlnEb" class="card p-4 mb-4 cal-wrap">
-    <div data-page-node-id="nK8WlRbWtLSu2ThqOnrlJ9" class="flex flex-wrap items-center gap-3">
-      <div data-page-node-id="0B4mQqk9BD9uh6lnulzTC6" class="segmented tb-seg">
-        <button data-page-node-id="ZH7rAqkFrAPsTBQkm9j0Kn" :style="calMode==='month'?'background:var(--accent);color:#fff':'color:var(--muted)'" @click="calMode='month'"><!--pnid:z4k61Z2KiA9XCleasdvlwl-->月</button>
-        <button data-page-node-id="0nP11xSBmHziLCKi7r8srH" :style="calMode==='week'?'background:var(--accent);color:#fff':'color:var(--muted)'" @click="calMode='week'" class="mobile-only"><!--pnid:XMRyf3pr3dtFQ1FdnnuPk2-->周</button>
-        <button data-page-node-id="ZmOIW55igkIHlEeFNVrdDo" :style="calMode==='year'?'background:var(--accent);color:#fff':'color:var(--muted)'" @click="calMode='year'"><!--pnid:EMRfjsgXhavX3mY7d5dY09-->年</button>
-      </div>
-      <button data-page-node-id="sKFp8DGStXLDxTlE4EXBEd" @click="calToday" class="btn-ghost rounded-lg tb-btn"><!--pnid:B45ce0ZOiU11z6YD4Gis3j-->今天</button>
-      <!--pnid:yTukLeichYXdH7SOkHpM8Q--><!-- 年份 / 月份：左右按钮翻动，也可直接输入数字 -->
-      <div data-page-node-id="pIEnvY2IsZwaLTCULnfkp5" class="flex items-center gap-1" title="左右按钮切换年月，也可直接输入数字">
-        <button data-page-node-id="wntug07vVXJYDa8ol9m3q7" :title="calMode==='month'?'上一个月':'上一年'" @click="calShift(-1)" aria-label="上一个" class="cal-shift">
-          <svg data-page-node-id="qpltKGHDb0TC9isuBQRwfF" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="4FwkVQ6k2le1S0VN92ftWI" d="M15.75 19.5L8.25 12l7.5-7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-        <input data-page-node-id="L22e24I63QPL52H5NDi3ab" @change="normalizeCalYear" aria-label="修改年份" class="cal-num-input no-spin" max="2100" min="1900" type="number" v-model.number="calYear">
-        <span data-page-node-id="yAS1XKSUVnK58mbuIWkNfN" class="serif text-xl font-bold"><!--pnid:iC1C0KZ1PeYN7T57n0eEaQ-->年</span>
-        <template data-page-node-id="hVNdv86njA93OcJcy7Xmy7" v-if="calMode==='month'">
-          <input data-page-node-id="bvLFTsDJurLuAP9ebz1GaU" aria-label="修改月份" class="cal-num-input no-spin" max="12" min="1" type="number" v-model.number="calMonthDisplay">
-          <span data-page-node-id="d1E2sS4Cbw4IKEMgeUZ7ee" class="serif text-xl font-bold"><!--pnid:izr90lrBjM7kaIr45FVmES-->月</span>
-        </template>
-        <button data-page-node-id="fxXKkcG7rCZcjbwaKcsIJw" :title="calMode==='month'?'下一个月':'下一年'" @click="calShift(1)" aria-label="下一个" class="cal-shift">
-          <svg data-page-node-id="SwI4S3NY4yOzhenc34isEO" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="zaATb30t8S1dDgiYCjwbLU" d="M8.25 4.5l7.5 7.5-7.5 7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-        </button>
-      </div>
-      <div data-page-node-id="3c6fKa1VUcnsHJVXf7UV3V" class="flex-1"></div>
-      <div data-page-node-id="I9HpmGkaCx2NChsDyOAwHz" class="flex flex-wrap gap-x-3 gap-y-1 justify-end">
-        <span data-page-node-id="oNddrfHgi6ZTznOs3Tdib5" :key="g" class="text-xs muted flex items-center gap-1" v-for="g in usedGenres"><i data-page-node-id="L5yLUb7x4Fr5TcTRp8bkZM" :style="{background:genreColor(g)}" class="dot"></i><!--pnid:vUDAd1HSgz84CgJLi8rjCB-->{{ g }}</span>
-      </div>
-    </div>
-  </div>
-
-  <!--pnid:aEanfcJAQ8Ycv6ZUz9TM44--><!-- 左侧：日历（最上方 / 最左侧） + 右侧：统计信息 -->
-  <div data-page-node-id="VdMQyFOXUtOwIPi8ISsZaM" class="grid grid-cols-1 lg:grid-cols-[minmax(0,1fr)_290px] gap-4 items-start">
-    <div data-page-node-id="ITnVnp5gpHCKtN4i7K9BZq" class="min-w-0">
-
-  <!--pnid:s4NIWjgfIOJck6dg05V260--><!-- 月历 -->
-  <div data-page-node-id="TlM2xDY43D3Gu7Vjv1nDhC" class="card overflow-hidden" v-if="calMode==='month'">
-    <div class="nm-weekhead">
-      <div :class="{wk:i>=5}" :key="d" v-for="(d,i) in ['一','二','三','四','五','六','日']">周{{ d }}</div>
-    </div>
-    <Transition :name="calDir>=0?'cal-dir-next':'cal-dir-prev'" mode="out-in">
-    <div :key="calYear+'-'+calMonth" class="nm-grid">
-      <!-- v26.12.4 月历全新设计：票根卡风格。有演出 → 日期 + 迷你海报 + 剧名/时间；无演出 → 留白；非当月 → 整格灰化 -->
-      <div :class="{other:!c.inMonth, today:c.date===todayStr, sel:c.date===selectedDate, has:c.records.length, 'all-cancel':c.records.length&&c.records.every(r=>r.status==='取消'), wk:ci%7>=5}" :key="c.key" :style="{animationDelay:(ci*8)+'ms'}" @click="c.inMonth && (selectedDate=c.date)" class="nm-cell" v-for="(c,ci) in gridFor(calYear,calMonth)">
-        <div class="nm-head">
-          <span class="nm-day">{{ c.day }}</span>
-          <span class="nm-count" v-if="c.records.length>1">{{ c.records.length }}</span>
-        </div>
-        <div class="nm-show" v-if="c.records.length">
-          <img :alt="c.records[0].name" :src="posterOf(c).image" class="nm-poster" v-if="posterOf(c)">
-          <div class="nm-ph" v-else>{{ c.records[0].name.slice(0,1) }}</div>
-          <div class="nm-meta">
-            <div class="nm-title">{{ c.records[0].name }}</div>
-            <div class="nm-sub">{{ fmtTime(c.records[0].date) }}<template v-if="c.records.length>1"> 等{{ c.records.length }}场</template></div>
-          </div>
-        </div>
-      </div>
-    </div>
-    </Transition>
-  </div>
-
-  <!--pnid:Sm4dE1dTVcTtUcp668Hm3z--><!-- 周历（移动端）：左右滑动切换周 -->
-  <div data-page-node-id="wIg4eBXqDr9JKEAiwPkBF9" @touchend.passive="onCalTouchEnd" @touchstart.passive="onCalTouchStart" class="card overflow-hidden" v-if="calMode==='week'">
-    <div data-page-node-id="PQA0VDZKVVm0ZKGOiD5EQK" class="grid grid-cols-7 text-center text-xs font-medium muted border-b" style="border-color:var(--border); background:var(--surface-2)">
-      <div data-page-node-id="6Zdu92yPeQxmfz5maii2o0" :key="d" class="py-2" v-for="d in ['一','二','三','四','五','六','日']"><!--pnid:EJmQnquOJaoTzXFNRiMQSs-->周{{ d }}</div>
-    </div>
-    <div data-page-node-id="96tzJUSsBCyda7GTgNavvC" class="grid grid-cols-7 cal-grid-gap">
-      <div data-page-node-id="MPoxOSzv1pQb5s5UWdu8x6" :class="{today:c.date===todayStr, sel:c.date===selectedDate, other:c.date.slice(0,7)!==dayjs(selectedDate||todayStr).format('YYYY-MM'), 'no-poster':!posterOf(c)}" :key="c.date" :style="{animationDelay:(ci*24)+'ms'}" @click="selectedDate=c.date" class="cal-cell poster !min-h-[92px]" v-for="(c,ci) in weekCells">
-        <template data-page-node-id="gWjHcqDLZPZrtxfK1W0Q8d" v-if="posterOf(c)"><img data-page-node-id="MBYso4Q26AKemGBEysNHGs" :alt="posterOf(c).name" :src="posterOf(c).image" class="poster-img"><div data-page-node-id="ksLyAteOXfPS3Iw8EKlnIG" class="poster-mask"></div></template>
-        <div data-page-node-id="yJrNFJ0lXL24hPM1QSUEeM" class="poster-ph" v-else></div>
-        <div data-page-node-id="RIQc12P6Oo7rJdY3mqhVXI" class="flex items-center justify-between px-1 pt-0.5">
-          <span data-page-node-id="Md1OvET0EoN3UquhSY9xm4" class="flex items-center gap-1"><span data-page-node-id="qAiKZjMj5MqdRkw35u83Wj" class="cal-num"><!--pnid:Hi5xyH83w6MU5ywEu9UHhR-->{{ c.day }}</span><span data-page-node-id="KO1qMgfdfNNyXYSdftVl6Y" class="cal-today-tag" v-if="c.date===todayStr"><!--pnid:UCPQ7pNjxUtkV1CYs6W2cz-->今日</span></span>
-          <span data-page-node-id="hijunSPdZGHq9TWQlMAhcx" class="poster-count" v-if="c.records.length"><!--pnid:m5pDRkiHJVujso9ctcM1SS-->{{ c.records.length }}</span>
-        </div>
-        <div data-page-node-id="Wi6joz0llW9S9hDSJh69uh" class="poster-title" v-if="c.records.length"><!--pnid:2nc93QayX5UaYSgHetWbtY-->{{ c.records[0].name }}</div>
-      </div>
-    </div>
-    <div data-page-node-id="n5W3ZEKCz4KGELr7kQZexj" class="text-center text-[.65rem] muted py-2"><!--pnid:hItvTXz7nt7YnbGRgH7VDc-->左右滑动切换周 · 点击日期查看当天演出</div>
-  </div>
-
-  <!-- v26.12.5 年历：北昆购票指南风格逐月日卡看板（电脑端展示方式），整体风格与观演列表一致 -->
-  <div class="card p-4 md:p-6" v-else-if="calMode==='year'">
-    <Transition :name="calDir>=0?'cal-dir-next':'cal-dir-prev'" mode="out-in">
-    <div :key="'yv'+calYear">
-      <div class="yv-topbar">
-        <div class="serif text-lg font-bold">{{ calYear }} 年观演 <span class="accent">{{ yearMonths.total }}</span> 场</div>
-        <span class="text-xs muted">点亮 {{ yearMonths.activeDays }} 天 · 点击演出查看详情，点击日期进入当月月历</span>
-      </div>
-      <template :key="'ym'+mi" v-for="(mo,mi) in yearMonths.months">
-        <div class="yv-gaprow"><span>{{ mi+1 }} 月<template v-if="mo.count"><span class="yv-mc">{{ mo.count }} 场</span></template></span></div>
-        <div class="yv-weekhead"><div :key="'wh'+d" v-for="d in ['一','二','三','四','五','六','日']">周{{ d }}</div></div>
-        <div class="yv-week" :key="'yw'+mi+'-'+wi" v-for="(w,wi) in mo.rows">
-          <div :class="{empty:!d.inMonth, today:d.date===todayStr}" :key="d.date" :style="{animationDelay:((wi*7+di)*6)+'ms'}" @click="pickYvDay(d)" class="yv-day" v-for="(d,di) in w">
-            <div class="yv-dh"><span class="yv-dn">{{ d.day }}</span><span class="yv-dw">周{{ d.wk }}</span></div>
-            <div :class="{watched:isDimmed(r)&&!isCanceled(r), canceled:isCanceled(r)}" :key="r.id" @click.stop="openDetail(r.id)" class="yv-ev" v-for="r in d.records">
-              <div class="yv-evtxt">
-                <div class="yv-meta">{{ fmtTime(r.date) }} <span class="yv-city" v-if="tagsOf(r,'theaters').length||tagsOf(r,'cities').length">{{ (tagsOf(r,'theaters').length?tagsOf(r,'theaters'):tagsOf(r,'cities')).join('、') }}</span></div>
-                <div class="yv-play" v-html="hlText(r.name)"></div>
-                <div class="yv-cast" v-if="r.actors&&r.actors.length">{{ r.actors.slice(0,3).join('、') }}</div>
-              </div>
-              <img :alt="r.name" :src="r.image" class="yv-poster" v-if="r.image">
-            </div>
-          </div>
-        </div>
-      </template>
-    </div>
-    </Transition>
-  </div>
-    </div><!--pnid:MXOwzXXQXFGgk6lAZcqKP1--><!-- /左列 -->
-
-    <!--pnid:7DyD1H7rE7DrEh8LObiPvB--><!-- 右列：当月 / 当年统计 -->
-    <div data-page-node-id="3L63w3NjYT2KNBBlYvW0LP" class="grid grid-cols-2 lg:grid-cols-1 gap-3 content-start">
-      <div data-page-node-id="c7Fipmxb64vA0G8bmGbvCa" class="card p-4">
-        <div data-page-node-id="rTOYLy4Cae3QaJaV0bN12s" class="text-xs muted mb-1"><!--pnid:T1jP7Mnl7OAtYQhN73lrP7-->{{ calMode==='month'?'当月':'当年' }}观演总场次</div>
-        <div data-page-node-id="rkdh9U1I53lAWzU0scs0vR" class="serif text-3xl font-bold"><!--pnid:Lxntj7sjrudRb1s4nVehiS-->{{ periodSummary.count }}</div>
-        <div data-page-node-id="UnmQBAv9epryyD0Wy6e4lf" class="text-xs muted mt-1"><!--pnid:F4D2wlOKKh3Y0eqdTd5yKs-->共 {{ periodSummary.shows }} 场有记录演出</div>
-      </div>
-      <div data-page-node-id="zWCNe0fddBQSFnsPkuyAtM" class="card p-4">
-        <div data-page-node-id="HhrNaYvjXoE1AZjFBb8OVL" class="text-xs muted mb-1"><!--pnid:PJ2guI1EtyhWr3Z03DQABj-->{{ calMode==='month'?'当月':'当年' }}花费总量</div>
-        <div data-page-node-id="at0XM7f0jSKaG2sXafSDg5" @click="toggleMoney" class="serif text-3xl font-bold accent money"><!--pnid:KcfTv40kjCVe0FnNsDgqm1-->{{ fmtMoney(periodSummary.cost) }}</div>
-        <div data-page-node-id="sBPou600DZLC50r6lp7FpD" class="text-xs muted mt-1"><!--pnid:NCWiHv4TpaHQzRdNu1X4pM-->票价 + 其他费用 · 点击金额可隐藏</div>
-      </div>
-      <div data-page-node-id="2Vqh7Z0QrqEMlQzCxd7Nro" class="card p-4 col-span-2 lg:col-span-1">
-        <div data-page-node-id="zWmqzBXAZKH3gVhtaYhh7b" class="text-xs muted mb-1"><!--pnid:oNqEnsrCKgmv4A8vXxCi6d-->涉及曲种 / 演员</div>
-        <div data-page-node-id="HgYF0BIlvbU8Qz7VN2geWN" class="serif text-3xl font-bold"><!--pnid:mMiz6ZhIBK4Zz6EmUywyke-->{{ periodSummary.genres }} <span data-page-node-id="eg6IIeRjy33kPjV5J5kpME" class="text-base muted"><!--pnid:zUiUEzMkK1NpC9ByxHka2V-->种</span><!--pnid:YusDWfZWVNnU5jNd9tzQiQ--> · {{ periodSummary.actors }} <span data-page-node-id="xzYARRLAQUrePHbteg7PfR" class="text-base muted"><!--pnid:40TN80u60JZV03tuwcC7wl-->位</span></div>
-        <div data-page-node-id="5NzjtaLAukifcyKPuqBIDp" class="text-xs muted mt-1"><!--pnid:TPRDHN230d6bdgWRwU7es9-->点击日期查看当天演出详情</div>
-      </div>
-    </div>
-  </div>
-
-  <!--pnid:Ys2YkpLMVX3A2GWYZe6kZ2--><!-- 当日演出 -->
-  <div data-page-node-id="YbdLBWAbRjgCuZqLmIgFjF" class="card p-4 mt-4" v-if="selectedDate">
-    <h3 data-page-node-id="xNtkw6ueUsmzPEcXkLPlLs" class="serif font-bold mb-3"><!--pnid:11uq19gWEPRMZ8qRDmv3Gk-->{{ dayjs(selectedDate).format('M月D日 dddd') }} · {{ dayRecords.length }} 场演出</h3>
-    <div data-page-node-id="qTiLfjdSjSG1KtKOhhOEIV" class="muted text-sm" v-if="!dayRecords.length"><!--pnid:9QM8Qp4XIn1AS6qVdhAFae-->这一天没有演出安排。</div>
-    <div data-page-node-id="CdGe9RBO3xbeft1n73bfRR" :key="r.id" @click="openDetail(r.id)" class="flex items-center gap-3 py-2.5 border-b last:border-0 cursor-pointer hover:opacity-80" data-record-open v-for="r in dayRecords" style="border-color:var(--border)">
-      <img data-page-node-id="U63g96dERasFAV7FcbTqbM" :src="r.image" class="w-11 h-11 rounded-lg object-cover" v-if="r.image">
-      <div data-page-node-id="smmMbisQXhSytWyVvlXpKj" class="w-11 h-11 rounded-lg flex items-center justify-center serif text-lg" v-else style="background:var(--accent-soft); color:var(--accent)"><!--pnid:FzDmR89ms6q9CZMCzjNzQg-->{{ r.name.slice(0,1) }}</div>
-      <div data-page-node-id="AXq86zHTHvtRSQM1CSoB28" class="min-w-0 flex-1">
-        <div data-page-node-id="Me8RsbAfc8DhQhzCzNU9IR" class="font-medium truncate"><!--pnid:xmGqqhKxBg5NuPsZoqgLxO-->{{ r.name }}</div>
-        <div data-page-node-id="PIhl7RSxJpJjO9wzpPdFQz" class="text-xs muted"><!--pnid:4KzqbOMvuLNoyu7VG8KKSb-->{{ fmtTime(r.date) }} · {{ dayLabel(r) }} · {{ tagsOf(r,'cities').join('、')||'—' }} {{ tagsOf(r,'theaters').join('、') }}</div>
-      </div>
-      <span data-page-node-id="TWKedk9wfOIOuJ592Tr1eB" :key="'dg'+g" :style="tagChipStyle('genres',g)" class="chip !cursor-default" v-for="g in genresOf(r)"><!--pnid:rVYhk1lEBYJpJgQef6hpRw-->{{ g }}</span>
-      <span data-page-node-id="SB7cGHEY4j15mODtyDVYgF" :style="statusStyle(displayStatus(r))" class="chip !cursor-default hidden sm:inline-flex"><!--pnid:v9MkNDqa9n3hPlbJnqdGmt-->{{ statusLabel(r) }}</span>
-      <span data-page-node-id="BVxS3tpstbdtfQHZ8tigPJ" @click.stop="toggleMoney" class="text-xs font-bold money"><!--pnid:HcxZKwsVre8B9bPgKUf3dl-->{{ fmtCardMoney(r) }}</span>
-    </div>
-  </div>
 </section>
 
 <!--pnid:hf7n04YIqNMIuxMropdRZH--><!-- ==================== 统计视图 ==================== -->
@@ -2349,15 +2360,15 @@ body.rpt-open{overflow:hidden!important}
         <span data-page-node-id="t9OepJEm8gFPoguQufu8IW"><!--pnid:zghxewyDIi0MPgt002aLGF-->排名 / 剧团</span><span data-page-node-id="YYUyXA6gqNBzecpTZXsCUH"><!--pnid:HVCOOWeHFgPo1xEuBs2m89-->观看</span><span data-page-node-id="up59tlIK13v08ZDOQZ6wuG"><!--pnid:AdKxsyUuqPlErSvg5nBfhn-->总分</span><span data-page-node-id="Frd1niDytUEfHSrGLQ7HDv"><!--pnid:Y0uPp6OLdNmw6AIy0LTEZe-->均分</span><span data-page-node-id="zzS1FUjQuxPUzBWJ2r5Hoi"><!--pnid:PTCkMZC68VaUe4D6EkpKQp-->累计消费</span>
       </div>
       <div data-page-node-id="kOPCaWXYf983CLP76YpKvv" class="mt-1 space-y-1">
-        <div data-page-node-id="7H9R1Z9vCdOwjTUkd95ec3" :key="a.name" @click="filterByTroupe(a.name)" class="actor-rank-row" v-for="(a,i) in troupeStats.slice(0,10)">
+        <div data-page-node-id="7H9R1Z9vCdOwjTUkd95ec3" :key="a.name" @click="filterByTroupe(a.name)" :class="'rk-sort-'+troupeSort" class="actor-rank-row" v-for="(a,i) in troupeStats.slice(0,10)">
           <div data-page-node-id="9CoselYxU7Eh3azjSmsDG6" class="flex items-center gap-2 min-w-0">
             <span data-page-node-id="1BmfUX8uIujvqyIBpCvJ4V" :class="{top:i===0}" class="rank-num"><!--pnid:qwXq8E0YvY0uNmyom8rz02-->{{ i+1 }}</span>
             <span data-page-node-id="cFR9AIlEUJelEMk9NoceNQ" class="font-medium truncate"><!--pnid:ew8JjCjgiFFBabH73loAZI-->{{ a.name }}</span>
           </div>
-          <span data-page-node-id="V83OfMFbk8QqaxwYYNAZwc" class="text-xs muted text-center"><!--pnid:4jsvb19IFGv7cj0w6ovgkt-->{{ a.count }} 场</span>
-          <span data-page-node-id="g7WImKdLmt7KPI1qosXfGt" class="text-xs text-center"><!--pnid:ycIXkOXeAOc6n9b4ciZ1P4-->{{ a.scoreCnt ? a.scoreSum.toFixed(1) : '—' }}</span>
-          <span data-page-node-id="s5cr22IO2klE8exA23yLWq" class="text-xs text-center"><!--pnid:rm57RFsW178lhx1b470EHX-->{{ a.scoreCnt ? a.scoreAvg.toFixed(1) : '—' }}</span>
-          <span data-page-node-id="jTrcEcFfBiXw3HJfGKtzVC" @click.stop="toggleMoney" class="text-xs accent text-right money"><!--pnid:mZ52ZPlws1MZh1VznjpaGf-->{{ fmtMoney(a.cost) }}</span>
+          <span data-page-node-id="V83OfMFbk8QqaxwYYNAZwc" class="rk-col rk-count text-xs muted text-center"><!--pnid:4jsvb19IFGv7cj0w6ovgkt-->{{ a.count }} 场</span>
+          <span data-page-node-id="g7WImKdLmt7KPI1qosXfGt" class="rk-col rk-scoreSum text-xs text-center"><!--pnid:ycIXkOXeAOc6n9b4ciZ1P4-->{{ a.scoreCnt ? a.scoreSum.toFixed(1) : '—' }}</span>
+          <span data-page-node-id="s5cr22IO2klE8exA23yLWq" class="rk-col rk-scoreAvg text-xs text-center"><!--pnid:rm57RFsW178lhx1b470EHX-->{{ a.scoreCnt ? a.scoreAvg.toFixed(1) : '—' }}</span>
+          <span data-page-node-id="jTrcEcFfBiXw3HJfGKtzVC" @click.stop="toggleMoney" class="rk-col rk-cost text-xs accent text-right money"><!--pnid:mZ52ZPlws1MZh1VznjpaGf-->{{ fmtMoney(a.cost) }}</span>
         </div>
         <div data-page-node-id="GMEMTLusdZOLYp242jruv1" class="text-xs muted py-3 text-center" v-if="!troupeStats.length"><!--pnid:oKRuagiZ788EXOtAJikjck-->暂无剧团数据</div>
       </div>
@@ -2432,18 +2443,18 @@ body.rpt-open{overflow:hidden!important}
             <span data-page-node-id="kr5ZZbfP6BnPZYH88Q2hOY"><!--pnid:w09cN2i7nP2c2Hesh7L6bL-->排名 / 演员</span><span data-page-node-id="S4uumbcNsoFAC7AToUV7MR"><!--pnid:DfWOpHpMNjWi6KAPWXrZFP-->观看</span><span data-page-node-id="mKOJ49GwBBexYVnjtpFL4X"><!--pnid:BVec8Fw7dtJwYmijKAtD3r-->总分</span><span data-page-node-id="ABxRX7wKb8LlmAEcdlLBNB"><!--pnid:0vON5A3XmOG5l5nakX53ds-->均分</span><span data-page-node-id="R4NVSqCQHVuHcCFJsvWRLP"><!--pnid:O9CcuSsu2zk7wRjWJt98QC-->综合分</span><span data-page-node-id="rEO06Q2ScbwFpzmdKFNGvk"><!--pnid:SdQ8DkxhS8auxd8WE3CGDi-->累计消费</span>
           </div>
           <div data-page-node-id="dV3FIDURYrwPwEJEuguuTv" class="mt-1 space-y-1">
-            <div data-page-node-id="xZ5IJ4nrVp5WLKeBt10Vuh" :key="a.name" @click="openActorProfile(a.name)" class="actor-rank-row actor-rank-6" v-for="(a,j) in actorStats.slice(col*10,col*10+10)">
+            <div data-page-node-id="xZ5IJ4nrVp5WLKeBt10Vuh" :key="a.name" @click="openActorProfile(a.name)" :class="'rk-sort-'+actorSort" class="actor-rank-row actor-rank-6" v-for="(a,j) in actorStats.slice(col*10,col*10+10)">
               <div data-page-node-id="lMh7fVoETbFlUnovMJADaQ" class="flex items-center gap-2 min-w-0">
                 <span data-page-node-id="psm2t6fXh1B0RJqYOFTRaM" :class="{top:(col*10+j)===0}" class="rank-num"><!--pnid:Kb46BVyVHYTyzmlItICuvz-->{{ col*10+j+1 }}</span>
                 <img data-page-node-id="GIxuVpM1f0PKYn4aH0Pd4f" :src="actorAvatars[a.name]" class="avatar w-7 h-7 flex-none" v-if="actorAvatars[a.name]">
                 <span data-page-node-id="BDvEvrUTBCSp651eEvUUnL" class="avatar-ph w-7 h-7 rounded-md text-[.65rem] flex-none" v-else><!--pnid:oBU0DlKRqt7CJtwubBoOrE-->{{ a.name.slice(0,1) }}</span>
                 <span data-page-node-id="JkPrvkLWGhrsojvyLE6dJ6" class="font-medium truncate"><!--pnid:ZmSNEhcOIwJeEaUcO4Z7kl-->{{ a.name }}</span>
               </div>
-              <span data-page-node-id="75PIyp61q8CXQ6OOVTNPxg" class="text-xs muted text-center"><!--pnid:PemCZ94QYDIUTKuW2SLSw4-->{{ a.count }} 场</span>
-              <span data-page-node-id="6UOttkXNNh2Oqv5nMbOag2" class="text-xs text-center"><!--pnid:bjvngXv9TEihPvLyN4JF31-->{{ a.scoreCnt ? a.scoreSum.toFixed(1) : '—' }}</span>
-              <span data-page-node-id="ve68DdYtzTI4UvHrMnMj2e" class="text-xs text-center"><!--pnid:06cVKpW8UQiJktvFNBAbod-->{{ a.scoreCnt ? a.scoreAvg.toFixed(1) : '—' }}</span>
-              <span data-page-node-id="0345kFnRf3USNdbtm7xRj5" :title="'综合分 '+a.overall.toFixed(2)" class="text-xs text-center wenkai"><!--pnid:fy90YtmQUGI24dA95UMGta-->{{ a.tier }} <span data-page-node-id="ky3hslFLC2d530DE6krB4Y" class="muted"><!--pnid:AJPWbp3LLadVhuEIRyANWt-->{{ a.overall.toFixed(1) }}</span></span>
-              <span data-page-node-id="TfZfQ0TjLjUcgFCNqZmqfm" @click.stop="toggleMoney" class="text-xs accent text-right money"><!--pnid:yoVMy7T2RAPppFddPusT9q-->{{ fmtMoney(a.cost) }}</span>
+              <span data-page-node-id="75PIyp61q8CXQ6OOVTNPxg" class="rk-col rk-count text-xs muted text-center"><!--pnid:PemCZ94QYDIUTKuW2SLSw4-->{{ a.count }} 场</span>
+              <span data-page-node-id="6UOttkXNNh2Oqv5nMbOag2" class="rk-col rk-scoreSum text-xs text-center"><!--pnid:bjvngXv9TEihPvLyN4JF31-->{{ a.scoreCnt ? a.scoreSum.toFixed(1) : '—' }}</span>
+              <span data-page-node-id="ve68DdYtzTI4UvHrMnMj2e" class="rk-col rk-scoreAvg text-xs text-center"><!--pnid:06cVKpW8UQiJktvFNBAbod-->{{ a.scoreCnt ? a.scoreAvg.toFixed(1) : '—' }}</span>
+              <span data-page-node-id="0345kFnRf3USNdbtm7xRj5" :title="'综合分 '+a.overall.toFixed(2)" class="rk-col rk-overall text-xs text-center wenkai"><!--pnid:fy90YtmQUGI24dA95UMGta-->{{ a.tier }} <span data-page-node-id="ky3hslFLC2d530DE6krB4Y" class="muted"><!--pnid:AJPWbp3LLadVhuEIRyANWt-->{{ a.overall.toFixed(1) }}</span></span>
+              <span data-page-node-id="TfZfQ0TjLjUcgFCNqZmqfm" @click.stop="toggleMoney" class="rk-col rk-cost text-xs accent text-right money"><!--pnid:yoVMy7T2RAPppFddPusT9q-->{{ fmtMoney(a.cost) }}</span>
             </div>
             <div data-page-node-id="uPlA740rfvFr5y8PMeacZB" class="text-xs muted py-3 text-center" v-if="!actorStats.length && col===0"><!--pnid:0RzVcNxXNxdqASfZ9mq4gV-->暂无演员数据</div>
           </div>
@@ -2629,15 +2640,45 @@ body.rpt-open{overflow:hidden!important}
   </div>
   </div>
  </div>
- <div data-page-node-id="zDFzAJ0cBHHVzzkEEXHt3a" class="pane-card pane-blank" v-else>
-  <div data-page-node-id="fGvUXRVEykG7zuUdb2uxZn" class="pane-blank-inner serif"><!--pnid:Swx5vZxqVUODk85Ysme6tC-->你说得对，但是嫣红开遍，姹紫开遍<br data-page-node-id="bxOlLY6Yxk92OIRkb8tGMl"><!--pnid:5ZHRhI75yxoGX48h28yCdP-->姹紫嫣红都开遍</div>
+ <div data-page-node-id="zDFzAJ0cBHHVzzkEEXHt3a" class="pane-card pane-cal" v-else>
+  <!-- v26.12.19：月历常驻右栏（原空白诗句位置），高度与左栏底部对齐 -->
+  <div class="pane-cal-head">
+    <button @click="calShift(-1)" aria-label="上一个月" class="cal-shift" title="上一个月">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M15.75 19.5L8.25 12l7.5-7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <input @change="normalizeCalYear" aria-label="修改年份" class="cal-num-input no-spin" max="2100" min="1900" type="number" v-model.number="calYear">
+    <span class="serif cal-unit">年</span>
+    <input aria-label="修改月份" class="cal-num-input no-spin" max="12" min="1" type="number" v-model.number="calMonthDisplay">
+    <span class="serif cal-unit">月</span>
+    <button @click="calShift(1)" aria-label="下一个月" class="cal-shift" title="下一个月">
+      <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path d="M8.25 4.5l7.5 7.5-7.5 7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    </button>
+    <button @click="calToday" class="btn-ghost rounded-lg cal-today">{{ Number(todayStr.slice(5,7)) }} 月今天</button>
+  </div>
+  <div class="pane-cal-month">
+    <div class="nm-weekhead">
+      <div :class="{wk:i>=5}" :key="d" v-for="(d,i) in ['一','二','三','四','五','六','日']">周{{ d }}</div>
+    </div>
+    <Transition :name="calDir>=0?'cal-dir-next':'cal-dir-prev'" mode="out-in">
+    <div :key="calYear+'-'+calMonth" class="nm-grid pane-cal-grid">
+      <div :class="{other:!c.inMonth, today:c.date===todayStr, sel:c.date===selectedDate, has:c.records.length, 'all-cancel':c.records.length&&c.records.every(r=>r.status==='取消'), wk:ci%7>=5}" :key="c.key" :style="{animationDelay:(ci*8)+'ms'}" @click="onCalCellClick(c)" class="nm-cell" v-for="(c,ci) in gridFor(calYear,calMonth)">
+        <span class="nm-day">{{ c.day }}</span>
+        <i class="nm-evdot" v-if="c.records.length"></i>
+      </div>
+    </div>
+    </Transition>
+  </div>
+  <div class="pane-cal-genres">
+    <span :key="g" class="cal-genre" v-for="g in usedGenres"><i :style="{background:genreColor(g)}" class="dot"></i>{{ g }}</span>
+    <span class="cal-genre-empty muted" v-if="!usedGenres.length">暂无曲种数据</span>
+  </div>
  </div>
 </aside>
 </Teleport>
 
 <!--pnid:Iz5afDkf71rRqQMSiFHTLF--><!-- 回到顶部 -->
 <Transition data-page-node-id="pOiZF2BsOMoXt3jkDdO5lf" name="fade">
-  <button data-page-node-id="7jw4J054WZdYzEyYsWgHYj" @click="scrollToTop" aria-label="回到顶部" id="toTop" title="回到顶部" v-if="showTopBtn">
+  <button data-page-node-id="7jw4J054WZdYzEyYsWgHYj" @click="scrollToTop" aria-label="回到顶部" id="toTop" title="回到顶部" v-if="showTopBtn && (!isMobile || (view==='list' && !modal))">
     <svg data-page-node-id="w2xQyHu6ZcosJaJj5v0KEH" class="w-6 h-6" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24"><path data-page-node-id="mpG4l712XKbAjAGzDIiBBM" d="M12 19.5V4.5m0 0l-6 6m6-6l6 6" stroke-linecap="round" stroke-linejoin="round"/></svg>
   </button>
 </Transition>
@@ -2649,22 +2690,22 @@ body.rpt-open{overflow:hidden!important}
 
 <!--pnid:0xCsCg7eOczkBiSLDk84ea--><!-- ==================== 移动端底部导航 ==================== -->
 <nav data-page-node-id="54scWiWBYEzKwbLqZGaPn6" aria-label="底部导航" class="mobile-nav">
-  <button data-page-node-id="8nNYlr3tW8iWRlgZN1LYXX" :class="{active:view==='list'}" @click="switchView('list')" class="nav-item">
-    <svg data-page-node-id="wk6W1cwOuJQ3Wy1bVcEgd5" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path data-page-node-id="h7KxdUGCA4dT3tTY1VCtfh" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span data-page-node-id="B0lCtKCqxsV5mOOYRmpHON"><!--pnid:I5RORo736LsARgivnRmvuK-->首页</span>
+  <button data-page-node-id="8nNYlr3tW8iWRlgZN1LYXX" :class="{active:view==='list' && !modal}" @click="switchView('list')" class="nav-item">
+    <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M4 8.25A2.25 2.25 0 016.25 6h11.5A2.25 2.25 0 0120 8.25v1.1a2.65 2.65 0 000 5.3v1.1A2.25 2.25 0 0117.75 18H6.25A2.25 2.25 0 014 15.75v-1.1a2.65 2.65 0 000-5.3v-1.1zM14.5 6.5v11" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>演出</span>
   </button>
-  <button data-page-node-id="UPAUl0XjVFdRbWWRoaMGH5" :class="{active:view==='calendar'}" @click="switchView('calendar')" class="nav-item">
-    <svg data-page-node-id="MpBFRcI8FeLatlnDtXvpHn" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path data-page-node-id="J7abnzQ8EWjRS9gCyKIQAA" d="M6.75 3v2.25M17.25 3v2.25M3 18.75V7.5a2.25 2.25 0 012.25-2.25h13.5A2.25 2.25 0 0121 7.5v11.25m-18 0A2.25 2.25 0 005.25 21h13.5A2.25 2.25 0 0021 18.75m-18 0v-7.5A2.25 2.25 0 015.25 9h13.5A2.25 2.25 0 0121 11.25v7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span data-page-node-id="8juUk0rLKXeodupHeQGEnn"><!--pnid:xkBb4R4hzbaB6NLMRz7ZuA-->日历</span>
+  <button data-page-node-id="XbNDaKUuZ0l61H27KNdbCv" :class="{active:view==='dashboard' && !modal}" @click="switchView('dashboard')" class="nav-item">
+    <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>统计</span>
   </button>
-  <button data-page-node-id="CATDNv5Jf6UDl6XCLdXCKd" @click="openForm()" aria-label="添加演出" class="nav-add"><span data-page-node-id="aGHpXDW8nBvELBLLNCuXcn"><svg data-page-node-id="k364Pp0lfM9pSCBewN8Crr" fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path data-page-node-id="MwXkiSX6tjpDgvw1fdnKlM" d="M12 4.5v15m7.5-7.5h-15" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
-  <button data-page-node-id="XbNDaKUuZ0l61H27KNdbCv" :class="{active:view==='dashboard'}" @click="switchView('dashboard')" class="nav-item">
-    <svg data-page-node-id="BbyTO4saqjjmysjBu3VmUt" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path data-page-node-id="Z2vAOxTVOw1ZcHwUWuWRs7" d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span data-page-node-id="K9TOTTM95rs32oouRypmvG"><!--pnid:mIT3pl0BLebIRSVUL4o0o0-->统计</span>
+  <button data-page-node-id="CATDNv5Jf6UDl6XCLdXCKd" @click="openAddMenu()" aria-label="添加演出" class="nav-add"><span><svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 4.5v15m7.5-7.5h-15" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
+  <button data-page-node-id="achNav1222" :class="{active:view==='achievements' && !modal}" @click="switchView('achievements')" class="nav-item">
+    <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M16.5 18h-9m10.5 2.25h-12a1.5 1.5 0 01-1.5-1.5v-6a1.5 1.5 0 011.5-1.5h12a1.5 1.5 0 011.5 1.5v6a1.5 1.5 0 01-1.5 1.5zM8.25 11.25V4.5A.75.75 0 019 3.75h.75a3 3 0 013 3v.75m0 0v4.5m0-4.5a3 3 0 013-3h.75a.75.75 0 01.75.75v6.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
+    <span>成就</span>
   </button>
   <button data-page-node-id="kN8gdmIWiiLS5E9W6g8rJn" :class="{active:mobileMenu}" @click="mobileMenu=true" class="nav-item">
-    <svg data-page-node-id="JF6SHWimzTHqmHLZoDMPov" fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path data-page-node-id="PZFKZ6BgrIH0VPuEaxVJs7" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" stroke-linecap="round" stroke-linejoin="round"/></svg>
-    <span data-page-node-id="bacmeXjXIQBnqJWF395hhL"><!--pnid:gwQQmfVZiAPioG5vpE7GWM-->我的</span>
+    <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><circle cx="5" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="12" cy="12" r="1.7" fill="currentColor" stroke="none"/><circle cx="19" cy="12" r="1.7" fill="currentColor" stroke="none"/></svg>
+    <span>更多</span>
   </button>
 </nav>
 
@@ -2675,24 +2716,33 @@ body.rpt-open{overflow:hidden!important}
     <div data-page-node-id="tY9TZG31PXcmMg5ijN2JD1" class="ms-handle"></div>
     <div data-page-node-id="lODnwwA8Nvc6HKz1HMPgdJ" class="ms-title"><!--pnid:c1eKtUxXsqY9CPsJspQbnS-->更多功能</div>
     <div data-page-node-id="NIfecVIzWREOYoETQP441i" class="ms-grid">
-      <div data-page-node-id="aZW7iU5C21DDSzkUopvY0h" @click="switchView('achievements')" class="ms-item"><div data-page-node-id="ER7jO16vk9k7bdqiD9dfr7" class="ms-ico"><svg data-page-node-id="OkRoQakZPBhNxA38QTv9jU" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="SqCGRWp6uXTSs13siLtroS" d="M16.5 18h-9m10.5 2.25h-12a1.5 1.5 0 01-1.5-1.5v-6a1.5 1.5 0 011.5-1.5h12a1.5 1.5 0 011.5 1.5v6a1.5 1.5 0 01-1.5 1.5zM8.25 11.25V4.5A.75.75 0 019 3.75h.75a3 3 0 013 3v.75m0 0v4.5m0-4.5a3 3 0 013-3h.75a.75.75 0 01.75.75v6.75" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span data-page-node-id="zuvICRDWGEcpiAMrMT6SOT"><!--pnid:o2MLWnJwNv3Mx6ruuXmNA6-->里程碑成就</span></div>
-      <div data-page-node-id="fDros0yscjRVSD51bHwGaf" @click="openCsvSync" class="ms-item"><div data-page-node-id="4tpgoETmpdmoVbUPle7RhK" class="ms-ico"><svg data-page-node-id="Jfr3L4cMfzUVTyt4Cd7pYh" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="i5ke4iMJnrEYOQb1P1JE7y" d="M4 8h12m0 0-3-3m3 3-3 3M20 16H8m0 0 3-3m-3 3 3 3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span data-page-node-id="um4uwRLA0MbzBmzCD4YkiO"><!--pnid:cOaw7Fhp8shDTYHVMqWPVI-->CSV 同步</span></div>
+      <div data-page-node-id="amgrMs1222" @click="openMobileItem('actorMgr')" class="ms-item"><div class="ms-ico"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span>演员管理</span></div>
       <div data-page-node-id="yc2KRleWbQ21bqesizbBt7" @click="openDataCenter" class="ms-item"><div data-page-node-id="Vkxtxhr6jD6zrQ3LSlxAz5" class="ms-ico"><svg data-page-node-id="gu9GVKhwYVcQEWCyyHMoHP" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="fECEOceLHQCYEhpO91MZbJ" d="M20.25 6.375c0 2.278-3.694 4.125-8.25 4.125S3.75 8.653 3.75 6.375m16.5 0c0-2.278-3.694-4.125-8.25-4.125S3.75 4.097 3.75 6.375m16.5 0v11.25c0 2.278-3.694 4.125-8.25 4.125s-8.25-1.847-8.25-4.125V6.375" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span data-page-node-id="HIEcJeOsArbj8xggGk8rpz"><!--pnid:3JJWMbQDq6YQNpMmKFi49J-->数据管理</span></div>
-      <div data-page-node-id="2zV0q7mWOGKP9rpb9DiJqW" @click="openMobileItem('actorMgr')" class="ms-item"><div data-page-node-id="txhJnMmiPFZ48KuuM7y8U5" class="ms-ico"><svg data-page-node-id="rE6nqkY0qnjoRx01THlwcd" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="j8FjeAbgj3hEJfpQLbRzp1" d="M12 4.75a3.75 3.75 0 100 7.5 3.75 3.75 0 000-7.5zM4.5 20.25a7.5 7.5 0 0115 0" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span data-page-node-id="HZwVQ051MyhTLIhBKJimyr"><!--pnid:Jj5zEo1ctEAbiKK6P7Qlgz-->演员档案</span></div>
-      <div data-page-node-id="qAn2uNh1nbTdrkcR1K6WW5" @click="openMobileSettings('alias')" class="ms-item"><div data-page-node-id="K74pOmRTUOxulgCI45esrK" class="ms-ico"><svg data-page-node-id="XSzFlpV0zGsnP0KrUfDLyT" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="Orooz0o3S31Z6F6BalawwI" d="M15.75 6a3.75 3.75 0 11-7.5 0 3.75 3.75 0 017.5 0zM4.501 20.118a7.5 7.5 0 0114.998 0A17.933 17.933 0 0112 21.75c-2.676 0-5.216-.584-7.499-1.632z" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span data-page-node-id="NDEFslLNL3YE44nKAoLvbK"><!--pnid:P6pwMWbNE3zmU5kM5pikU3-->演员管理</span></div>
       <div data-page-node-id="ug8iemEGlR1btMDJgdtpON" @click="openMobileItem('trash')" class="ms-item"><div data-page-node-id="hs7uzvYamMMPQPsifdeyCV" class="ms-ico"><svg data-page-node-id="3b0G09grS67gV7pKU3EQKH" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="pbr11cKPWQT8Q2yTFPsJW3" d="M14.74 9l-.35 9m-4.79 0L9.26 9m9.97-3.21L18.16 19.67a2.25 2.25 0 01-2.24 2.08H8.08a2.25 2.25 0 01-2.24-2.08L4.77 5.79" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span data-page-node-id="Jf5mVmR3RmWhu55Zvo9fIL"><!--pnid:OrHBMNXH7gIu1EFO1XOiiU-->回收站</span></div>
       <div data-page-node-id="9lMdP6Dj1s39OYigk9FLJX" @click="openMobileItem('settings')" class="ms-item"><div data-page-node-id="ioS6EGX0X7U4fVQ5Iu8BoF" class="ms-ico"><svg data-page-node-id="Xgw3sEz4t5jNuhFnvUjuST" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="WdcQapxQLVq2rDFlb253Dz" d="M9.594 3.94c.09-.542.56-.94 1.11-.94h2.593c.55 0 1.02.398 1.11.94l.213 1.281c.063.374.313.686.645.87.074.04.147.083.22.127.324.196.72.257 1.075.124l1.217-.456a1.125 1.125 0 011.37.49l1.296 2.247a1.125 1.125 0 01-.26 1.431l-1.003.827c-.293.24-.438.613-.431.992a6.759 6.759 0 010 .255c-.007.378.138.75.43.99l1.005.828c.424.35.534.954.26 1.43l-1.298 2.247a1.125 1.125 0 01-1.369.491l-1.217-.456c-.355-.133-.75-.072-1.076.124a6.57 6.57 0 01-.22.128c-.331.183-.581.495-.644.869l-.213 1.28c-.09.543-.56.941-1.11.941h-2.594c-.55 0-1.02-.398-1.11-.94l-.213-1.281c-.062-.374-.312-.686-.644-.87a6.52 6.52 0 01-.22-.127c-.325-.196-.72-.257-1.076-.124l-1.217.456a1.125 1.125 0 01-1.369-.49l-1.297-2.247a1.125 1.125 0 01.26-1.431l1.004-.827c.292-.24.437-.613.43-.992a6.932 6.932 0 010-.255c.007-.378-.138-.75-.43-.99l-1.004-.828a1.125 1.125 0 01-.26-1.43l1.297-2.247a1.125 1.125 0 011.37-.491l1.216.456c.356.133.751.072 1.076-.124.072-.044.146-.087.22-.128.332-.183.582-.495.644-.869l.214-1.281z" stroke-linecap="round" stroke-linejoin="round"/><path data-page-node-id="CQR3yht8wlYpE2Ph0RQUEl" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span data-page-node-id="okiji6DkvzJOt6TtXXoXU1"><!--pnid:MJo6EmeQ8In6Sh2cIoO5fv-->设置</span></div>
       <div data-page-node-id="AFuZ58ksXEbwI2UStRQ1TD" @click="toggleNotify" class="ms-item"><div data-page-node-id="c59o76I7Floug1LSiyrHCN" class="ms-ico"><svg data-page-node-id="VJlKYduQx2L3vOrQJYWnuy" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="WrwZTy4LCBV79s474XynSM" d="M14.857 17.082a23.848 23.848 0 005.454-1.31A8.967 8.967 0 0118 9.75V9A6 6 0 006 9v.75a8.967 8.967 0 01-2.312 6.022c1.733.64 3.56 1.085 5.455 1.31m5.714 0a24.255 24.255 0 01-5.714 0m5.714 0a3 3 0 11-5.714 0" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span data-page-node-id="bY33MN8yNcEekhnHApwyc7"><!--pnid:2RQaUdUU81XkqHJzWnyUuk-->演出提醒</span></div>
-      <div data-page-node-id="kB6Jhb3LkEGfsvirs52nKQ" @click="toggleMoney" class="ms-item"><div data-page-node-id="AqNrycguJY3xsCOB7kjx5L" class="ms-ico"><svg data-page-node-id="a30K0j0YkGr8QN69emBjYE" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="M1gC5T1JqQVq6qZc2P7xHB" d="M12 6v12m-3-3l3 3 3-3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span data-page-node-id="E19PdfkZntZoZOTL3dmBXF"><!--pnid:PEfKRUB9LgZlWkFXDcKtgA-->{{ moneyVisible?'隐藏金额':'显示金额' }}</span></div>
-      <div data-page-node-id="mil79cEja8Yu3ze2lP2X7z" @click="openMobileItem('list')" class="ms-item"><div data-page-node-id="ErdEKotCm1bvzRasV2MFa4" class="ms-ico"><svg data-page-node-id="1M9qWHfh9bdyLeNXt5fjxR" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="QRL6tNwsLb2CdT3pSNEPUo" d="M2.25 12l8.954-8.955c.44-.439 1.152-.439 1.591 0L21.75 12M4.5 9.75v10.125c0 .621.504 1.125 1.125 1.125H9.75v-4.875c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125V21h4.125c.621 0 1.125-.504 1.125-1.125V9.75" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span data-page-node-id="pXwshIDjNOlJXhM7x2EGht"><!--pnid:rpzj1RW9QPYPxaN5lCwmUq-->回到首页</span></div>
       <div data-page-node-id="wirlTnsC91KUNWBrmjLipK" @click="openMobileItem('changelog')" class="ms-item"><div data-page-node-id="GO7vprQZzQCMM8GOLYpSao" class="ms-ico"><svg data-page-node-id="ZnK4zCqIMQBGoKdlRBhHd1" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="l8oZLY7O1UKaeLN1IKSpgW" d="M12 6.75v5.25l3.25 1.75M21 12a9 9 0 11-18 0 9 9 0 0118 0z" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span data-page-node-id="2j3zkHRnwm45om5NqEu7PI"><!--pnid:vCRWEASd3Ce1oZ7C3xOtLe-->更新日志<i data-page-node-id="vkD2KDOPliMlH61r5bFRCH" class="ms-dot" v-if="changelogUnread"></i></span></div>
+    </div>
+  </div>
+</div>
+
+<!--pnid:addSheet1223--><!-- 移动端「+」操作菜单：新增观演信息 / 批量导入 / AI导入 -->
+<div data-page-node-id="addSheet1223" class="mobile-sheet add-sheet" v-if="addMenu">
+  <div @click="addMenu=false" class="ms-mask"></div>
+  <div class="ms-panel">
+    <div class="ms-handle"></div>
+    <div class="ms-title">添加演出</div>
+    <div class="ms-grid">
+      <div @click="addMenuItem('new')" class="ms-item"><div class="ms-ico"><svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M12 4.5v15m7.5-7.5h-15" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span>新增观演信息</span></div>
+      <div @click="addMenuItem('batch')" class="ms-item"><div class="ms-ico"><svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M12 15V4m0 0-4 4m4-4 4 4M4 17v3h16v-3" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span>批量导入</span></div>
+      <div @click="addMenuItem('ai')" class="ms-item"><div class="ms-ico"><svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3zM18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8L18 15z" stroke-linecap="round" stroke-linejoin="round"/></svg></div><span>AI导入</span></div>
     </div>
   </div>
 </div>
 
 <!--pnid:zGQtUNHvXJVHJj3Go7CS9j--><!-- ==================== 新增 / 编辑弹窗 ==================== -->
 <Transition data-page-node-id="4kE48EGUaMHRRfPFo0G6iw" name="modal">
-<div data-page-node-id="eCKrSWx4aLFFGinbaVSp1v" @click.self="requestCloseForm" class="fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" v-if="modal==='form'">
+<div data-page-node-id="eCKrSWx4aLFFGinbaVSp1v" @click.self="requestCloseForm" class="form-modal fixed inset-0 z-50 flex items-end sm:items-center justify-center p-0 sm:p-4" v-if="modal==='form'">
   <div data-page-node-id="uEPrCFNkrnuUnHRXstpACI" @click="requestCloseForm" class="absolute inset-0" style="background:rgba(0,0,0,.45)"></div>
   <div data-page-node-id="ZEmnnhkUvvtCuyZyNydF6t" class="modal-box card relative w-full sm:max-w-2xl flex flex-col rounded-b-none sm:rounded-2xl" style="max-height:92vh">
     <div data-page-node-id="ZMnUzrjJoFv8Jy7x0JoKs7" class="form-scroll">
@@ -2884,7 +2934,7 @@ body.rpt-open{overflow:hidden!important}
 
 <!--pnid:djQToxZFFw0sliKPBd5nXj--><!-- ==================== 卡片模式详情：小红书网页版式（左侧完整海报 + 右侧详情） ==================== -->
 <Transition data-page-node-id="rTsreiVEa3U7myLKwV4PNh" name="modal">
-<div data-page-node-id="qft57glTL1uMotudlbbtvM" @click.self="closeModal" class="fixed inset-0 z-50 flex items-center justify-center p-3" v-if="modal==='cardDetail' && detail">
+<div data-page-node-id="qft57glTL1uMotudlbbtvM" @click.self="closeModal" class="fixed inset-0 z-50 flex items-center justify-center p-3 cd-layer" v-if="modal==='cardDetail' && detail">
   <div data-page-node-id="FBz8wqblX4oIL6tv5uOzeS" @click="closeModal" class="absolute inset-0" style="background:rgba(0,0,0,.5)"></div>
   <div data-page-node-id="LNZw6cU8Vh7SOL20BBBWle" class="modal-box card xhs-detail relative">
     <button data-page-node-id="OeYqa97KcACgJFtGTbAXWU" @click="closeModal" aria-label="关闭" class="pane-close absolute top-2 right-2 z-10" title="关闭">
@@ -3181,9 +3231,9 @@ body.rpt-open{overflow:hidden!important}
   <div class="modal-box set-box relative">
     <button @click="closeModal" aria-label="关闭数据中心" class="absolute top-2 right-2 z-10 p-1.5 btn-ghost rounded-lg"><svg class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div class="set-side">
-      <div class="set-side-hd">数据同步</div>
-      <button :class="{on:dcTab==='sync'}" @click="openDcTab('sync')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M4 8h12m0 0-3-3m3 3-3 3M20 16H8m0 0 3-3m-3 3 3 3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="whitespace-nowrap">本地 CSV 同步</span></button>
-      <button :class="{on:dcTab==='baidu'}" @click="openDcTab('baidu')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M7 18a4 4 0 01-.5-7.97A6 6 0 0118 11a3.5 3.5 0 01-.5 7H7z" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="whitespace-nowrap">云端数据同步</span><span class="ml-auto text-[.6rem] px-1 rounded whitespace-nowrap flex-none" style="background:var(--accent-soft);color:var(--accent)">制作中</span></button>
+      <div class="set-side-hd" v-if="!isMobile">数据同步</div>
+      <button :class="{on:dcTab==='sync'}" @click="openDcTab('sync')" class="set-item" v-if="!isMobile"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M4 8h12m0 0-3-3m3 3-3 3M20 16H8m0 0 3-3m-3 3 3 3" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="whitespace-nowrap">本地 CSV 同步</span></button>
+      <button :class="{on:dcTab==='baidu'}" @click="openDcTab('baidu')" class="set-item" v-if="!isMobile"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M7 18a4 4 0 01-.5-7.97A6 6 0 0118 11a3.5 3.5 0 01-.5 7H7z" stroke-linecap="round" stroke-linejoin="round"/></svg><span class="whitespace-nowrap">云端数据同步</span><span class="ml-auto text-[.6rem] px-1 rounded whitespace-nowrap flex-none" style="background:var(--accent-soft);color:var(--accent)">制作中</span></button>
       <div class="set-side-hd" style="padding-top:1rem">导入 / 导出</div>
       <button :class="{on:dcTab==='io'}" @click="openDcTab('io')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>导出与备份</span></button>
       <button :class="{on:dcTab==='ai'}" @click="openDcTab('ai')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3zM18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8L18 15z" stroke-linecap="round" stroke-linejoin="round"/></svg><span>AI 一键导入</span></button>
@@ -3240,7 +3290,7 @@ body.rpt-open{overflow:hidden!important}
         <div class="set-card">
           <h4>导入</h4>
           <div class="flex flex-wrap gap-2 mb-2">
-            <label class="btn-ghost rounded-lg px-3 py-1.5 text-sm cursor-pointer">上传 CSV 导入<input @change="onCSVImport" accept=".csv" class="hidden" type="file"></label>
+            <label class="btn-ghost rounded-lg px-3 py-1.5 text-sm cursor-pointer">上传 CSV 导入<input @change="onCSVImport" accept=".csv,text/csv,text/comma-separated-values" class="hidden" type="file"></label>
             <button @click="downloadTemplate" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">下载 CSV 模板</button>
           </div>
           <details class="text-xs muted">
@@ -3494,10 +3544,112 @@ body.rpt-open{overflow:hidden!important}
 </Transition>
 
 <!--pnid:cQl28IbmmILMZDbZ7feF5Q--><!-- ==================== 设置弹窗（主题配色 / 戏词） ==================== -->
+      <!-- 移动端独立全屏：批量导入 -->
+      <div class="ui-modal-layer import-full-layer" v-if="modal==='batchImport'" @click.self="closeModal()">
+        <section class="import-full-page" role="dialog" aria-modal="true" aria-label="批量导入">
+          <header class="import-full-head">
+            <button class="btn-ghost rounded-lg px-2.5 py-1.5 text-sm" @click="closeModal()">‹ 返回</button>
+            <h2 class="serif">批量导入</h2><span class="import-head-spacer"></span>
+          </header>
+          <div class="import-full-body">
+            <h3 class="serif">导入观演信息</h3>
+            <p class="set-sub">从手机中选择 CSV 文件，或粘贴 JSON 备份进行合并 / 覆盖导入。导入前建议先备份现有数据。</p>
+          <div class="set-card">
+          <div class="flex flex-wrap gap-2 mb-2">
+            <label class="btn-ghost rounded-lg px-3 py-1.5 text-sm cursor-pointer">上传 CSV 导入<input @change="onCSVImport" accept=".csv,text/csv,text/comma-separated-values" class="hidden" type="file"></label>
+            <button @click="downloadTemplate" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">下载 CSV 模板</button>
+          </div>
+          <details class="text-xs muted">
+            <summary class="cursor-pointer text-sm" style="color:var(--text)">CSV / JSON 模板说明</summary>
+            <p class="mt-1.5 leading-relaxed">首行为表头，共 21 列：演出名称、曲种、曲种标签、日期时间、城市、剧场、演出团体、演员、演员评分、演员头像、原价、实付价、出票/退票价、其他费用、费用明细、来凿了指数、状态、一句话简评、备注、图片URL、票根剧照。名称与日期时间必填；多值用「、」分隔；状态为「未观看/已看/取消」。</p>
+            <p class="mt-1.5 leading-relaxed">JSON 导出为完整备份，含多曲种标签、演员评分、头像、票根剧照、别名、回收站、戏词与主题配色偏好；旧版格式也能识别导入。</p>
+          </details>
+          <textarea class="input mt-2 text-xs font-mono" placeholder="或在此粘贴 JSON（导出格式 / 记录数组），然后选择方式导入" rows="3" v-model="importText"></textarea>
+          <div class="flex gap-2 mt-2" v-if="importText.trim()">
+            <button @click="importJSON('merge')" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">JSON 合并导入</button>
+            <button @click="importJSON('replace')" class="rounded-lg px-3 py-1.5 text-sm text-white" style="background:var(--accent)">JSON 覆盖导入</button>
+          </div>
+        </div>
+          </div>
+        </section>
+      </div>
+      <!-- 移动端独立全屏：AI导入 -->
+      <div class="ui-modal-layer import-full-layer" v-if="modal==='aiImport'" @click.self="closeModal()">
+        <section class="import-full-page" role="dialog" aria-modal="true" aria-label="AI导入">
+          <header class="import-full-head">
+            <button class="btn-ghost rounded-lg px-2.5 py-1.5 text-sm" @click="closeModal()">‹ 返回</button>
+            <h2 class="serif">AI导入</h2><span class="import-head-spacer"></span>
+          </header>
+          <div class="import-full-body">
+        
+        <p class="set-sub">上传票根 / 海报截图，或粘贴购票信息，由大模型识别为演出记录。需要填写你自己的 API Key（配置仅保存在本机浏览器），不会消耗本应用的 AI 额度。</p>
+        <div class="card p-3 mb-3" style="box-shadow:none; background:var(--surface-2)">
+          <div class="text-sm font-medium mb-2">模型接口（使用你自己的 API Key）</div>
+          <div class="grid sm:grid-cols-2 gap-2">
+            <div><label class="lab">服务商预设</label>
+              <select @change="applyAiPreset" class="input text-sm" v-model="aiCfg.preset">
+                <option value="openai">OpenAI</option><option value="deepseek">DeepSeek</option>
+                <option value="qwen">通义千问</option><option value="glm">智谱 GLM</option>
+                <option value="moonshot">月之暗面 Moonshot</option><option value="custom">自定义（OpenAI 兼容）</option>
+              </select>
+            </div>
+            <div><label class="lab">模型名称</label><input class="input text-sm" placeholder="gpt-4o-mini" v-model.trim="aiCfg.model"></div>
+            <div class="sm:col-span-2"><label class="lab">接口地址（Chat Completions 兼容格式）</label><input class="input text-sm" placeholder="https://…/chat/completions" v-model.trim="aiCfg.endpoint"></div>
+            <div class="sm:col-span-2"><label class="lab">API Key</label><input class="input text-sm" placeholder="sk-…" type="password" v-model.trim="aiCfg.key"></div>
+          </div>
+          <button @click="saveAiCfg" class="btn-ghost rounded-lg px-3 py-1.5 text-sm mt-2">保存配置</button>
+        </div>
+        <div class="grid sm:grid-cols-2 gap-3">
+          <div>
+            <label class="lab">粘贴文字信息</label>
+            <textarea class="input text-sm" placeholder="如：2026年11月21日 19:30 杭州蝴蝶剧场 方莛玉艺术专场 《莛亭如玉》 票价320 实付256…" rows="6" v-model="aiText"></textarea>
+          </div>
+          <div>
+            <label class="lab">上传图片（票根 / 海报 / 截图，可点击选择或将图片拖到此处）</label>
+            <label @dragenter.prevent="onAiDragOver($event)" @dragleave.prevent="aiDragOver=false" @dragover.prevent="onAiDragOver($event)" @drop.prevent="onAiImageDrop" class="rounded-lg px-3 py-2 text-sm cursor-pointer inline-flex items-center gap-1.5 transition-colors" style="border:1.5px dashed var(--border);" :style="{background:aiDragOver?'var(--accent-soft)':'var(--surface-2)', color:aiDragOver?'var(--accent)':'var(--text)'}">
+              <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" stroke-linecap="round" stroke-linejoin="round"/></svg>
+              {{ aiDragOver?'松开即可导入图片':'选择图片 / 拖拽图片到此处' }}<input @change="onAiImageFile" accept="image/*" class="hidden" type="file">
+            </label>
+            <div class="relative mt-2" v-if="aiImage">
+              <img :src="aiImage" class="w-full h-32 object-cover rounded-lg border" style="border-color:var(--border)">
+              <button @click="aiImage=''" class="absolute top-1 right-1 rounded-full w-6 h-6 flex items-center justify-center text-xs" title="移除图片" style="background:rgba(0,0,0,.55); color:#fff">×</button>
+              <p class="text-[.7rem] muted mt-1">图片已就绪，点「开始识别」即可。</p>
+            </div>
+            <p class="text-xs muted mt-2" v-else>支持识别图片中的演出名称、时间、地点、票价等信息。</p>
+          </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 mt-3">
+          <button :disabled="aiBusy" @click="aiImportRun" class="btn-accent rounded-lg px-4 py-2 text-sm">{{ aiBusy?'识别中…':'开始识别' }}</button>
+          <button @click="aiBatchImportAll" class="btn-accent rounded-lg px-4 py-2 text-sm" v-if="aiBatch.length">批量导入选中（{{ aiBatchChecked.length }}）</button>
+          <button @click="aiCheckAll(true)" class="btn-ghost rounded-lg px-3 py-2 text-sm" v-if="aiBatch.length">全选</button>
+          <button @click="aiCheckAll(false)" class="btn-ghost rounded-lg px-3 py-2 text-sm" v-if="aiBatch.length">全不选</button>
+        </div>
+        <div class="mt-3 text-xs rounded-lg p-2.5" v-if="aiErr" style="color:#B91C1C; background:rgba(185,28,28,.08)">{{ aiErr }}</div>
+        <div class="mt-3" v-if="aiBatch.length">
+          <div class="lab">识别到 {{ aiBatch.length }} 场演出（勾选后批量导入，或单条填入表单核对）</div>
+          <div class="space-y-1.5 max-h-56 overflow-auto">
+            <div :key="'ai'+i" class="flex items-start gap-2 rounded-lg px-2.5 py-2" v-for="(o,i) in aiBatch" style="background:var(--surface-2)">
+              <input :aria-label="'选择第'+(i+1)+'场'" class="mt-0.5" type="checkbox" v-model="aiBatchChecked[i]">
+              <div class="flex-1 min-w-0">
+                <div class="text-sm font-medium truncate">{{ o.name||'（未识别到名称）' }}</div>
+                <div class="text-[.7rem] muted">{{ o.date||'无日期' }}<template v-if="(o.cities||[]).length"> · {{ o.cities.join('、') }}</template><template v-if="(o.theaters||[]).length"> · {{ o.theaters.join('、') }}</template></div>
+              </div>
+              <button @click="aiToForm(i)" class="text-xs accent whitespace-nowrap">填入核对</button>
+              <button @click="aiBatch.splice(i,1);aiBatchChecked.splice(i,1)" class="text-xs muted" title="移除">×</button>
+            </div>
+          </div>
+        </div>
+        <div class="mt-3" v-if="aiResult">
+          <div class="lab">原始返回（JSON）</div>
+          <pre class="input text-xs whitespace-pre-wrap break-all max-h-40 overflow-auto" style="font-family:ui-monospace,monospace">{{ aiResult }}</pre>
+        </div>
+          </div>
+        </section>
+      </div>
 <Transition data-page-node-id="Go82oqOFRnyCnW22rRPxWz" name="modal">
 <div data-page-node-id="onrJuddmwjXXdGb6CgzVoT" @click.self="closeModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" v-if="modal==='settings'">
   <div data-page-node-id="XIVWmHV0IfPqFKmGcaLkT8" @click="closeModal" class="absolute inset-0" style="background:rgba(0,0,0,.45)"></div>
-  <div data-page-node-id="E0augOdLczKGX6AStXkFuu" class="modal-box set-box relative">
+  <div data-page-node-id="E0augOdLczKGX6AStXkFuu" :class="{'mob-detail':setMobDetail,'mob-list':!setMobDetail}" class="modal-box set-box set-box-settings relative">
     <button data-page-node-id="CbdPoXQX1NI7kPDhD79JPF" @click="closeModal" aria-label="关闭设置" class="absolute top-2 right-2 z-10 p-1.5 btn-ghost rounded-lg"><svg data-page-node-id="VjgpGX86A5vkDKd15VoF5c" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path data-page-node-id="KqAAR7fz3cs6qQQ51T52xv" d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     <div data-page-node-id="0CaexYgZIk4VEMcL0KKYes" class="set-side">
       <div data-page-node-id="YzRB1Fu0rFqp1QpVcdHHUp" class="set-side-hd"><!--pnid:uZ3FUvNqBYaoNA04yDo0hx-->偏好设置</div>
@@ -3512,6 +3664,7 @@ body.rpt-open{overflow:hidden!important}
       <button data-page-node-id="F18afLpWQjTQ0akHONkfn3" :class="{on:settingsTab==='alias'}" @click="openSettingsTab('alias')" class="set-item"><svg data-page-node-id="DBUmDBuhqXpBsmyWpxcc3y" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="088IlPG6WLWqHhISYsx9F6" d="M15.5 20v-1.5a4.5 4.5 0 00-4.5-4.5H6a4.5 4.5 0 00-4.5 4.5V20M8.75 10.5a4 4 0 100-8 4 4 0 000 8zM19 20v-1.5a4.5 4.5 0 00-3-4.24M16 6.5a3 3 0 010 5.66" stroke-linecap="round" stroke-linejoin="round"/></svg><span data-page-node-id="yoY7LhRvZQbZCkOz60YOCc"><!--pnid:zJy91tdJlHMVZbzqaPFTnL-->演员</span></button>
     </div>
     <div data-page-node-id="d2N96w2bDwbJuDB5uripAI" class="set-main">
+      <div class="mob-set-back"><button type="button" @click="setMobDetail=false" class="mob-set-back-btn"><svg fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M15 19l-7-7 7-7" stroke-linecap="round" stroke-linejoin="round"/></svg>返回</button><span class="mob-set-back-t">{{ ({theme:'外观主题',lyrics:'戏词签名',genres:'戏曲种类',programs:'演出剧目',cities:'城市',theaters:'剧场',troupes:'演出团体',actors:'演员'})[settingsTab] || '' }}</span></div>
       <template data-page-node-id="adoGubTNUXdiSjkF6kA1zT" v-if="settingsTab==='theme'">
         <h3 data-page-node-id="7XW96HEziKMrENXgVbkCbQ" class="serif"><!--pnid:c4PWkknq6qyniVVtJqG057-->外观主题</h3>
         <p data-page-node-id="F2uazyzdVyQAPHEATkofPr" class="set-sub"><!--pnid:x8zY1ULdcZLwEPXZFXWdOK-->深浅色切换与配色方案集中在此调整，修改后立即生效并自动记住。</p>
@@ -3560,7 +3713,7 @@ body.rpt-open{overflow:hidden!important}
         </div>
         <div data-page-node-id="xD8f66SBRvcyrngNybqXEb" class="set-card mt-3">
           <h4 data-page-node-id="MnvFJLT1KSDCvcIGkNhMVp"><!--pnid:noO9Zj7fKiyazDxAYpaWZQ-->标题字体</h4>
-          <p data-page-node-id="b4oWVSuZKYrDHhydMxMrpt" class="set-sub"><!--pnid:xYocIbI1tng6ECrxsYDwQr-->仅改变标题字体，正文不受影响；字体已嵌入，无需本机安装。</p>
+          <p data-page-node-id="b4oWVSuZKYrDHhydMxMrpt" class="set-sub"><!--pnid:xYocIbI1tng6ECrxsYDwQr-->仅改变标题字体，正文不受影响；字体随页面加载，无需本机安装。</p>
           <div data-page-node-id="E9caMZ9nvAkV0B5davgU1J" class="grid grid-cols-3 gap-2">
             <button data-page-node-id="fjCb3speQtbpljRZ3BMCVK" :class="{on:titleFontKey===f.k}" :key="'tf'+f.k" :style="{fontFamily:f.family,fontWeight:f.weight,borderColor:'var(--border)',background:titleFontKey===f.k?'var(--accent-soft)':'var(--surface)'}" @click="setTitleFont(f.k)" class="flex flex-col items-center gap-1 p-3 rounded border transition" v-for="f in TITLE_FONTS">
               <span data-page-node-id="fIl8qGdlo7JqafNfGjzpDJ" class="text-base"><!--pnid:TiUVhifhPU62x1pDlcO04a-->{{ f.name }}</span>
@@ -3627,7 +3780,7 @@ body.rpt-open{overflow:hidden!important}
 
 <!--pnid:2EkqjK6JQr2l5F2Dtpw6NU--><!-- ==================== 演员档案管理（按院团分组 / 六维画像 / 参演记录） ==================== -->
 <Transition data-page-node-id="OwCx6Wz1pJBt88zcRnhrfw" name="modal">
-<div data-page-node-id="A80Fv6M47gp6E2EdBx43mQ" @click.self="amgrOutside" class="fixed inset-0 z-50 flex items-center justify-center p-4" v-if="modal==='actorMgr'">
+<div data-page-node-id="A80Fv6M47gp6E2EdBx43mQ" @click.self="amgrOutside" class="amgr-layer fixed inset-0 z-50 flex items-center justify-center p-4" v-if="modal==='actorMgr'">
   <div data-page-node-id="inFeLBBsBYOh8P27cLTqkB" @click="amgrOutside" class="absolute inset-0" style="background:rgba(0,0,0,.45)"></div>
   <div data-page-node-id="LHq3Px2YXcl04IF7fjELdu" class="modal-box amgr-box relative">
     <Transition data-page-node-id="ytYoviSd5eR4kPUaCrOMT6" name="tipFade">
@@ -3643,6 +3796,8 @@ body.rpt-open{overflow:hidden!important}
     </div>
     </Transition>
     <div data-page-node-id="8odXNW0iy1Iigl8rRY9Tpx" class="amgr-head">
+      <button data-page-node-id="amgrMBack1222" @click="closeModal()" class="amgr-mobile-back" title="返回" v-if="!amgrSel"><svg class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M15.75 19.5L8.25 12l7.5-7.5" stroke-linecap="round" stroke-linejoin="round"/></svg>返回</button>
+      <h2 data-page-node-id="amgrMTitle1222" class="serif amgr-m-title">演员管理</h2>
       <button data-page-node-id="ZpxPdl4LKCBMEbB8IdTqVL" :title="amgrStacked?'返回上一页':'返回团体列表'" @click="amgrBack" class="amgr-backbtn" v-if="amgrSel"><svg data-page-node-id="ARZCD4vC3n094xtDdjI1wf" class="w-3.5 h-3.5" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path data-page-node-id="YpcmpB0mlorvB8MBdG0si0" d="M10.5 19.5L3 12m0 0l7.5-7.5M3 12h18" stroke-linecap="round" stroke-linejoin="round"/></svg><!--pnid:Aj7JfvGBOSkEedvIKMU3nn-->{{ amgrStacked?'返回上一页':'返回团体列表' }}</button>
       <button data-page-node-id="i7li2aymABoPkaCiWmskYz" @click="amgrClose" aria-label="关闭演员档案" class="amgr-closebtn" title="关闭演员档案"><svg data-page-node-id="t04tbB6AtpLFeA3EZmGopD" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path data-page-node-id="ICnm4sPtOVFsHfC5k7eHUl" d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
@@ -4757,8 +4912,28 @@ achA('eggAge3','egg','戏龄三年','首场观演距今满 3 周年',3,'<circle 
 achA('eggRich','egg','一掷千金','单场花费超过 ¥1000',1,'<path d="M4.5 15.5h15c0 2.5-2.5 4-7.5 4s-7.5-1.5-7.5-4z"/><path d="M7 15.5c0-4 2-6.5 5-6.5s5 2.5 5 6.5"/><path d="M18.5 4.5l.9 1.8M20.3 6.3l-1.8.9"/>',c=>{ const r=c.w.find(x=>c.cost(x)>1000); return r?{cur:1,date:c.d(r)}:{cur:0,date:null}; },true),
 ];
 
-const CHANGELOG_VERSION = 'v26.12.18';
+const CHANGELOG_VERSION = 'v26.12.20';
 const CHANGELOG = [
+  { ver:'v26.12.20', date:'2026-12-22 12:20', title:'移动端体验优化与本地字体修复', groups:[
+    { name:'调整', lines:[
+      {k:'调整', t:'移动端设置改为单栏分类列表与详情页（取消左右栏）；更新日志仅显示最新版本内容并取消左栏；数据中心保留左右双栏；演员管理为全屏页面并保持左右双栏分布。'},
+      {k:'调整', t:'底部导航改为「演出 / 统计 / + / 成就 / 更多」（成就与演员管理互换位置）：点击 + 弹出新增观演信息 / 批量导入 / AI导入选项，新增演出全屏展示，批量导入与 AI导入使用独立全屏页面，更多功能为演员管理、数据管理、回收站、设置、演出提醒、更新日志。'},
+      {k:'调整', t:'移动端顶部搜索栏仅保留搜索框；观演列表隐藏戏词、桌面列表行与右栏，修复条目重复显示；筛选按钮改为图标并置于多选按钮右侧。'},
+      {k:'调整', t:'移动端回到顶部按钮仅在观演列表显示；剧团排行、演员排行隐藏表头与无关指标，仅显示当前排序指标并靠右，姓名完整显示；月度趋势横轴只显示月份。'},
+      {k:'调整', t:'右栏月历日期格改为正方形，仅用主题色区分当天有无演出，不再显示剧目信息；日历面板底边与左栏列表窗口对齐。'},
+      {k:'调整', t:'移动端观演列表空状态仅保留一条提示；筛选分段选中块与外框圆角统一为胶囊形。'},
+      {k:'修复', t:'本地字体文件与 HTML 同目录加载，修复页面无法正确使用本地字体的问题。'},
+    ]},
+  ]},
+  { ver:'v26.12.19', date:'2026-12-22 10:55', title:'日历挪入右栏与移动端适配', groups:[
+    { name:'调整', lines:[
+      {k:'调整', t:'取消顶部与底部导航的「日历」入口，取消「年」模式；月历改为常驻在列表右栏（原空白诗句位置），点击某日演出即从右栏打开详情，关闭后回到日历并停留原处。'},
+      {k:'调整', t:'右栏月历下展示曲种图例，不再显示场次 / 花费 / 曲种统计卡；月历外框与左栏底部对齐并留出间隙。'},
+    ]},
+    { name:'适配', lines:[
+      {k:'适配', t:'移动端隐藏排序下拉与列表 / 卡片切换按钮（功能移至「更多功能」抽屉）；演出详情改为全屏覆盖、海报按 3:4 等比填充；搜索栏整体下移避让小程序胶囊按钮；关闭详情不再落入卡片模式。'},
+    ]},
+  ]},
   { ver:'v26.12.18', date:'2026-12-20 11:15', title:'数据同步准确性修复', groups:[
     { name:'修复', lines:[
       {k:'修复', t:'修复删除演出后记录立即复现的问题：CSV 自动写回不再把文件里的旧行合并回本地，删除后数据保持删除。'},
@@ -5315,7 +5490,7 @@ const TUTORIAL = [
     +'<path d="M56 90h128" stroke-width="5" stroke-dasharray="0.1 14" opacity=".55"/>'
     +'<path d="M56 104h96" stroke-width="5" stroke-dasharray="0.1 14" opacity=".55"/>'
     +'</svg>',
-    desc:'顶部切换「列表 / 日历 / 统计 / 成就」：逐条翻阅、按日期查看安排，或统计剧场、城市与花费分布。顶部栏与搜索筛选栏滚动时固定可见。' },
+    desc:'顶部切换「列表 / 统计 / 成就」：逐条翻阅与统计剧场、城市和花费分布；列表右栏常驻月历，点某日演出即可查看详情，关闭后回到日历。顶部栏与搜索筛选栏滚动时固定可见。' },
   { title:'点开看详情，右栏常驻', pic:TUT_SVG_OPEN
     +'<rect x="8" y="12" width="122" height="104" rx="5"/>'
     +'<circle cx="36" cy="38" r="8"/>'
@@ -5917,7 +6092,7 @@ const app = createApp({
       actorInput: '', actorFocus: false, cityInput: '', theaterInput: '', troupeInput: '', genreInput: '', programInput: '', tagFocus: {genre:false,city:false,theater:false,troupe:false,program:false},
       dragActorIdx: -1, dragOverActorIdx: -1,   // 演员 Tag 拖拽排序状态
       /* 设置分类与标签库（自定义颜色等） */
-      settingsTab: 'theme',
+      settingsTab: 'theme', setMobDetail: false, addMenu: false,
       traditionGroup: { name:'约定', lines:[ {k:'固定',t:'增加了一些新bug'} ] },
       TAG_GROUPS: [
         {k:'genres',t:'戏曲种类 / 曲种'},{k:'programs',t:'演出剧目'},{k:'cities',t:'城市'},{k:'theaters',t:'剧场'},
@@ -6074,34 +6249,6 @@ const app = createApp({
       const cy=String(new Date().getFullYear());
       const past=this.statRangeQuickYears.filter(y=>y<=cy);
       return String(past[0]||this.statRangeQuickYears[0]||cy);
-    },
-    /** v26.12.5 年历（北昆购票指南风格）：逐月按周分行的日卡看板数据，含每日观演事件 */
-    yearMonths(){
-      const raw=Number(this.calYear);
-      const Y=(Number.isFinite(raw)&&raw>=1900&&raw<=2100)?raw:dayjs().year();
-      const map={};
-      this.records.forEach(r=>{ (map[r.date.slice(0,10)] ||= []).push(r); });
-      const months=[]; let total=0; const daySet=new Set();
-      for(let m=0;m<12;m++){
-        const first=dayjs(`${Y}-${String(m+1).padStart(2,'0')}-01`);
-        const lead=(first.day()+6)%7;                 // 周一为首列的前置空位数
-        const cells=Math.ceil((lead+first.daysInMonth())/7)*7;
-        const rows=[]; let count=0;
-        for(let i=0;i<cells;i+=7){
-          const row=[];
-          for(let j=0;j<7;j++){
-            const d=first.subtract(lead,'day').add(i+j,'day');
-            const inMonth=d.month()===m&&d.year()===Y;
-            const ds=d.format('YYYY-MM-DD');
-            const recs=inMonth?(map[ds]||[]):[];
-            if(recs.length){ count+=recs.length; total+=recs.length; daySet.add(ds); }
-            row.push({date:ds, day:d.date(), wk:'一二三四五六日'[j], inMonth, records:recs});
-          }
-          rows.push(row);
-        }
-        months.push({count,rows});
-      }
-      return {months,total,activeDays:daySet.size};
     },
     /* ==================== 里程碑成就 ==================== */
     /** 成就判定上下文：已看记录按观演时间排序（解锁判定全部以 r.date 观演日期为准） */
@@ -6260,6 +6407,9 @@ const app = createApp({
       return [...GENRES.filter(g=>used.has(g)), ...[...used].filter(g=>!GENRES.includes(g)).sort((a,b)=>String(a).localeCompare(String(b),'zh-Hans-CN',{numeric:true}))];
     },
     usedGenres(){ return this.allGenres; },
+    mobileSortLabel(){
+      return {dateDesc:'日期 ↓',dateAsc:'日期 ↑',watchedFirst:'已观看优先',unwatchedFirst:'未观看优先',ratingDesc:'来凿了指数 ↓',ratingAsc:'来凿了指数 ↑',costDesc:'花费 ↓',costAsc:'花费 ↑'}[this.filters.sort] || '日期 ↓';
+    },
     /** 全部出现过的演出剧目（折子戏）标签 */
     allPrograms(){ return [...new Set(this.records.flatMap(r=>this.programsOf(r)))].sort((a,b)=>String(a).localeCompare(String(b),'zh')); },
     activeFilterCount(){
@@ -6464,8 +6614,7 @@ const app = createApp({
         });
     },
     periodSummary(){
-      const recs=this.records.filter(r=> this.calMode==='year' ? r.date.slice(0,4)===String(this.calYear)
-        : (r.date.slice(0,4)===String(this.calYear) && (Number(r.date.slice(5,7))-1)===this.calMonth));
+      const recs=this.records.filter(r=> (r.date.slice(0,4)===String(this.calYear) && (Number(r.date.slice(5,7))-1)===this.calMonth));
       return { count:recs.length, cost:recs.reduce((s,r)=>s+this.costOf(r),0),
         shows:recs.filter(r=>r.status!=='取消').length,
         genres:new Set(recs.flatMap(r=>this.genresOf(r))).size,
@@ -7469,6 +7618,14 @@ const app = createApp({
       this.paneOpen=true;
       document.body.classList.toggle('pane-open',!this.isMobile);
     },
+    /* 移动端「+」菜单：新增观演信息 / 批量导入 / AI导入 */
+    openAddMenu(){ this.addMenu=true; },
+    addMenuItem(k){
+      this.addMenu=false;
+      if(k==='new'){ this.openForm(); return; }
+      if(k==='batch'){ this.importText=''; this.openModal('batchImport'); return; }
+      if(k==='ai'){ this.aiErr=''; this.openModal('aiImport'); return; }
+    },
     openForm(record){
       if(this.paneOpen) this.closePane();
       this.errors={}; this.actorInput=''; this.genreInput=''; this.programInput='';
@@ -7485,8 +7642,8 @@ const app = createApp({
           image:record.image||'', images:[...(record.images||[]).map(im=>typeof im==='string'?im:(im&&im.src)).filter(Boolean)] };
       }else{
         this.editingId=null; this.form=this.blankForm();
-        // 在月历里选中日期后新增：默认带出该日期与常用开场时间
-        if(this.view==='calendar' && this.selectedDate) this.form.date=this.selectedDate+' 19:30';
+        // 在右栏月历里选中日期后新增：默认带出该日期与常用开场时间
+        if(this.selectedDate && this.view==='list') this.form.date=this.selectedDate+' 19:30';
       }
       this.modal='form';
       this.formSnapshot();
@@ -7596,11 +7753,12 @@ const app = createApp({
         document.body.classList.remove('pane-open');
         return;
       }
-      // v26.12.3：移动端一律不显示右栏详情（点击也不显示），跳转到卡片模式的详情页
+      // v26.12.19：移动端详情改为全屏覆盖弹窗，关闭后回到原页面（不落入卡片模式）
       if(this.isMobile){
-        this.listMode='card'; this.detailId=id; this.galleryPage=0; this.paneMenuOpen=false; this.modalStack=[];
+        this.detailId=id; this.galleryPage=0; this.paneMenuOpen=false; this.modalStack=[];
         this.paneOpen=false; this.modal='cardDetail';
         document.body.classList.remove('pane-open');
+        this.syncBackState();
         return;
       }
       // 重复点击同一条记录：详情回到右栏空白态
@@ -7638,16 +7796,16 @@ const app = createApp({
     /** 日历年月左右切换：月历模式按月翻（跨年自动进位），年览模式按年翻；记录方向驱动上下滑动动画 */
     calShift(dir){
       this.calDir=dir;
-      if(this.calMode==='month'){
-        let m=this.calMonth+dir, y=this.calYear;
-        if(m<0){ m=11; y--; } else if(m>11){ m=0; y++; }
-        if(y<1900||y>2100) return;
-        this.calMonth=m; this.calYear=y;
-      }else{
-        const y=this.calYear+dir;
-        if(y<1900||y>2100) return;
-        this.calYear=y;
-      }
+      let m=this.calMonth+dir, y=this.calYear;
+      if(m<0){ m=11; y--; } else if(m>11){ m=0; y++; }
+      if(y<1900||y>2100) return;
+      this.calMonth=m; this.calYear=y;
+    },
+    /** v26.12.20：日历格点击——有演出直接打开右栏详情，无演出仅选中日期 */
+    onCalCellClick(c){
+      if(!c || !c.inMonth) return;
+      this.selectedDate=c.date;
+      if(c.records && c.records.length) this.openDetail(c.records[0].id);
     },
     setGalleryPage(i){ const n=this.galleryImages.length; if(!n) return; this.galleryDir=i>=this.galleryPage?1:-1; this.galleryPage=((i%n)+n)%n; },
     onGalleryWheel(e){
@@ -8090,6 +8248,18 @@ const app = createApp({
       if(k==='actorMgr'){ this.openActorMgr(); return; }
       this.openModal(k);
     },
+    mobileCycleSort(){
+      const order=['dateDesc','dateAsc','unwatchedFirst','watchedFirst','ratingDesc','costDesc'];
+      const i=order.indexOf(this.filters.sort);
+      this.filters.sort=order[(i+1)%order.length];
+      this.toast('排序方式：'+this.mobileSortLabel);
+    },
+    mobileToggleMode(){
+      this.listMode = this.listMode==='list' ? 'card' : 'list';
+      this.mobileMenu=false;
+      this.$nextTick(()=>this.updateListH());
+      this.toast(this.listMode==='list'?'已切到列表':'已切到卡片');
+    },
     onViewportResize(){ this.isMobile = window.innerWidth < 768; this.updatePaneTop(); },
     /** 测量导航栏实际高度：列表双栏右列 sticky 时据此留出间距，避免滚动时被导航栏遮挡 */
     updatePaneTop(){
@@ -8138,6 +8308,9 @@ const app = createApp({
         top=parseFloat(getComputedStyle(root).getPropertyValue('--sticky-y'))||0;
       }
       root.style.setProperty('--list-h',Math.max(220,window.innerHeight-top-40)+'px');
+      // v26.12.19：右栏月历卡片与左栏列表卡片底边对齐（左栏内容少时不要拉长）
+      const lc=document.querySelector('.list-shell .split-left');
+      root.style.setProperty('--cal-pane-h',(lc && lc.getClientRects().length ? lc.getBoundingClientRect().height : Math.max(220,window.innerHeight-top-40))+'px');
     },
     /** 筛选面板展开/收起动画结束后重测列表高度，避免过渡期间测量导致高度卡在半程 */
     onFilterAnimDone(){ this.$nextTick(()=>this.updateListH()); },
@@ -8147,11 +8320,6 @@ const app = createApp({
       document.body.classList.toggle('list-lock', lock);
     },
     calMove(n){
-      if(this.calMode==='year'){ this.calYear+=n; return; }
-      if(this.calMode==='week'){
-        const d=dayjs(this.selectedDate||this.todayStr).add(n*7,'day');
-        this.selectedDate=d.format('YYYY-MM-DD'); this.calYear=d.year(); this.calMonth=d.month(); return;
-      }
       const d=dayjs(`${this.calYear}-${this.calMonth+1}-01`).add(n,'month');
       this.calYear=d.year(); this.calMonth=d.month();
     },
@@ -8183,13 +8351,6 @@ const app = createApp({
     monthSummary(y,m){
       const recs=this.records.filter(r=>r.date.slice(0,4)===String(y)&&(Number(r.date.slice(5,7))-1)===m);
       return {count:recs.length,cost:recs.reduce((s,r)=>s+this.costOf(r),0)};
-    },
-    /** v26.12.5 年历中点击某日：进入对应月历并选中该日 */
-    pickYvDay(d){
-      if(!d||!d.inMonth) return;
-      const dt=dayjs(d.date);
-      this.calDir=0; this.calYear=dt.year(); this.calMonth=dt.month();
-      this.calMode='month'; this.selectedDate=d.date;
     },
     /** 聚合排行并列时的统一次序：出现次数＞花费总额＞总分＞平均分＞名称（不随升/降序翻转） */
     rankTieBreak(a,b){
@@ -9956,22 +10117,24 @@ const app = createApp({
     },
     openModal(m){
       this.modal=m; this.modalStack=[];
-      if(m==='settings'){ this.lyricDraft=this.lyrics.join('\n'); this.settingsTab='theme'; }
+      if(m==='settings'){ this.lyricDraft=this.lyrics.join('\n'); this.settingsTab='theme'; this.setMobDetail=false; }
     },
     /** 导航栏同步按钮：打开统一数据中心（CSV 同步 / 云端数据同步 / 导入导出 / 快照 / 回收站 / 危险操作） */
     openCsvSync(){ this.mobileMenu=false; this.openDataCenter(); },
     /** 打开数据中心，默认停在 CSV 同步分类 */
-    openDataCenter(){ this.dcTab='sync'; this.clearArmed=false; this.clearConfirmText=''; this.loadSnapshots(); this.openModal('dataCenter'); },
+    openDataCenter(){ this.dcTab=this.isMobile?'io':'sync'; this.clearArmed=false; this.clearConfirmText=''; this.loadSnapshots(); this.openModal('dataCenter'); },
     /** 数据中心左栏分类切换 */
     openDcTab(k){ this.dcTab=k; if(k==='snapshot') this.loadSnapshots(); if(k==='danger'){ this.clearArmed=false; this.clearConfirmText=''; } },
     closeModal(){
       if(this.modal==='csvOnboard') this.markCsvOnboard('skipped');
+      // v26.12.19：移动端全屏详情关闭后清掉 detailId，避免回退状态残留 / 关闭后落入卡片模式
+      if(this.isMobile && this.modal==='cardDetail'){ this.detailId=null; this.galleryPage=0; }
       this.modal=null; this.editingId=null; this.modalStack=[];
     },
     /* ---------- 设置：分类切换与标签库 ---------- */
-    openSettingsTab(k){ this.settingsTab=k; },
+    openSettingsTab(k){ this.settingsTab=k; if(this.isMobile) this.setMobDetail=true; },
     /** 移动端「我的」抽屉里的数据 / 演员管理：统一进入设置窗口对应分类 */
-    openMobileSettings(k){ this.mobileMenu=false; this.settingsTab=k; this.modal='settings'; },
+    openMobileSettings(k){ this.mobileMenu=false; this.settingsTab=k; this.setMobDetail=true; this.modal='settings'; },
     /** 切回列表模式：恢复此前打开的右列详情 */
     backToList(){
       this.listMode='list';
@@ -10307,14 +10470,14 @@ const app = createApp({
         cc[k]=(cc[k]||0)+this.costOf(r); // 取消场次亦计入：出票差价损失属于实际消费
       });
       const keys=Array.from({length:12},(_,i)=>dayjs().add(i-11,'month').format('YYYY-MM'));
-      const labels=keys.map(k=>k.slice(0,4)+'年'+Number(k.slice(5))+'月');
+      const labels=keys.map(k=>Number(k.slice(5))+'月');
       chartInstances.m=new Chart(canvases.chMonth,{type:'line',data:{labels,datasets:[
         {label:'观演场次',data:keys.map(k=>mc[k]||0),borderColor:accent,backgroundColor:accent,yAxisID:'y',tension:.3,pointRadius:4},
         {label:'花费（¥）',data:keys.map(k=>Math.round(cc[k]||0)),borderColor:'#2E7D5B',backgroundColor:'#2E7D5B',yAxisID:'y1',tension:.3,pointRadius:4,borderDash:[6,4]}]},
         options:{maintainAspectRatio:false,interaction:{mode:'index',intersect:false},
           scales:{y:{beginAtZero:true,ticks:{stepSize:1},title:{display:true,text:'场次'},grid:{color:grid}},
             y1:{position:'right',beginAtZero:true,title:{display:true,text:'¥'},grid:{drawOnChartArea:false}},
-            x:{grid:{display:false}}}}});
+            x:{grid:{display:false},ticks:{maxRotation:0,autoSkip:false,font:{size:10}}}}}});
     },
   },
 
