@@ -8,7 +8,7 @@
 <script data-page-node-id="8fQtfNeg3GGkdziHacpx23" data-pnid-children="uFqzGalrCrtd9aDMNT18zp">
 /* 构建版本自检：版本变化时以新参数重载一次，绕开浏览器对旧 HTML 的缓存 */
 (function(){
-  var V='v26.12.21';
+  var V='v26.12.22';
   try{
     var u=new URL(location.href);
     if(!u.searchParams.has('__v')){
@@ -4915,8 +4915,17 @@ achA('eggAge3','egg','戏龄三年','首场观演距今满 3 周年',3,'<circle 
 achA('eggRich','egg','一掷千金','单场花费超过 ¥1000',1,'<path d="M4.5 15.5h15c0 2.5-2.5 4-7.5 4s-7.5-1.5-7.5-4z"/><path d="M7 15.5c0-4 2-6.5 5-6.5s5 2.5 5 6.5"/><path d="M18.5 4.5l.9 1.8M20.3 6.3l-1.8.9"/>',c=>{ const r=c.w.find(x=>c.cost(x)>1000); return r?{cur:1,date:c.d(r)}:{cur:0,date:null}; },true),
 ];
 
-const CHANGELOG_VERSION = 'v26.12.21';
+const CHANGELOG_VERSION = 'v26.12.22';
 const CHANGELOG = [
+  { ver:'v26.12.22', date:'2026-12-22 16:20', title:'列表行式布局与特供版体验优化', groups:[
+    { name:'调整', lines:[
+      {k:'调整', t:'移动端与小红书版观演列表恢复为行式布局（日期 / 剧目 / 演员 / 海报与短评），卡片模式保留给桌面端。'},
+      {k:'调整', t:'移动端顶部搜索栏与容器状态栏之间保留空隙，避免贴顶，滚动时栏位不重叠。'}
+    ]},
+    { name:'优化', lines:[
+      {k:'优化', t:'小红书特供版默认标题字体改为朱雀仿宋、默认配色改为青碧；进入时不再弹出新手指导页，直接进入应用。'}
+    ]}
+  ]},
   { ver:'v26.12.21', date:'2026-12-22 14:40', title:'移动端顶栏贴顶与返回手势适配', groups:[
     { name:'调整', lines:[
       {k:'调整', t:'移动端网页版搜索栏贴回顶部，不再留出顶部空白；返回手势/系统返回键改为页面级历史栈：统计、成就、+ 菜单、抽屉、设置子页等逐级返回上一页，不再直接退出小工具'},
