@@ -886,8 +886,12 @@ body.pane-open #fab{opacity:1;pointer-events:auto}
   .toolbar-card .input{background:var(--surface-2);border-color:transparent;border-radius:999px}
   /* 列表行文案留白与剧名放大，触控更舒适 */
   .show-row{padding:14px!important}
-  .row-title{font-size:1.18rem!important}
-  .row-date{font-size:1.18rem!important}
+  .row-title{font-size:1.32rem!important}
+  .row-date{font-size:1.3rem!important}
+  .row-poster{height:112px!important;max-width:150px!important}
+  .row-meta{font-size:.76rem}
+  .row-cast{font-size:.76rem}
+  .row-date-line{padding-bottom:.4rem;margin-bottom:.45rem}
   .chip{min-height:26px;display:inline-flex;align-items:center}
   .btn-ghost,.btn-accent{min-height:34px}
   .toolbar-card .chip{border-color:transparent;background:var(--surface-2)}
@@ -939,9 +943,9 @@ body.pane-open #fab{opacity:1;pointer-events:auto}
   .cal-cell.poster{min-height:0;height:clamp(56px,calc((100svh - 13rem)/6),88px)}
   .poster-ph .pd{font-size:1.5rem}
   .map-wrap{border-radius:12px}
-  /* v26.12.21：网页版移动端搜索栏贴顶；小程序版顶部避让由构建期 xhs-safe-top 样式 + 容器窗口信息动态处理 */
+  /* v26.12.22：网页版移动端搜索栏顶部留少量空隙（10px）；小红书版顶部避让由构建期 xhs-safe-top 样式 + 容器窗口信息动态处理 */
   .hide-mobile{display:none!important}
-  .mobile-header{padding-top:env(safe-area-inset-top,0px)}
+  .mobile-header{padding-top:calc(env(safe-area-inset-top,0px) + 10px)}
   .mobile-header .mh-inner{height:48px}
   /* 详情弹窗真正全屏覆盖，不留浮层间隙 */
   .cd-layer{padding:0!important}
@@ -1847,12 +1851,11 @@ body.rpt-open{overflow:hidden!important}
   .mobile-header .mh-csv,.mobile-header .mh-more{display:none!important}
   /* 观演列表不显示戏词 */
   .lyric-bar{display:none!important}
-  /* 观演列表：仅保留移动端卡片列表，关闭桌面行与右栏，避免重复信息 */
-  .list-shell .split-left>.show-list{display:none!important}
+  /* 观演列表：移动端与桌面共用同一套行式列表（日期行 / 时间·剧场 / 剧名 / 演员 / 评分 + 右侧海报）；旧版移动卡片列表停用，右栏详情在移动端为全屏弹层 */
+  .list-shell .split-left>.show-list{display:flex!important}
+  .mobile-legacy-cards{display:none!important}
   .split-right{display:none!important}
   .list-shell,.list-shell.split-shell{display:block!important}
-  /* 空状态：移动端仅保留卡片列表中的一条提示，隐藏桌面白色卡片提示 */
-  .empty-desktop{display:none!important}
   /* 筛选按钮：图标化、与多选按钮同尺寸（位于多选右侧） */
   .toolbar-card>.tb-filter-btn{display:inline-flex!important;align-items:center;justify-content:center}
   /* 分段控件：选中块与胶囊外框圆角一致 */
@@ -2193,7 +2196,7 @@ body.rpt-open{overflow:hidden!important}
   <div data-page-node-id="E6Ic8YG3YW9a6bG3dq4Zmc" class="card py-16 text-center muted empty-desktop" v-if="!sortedRecords.length">暂无符合条件的演出记录</div>
 
   <!--pnid:n8CtJ3BKhRr5qi68WNFB5s--><!-- 移动端卡片 -->
-  <div data-page-node-id="wUBZsfg3erVDqUQp2qMA0v" class="md:hidden space-y-3">
+  <div data-page-node-id="wUBZsfg3erVDqUQp2qMA0v" class="md:hidden space-y-3 mobile-legacy-cards">
     <TransitionGroup data-page-node-id="0oONluF0vl9kn5ehKRvGAF" name="item">
     <div data-page-node-id="uZ6uAfgj2kw9x0K42JLJhf" :class="{watched:isDimmed(r)&&!isCanceled(r), canceled:isCanceled(r)}" :key="r.id" @click="selectMode ? toggleSelect(r.id) : openDetail(r.id)" class="card p-3.5" data-record-open v-for="r in sortedRecords">
       <div data-page-node-id="2jjvLE4cvvObkjDTDy3nPg" class="flex items-start gap-2.5">
