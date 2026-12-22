@@ -8,7 +8,7 @@
 <script data-page-node-id="8fQtfNeg3GGkdziHacpx23" data-pnid-children="uFqzGalrCrtd9aDMNT18zp">
 /* 构建版本自检：版本变化时以新参数重载一次，绕开浏览器对旧 HTML 的缓存 */
 (function(){
-  var V='v26.12.20';
+  var V='v26.12.21';
   try{
     var u=new URL(location.href);
     if(!u.searchParams.has('__v')){
@@ -939,9 +939,9 @@ body.pane-open #fab{opacity:1;pointer-events:auto}
   .cal-cell.poster{min-height:0;height:clamp(56px,calc((100svh - 13rem)/6),88px)}
   .poster-ph .pd{font-size:1.5rem}
   .map-wrap{border-radius:12px}
-  /* v26.12.19：工具栏排序 / 列表卡片切换移入抽屉，顶栏下移避让小程序胶囊 */
+  /* v26.12.21：网页版移动端搜索栏贴顶；小程序版顶部避让由构建期 xhs-safe-top 样式 + 容器窗口信息动态处理 */
   .hide-mobile{display:none!important}
-  .mobile-header{padding-top:calc(env(safe-area-inset-top,0px) + 24px)}
+  .mobile-header{padding-top:env(safe-area-inset-top,0px)}
   .mobile-header .mh-inner{height:48px}
   /* 详情弹窗真正全屏覆盖，不留浮层间隙 */
   .cd-layer{padding:0!important}
@@ -4912,8 +4912,14 @@ achA('eggAge3','egg','戏龄三年','首场观演距今满 3 周年',3,'<circle 
 achA('eggRich','egg','一掷千金','单场花费超过 ¥1000',1,'<path d="M4.5 15.5h15c0 2.5-2.5 4-7.5 4s-7.5-1.5-7.5-4z"/><path d="M7 15.5c0-4 2-6.5 5-6.5s5 2.5 5 6.5"/><path d="M18.5 4.5l.9 1.8M20.3 6.3l-1.8.9"/>',c=>{ const r=c.w.find(x=>c.cost(x)>1000); return r?{cur:1,date:c.d(r)}:{cur:0,date:null}; },true),
 ];
 
-const CHANGELOG_VERSION = 'v26.12.20';
+const CHANGELOG_VERSION = 'v26.12.21';
 const CHANGELOG = [
+  { ver:'v26.12.21', date:'2026-12-22 14:40', title:'移动端顶栏贴顶与返回手势适配', groups:[
+    { name:'调整', lines:[
+      {k:'调整', t:'移动端网页版搜索栏贴回顶部，不再留出顶部空白；返回手势/系统返回键改为页面级历史栈：统计、成就、+ 菜单、抽屉、设置子页等逐级返回上一页，不再直接退出小工具'},
+      {k:'调整', t:'设置子页返回先回设置分类列表，演员管理详情返回先回团体列表/来源页'}
+    ]}
+  ]},
   { ver:'v26.12.20', date:'2026-12-22 12:20', title:'移动端体验优化与本地字体修复', groups:[
     { name:'调整', lines:[
       {k:'调整', t:'移动端设置改为单栏分类列表与详情页（取消左右栏）；更新日志仅显示最新版本内容并取消左栏；数据中心保留左右双栏；演员管理为全屏页面并保持左右双栏分布。'},
@@ -6162,11 +6168,18 @@ const app = createApp({
     paneOpen(v){ document.body.classList.toggle('pane-open', !!(v && !this.isMobile && this.listMode==='list')); this.syncBackState(); },
     modal(){ this.syncBackState(); },
     reportOpen(){ this.syncBackState(); },
+    mobileMenu(){ this.syncBackState(); },
+    addMenu(){ this.syncBackState(); },
+    cardSetOpen(){ this.syncBackState(); },
+    changelogOpen(){ this.syncBackState(); },
+    setMobDetail(){ this.syncBackState(); },
+    csvConflict(){ this.syncBackState(); },
+    'modalStack.length'(){ this.syncBackState(); },
     isMobile(){ document.body.classList.toggle('pane-open', !!(this.paneOpen && !this.isMobile && this.listMode==='list')); this.syncBodyLock(); },
     /** 列表/卡片切换时同步 body 状态，并回到列表后恢复原详情 */
     listMode(){ document.body.classList.toggle('pane-open', !!(this.paneOpen && !this.isMobile && this.listMode==='list')); document.body.classList.toggle('card-mode', this.listMode==='card'); this.$nextTick(()=>this.updateListH()); },
     /** 视图切换 / 筛选面板与多选栏开合会改变列表区顶部位置，需重测滚动区域高度 */
-    view(){ this.syncBodyLock(); this.$nextTick(()=>this.updateListH()); },
+    view(){ this.syncBodyLock(); this.$nextTick(()=>this.updateListH()); this.syncBackState(); },
     showFilters(){ this.$nextTick(()=>this.updateListH()); this.syncBackState(); },
     selectMode(){ this.$nextTick(()=>this.updateListH()); this.syncBackState(); },
     detailId(){ if(this.galleryPage>=this.galleryImages.length) this.galleryPage=0; this.syncBackState(); },
@@ -8229,8 +8242,13 @@ const app = createApp({
       if(done){ this.saveData(); this.toast('已自动压缩 '+done+' 张历史图片，本地存储更轻松'); }
     },
     /* ---------- 视图 / 日历 ---------- */
-    switchView(v){
+    switchView(v, noPush){
       const prev=this.view;
+      if(!noPush && v!==prev){
+        this._viewStack=this._viewStack||[];
+        this._viewStack.push(prev);
+        if(this._viewStack.length>30) this._viewStack.shift();
+      }
       this.view=v; this.mobileMenu=false; this.cardSetOpen=false;
       if(v!=='list'&&this.paneOpen) this.closePane();
       if(v==='dashboard') this.scheduleCharts();
@@ -10326,12 +10344,14 @@ const app = createApp({
         this.closeModal();
       }
     },
-    /* ---------- 统一返回逻辑（手机手势 / Android 返回键 / APK WebView，参考小红书） ---------- */
-    /** 是否有可回退的 UI 层：弹窗栈 / 当前弹窗 / 详情面板 / 筛选面板 / 抽屉 */
+    /* ---------- 统一返回逻辑（手机手势 / 全面屏返回 / Android 返回键 / 容器返回，参考小红书） ---------- */
+    /** 是否有可回退的 UI 层 / 上一页：弹窗栈、弹窗、详情、筛选、抽屉、+ 菜单、非列表视图页 */
     hasOverlay(){
-      return !!(this.modal || this.modalStack.length || this.detailId || this.paneOpen || this.showFilters || this.mobileMenu || this.cardSetOpen || this.selectMode || this.csvConflict || this.reportOpen);
+      return !!(this.modal || this.modalStack.length || this.detailId || this.paneOpen || this.showFilters
+        || this.mobileMenu || this.cardSetOpen || this.selectMode || this.csvConflict || this.reportOpen
+        || this.addMenu || this.changelogOpen || (this.modal==='settings' && this.setMobDetail) || this.view!=='list');
     },
-    /** 统一回退：按最上层优先逐级关闭。返回 true 表示消费了这次返回 */
+    /** 统一回退：按最上层优先逐级关闭；返回 true 表示消费了这次返回 */
     handleBack(){
       if(this.confirmDialog && this.confirmDialog.show){ this.cancelConfirm(); return true; }
       if(this.reportOpen){
@@ -10343,15 +10363,34 @@ const app = createApp({
         return true;
       }
       if(this.csvConflict){ this.csvConflict=null; return true; }
+      if(this.changelogOpen){ this.closeChangelog(); return true; }
+      // 演员管理：档案详情 → 团体列表；从外部入口进入时返回来源页面；最后才关闭管理页
+      if(this.modal==='actorMgr'){
+        if(this.amgrStacked){ this.amgrReturnTo(); return true; }
+        if(this.amgrSel){ this.amgrBack(); return true; }
+      }
+      // 设置：移动端子页先回到设置分类列表，再关闭设置
+      if(this.modal==='settings' && this.isMobile && this.setMobDetail){ this.setMobDetail=false; return true; }
       if(this.modalStack.length){ this.backModal(); return true; }
       if(this.modal){ this.closeModal(); return true; }
+      if(this.addMenu){ this.addMenu=false; return true; }
       if(this.mobileMenu){ this.mobileMenu=false; return true; }
       if(this.cardSetOpen){ this.cardSetOpen=false; return true; }
       if(this.selectMode){ this.selectMode=false; this.selectedIds=[]; return true; }
       if(this.showFilters){ this.showFilters=false; return true; }
       if(this.paneOpen || this.paneDetail){ this.resetPane(); return true; }
       if(this.detailId){ this.detailId=null; return true; }
+      // 统计 / 成就等视图页：回到上一个视图（默认演出列表）
+      if(this.view!=='list'){ this.backView(); return true; }
       return false;
+    },
+    /** 视图页返回上一个页面（不重复入栈） */
+    backView(){
+      const st=this._viewStack||[];
+      let target=st.pop()||'list';
+      while(target===this.view && st.length) target=st.pop();
+      if(target===this.view) target='list';
+      this.switchView(target,true);
     },
     /** 左边缘右滑手势（iOS/Android 返回）：仅当从屏幕左侧 ~28px 内起滑且水平位移 > 70px 时触发回退 */
     onBackTouchStart(e){
@@ -10366,24 +10405,33 @@ const app = createApp({
         if(this.handleBack()){ e.preventDefault && e.preventDefault(); }
       }
     },
-    /** 覆盖层出现时压一条 history 状态；用标记避免重复压栈 */
+    /** 覆盖层 / 非列表视图出现时压一条 history 状态；通过界面按钮关闭时回收哨兵，避免吞掉下一次返回 */
     syncBackState(){
-      if(this.hasOverlay()){
-        if(!this._backStatePushed){ this._backStatePushed=true; this.pushBackState(); }
-      }else{
+      const want=this.hasOverlay();
+      if(want){
+        if(!this._backStatePushed){ this._backStatePushed=this.pushBackState(); }
+      }else if(this._backStatePushed){
         this._backStatePushed=false;
+        this._ignorePop=(this._ignorePop||0)+1;
+        try{ history.back(); }catch(e){ this._ignorePop=Math.max(0,(this._ignorePop||1)-1); }
       }
     },
-    /** History 桥接：有覆盖层时压一条状态，Android 返回键触发 popstate 时回退而不退出应用 */
+    /** History 桥接：压入哨兵状态，全面屏返回手势 / Android 返回键触发 popstate 时回退而不退出小工具 */
     pushBackState(){
-      try{ history.pushState({kx:1},''); }catch(e){}
+      try{ history.pushState({kx:1},''); return true; }catch(e){ return false; }
     },
     onPopState(){
+      if((this._ignorePop||0)>0){ this._ignorePop--; return; }
       if(this.hasOverlay()){
-        if(this.handleBack()) this.pushBackState(); // 重新压栈，保证下次返回仍被拦截
+        this.handleBack();
+        if(this.hasOverlay()){
+          this._backStatePushed=true;
+          if(!this.pushBackState()) this._backStatePushed=false;
+        }else{
+          this._backStatePushed=false;
+        }
       }else{
-        // 无覆盖层：交还给浏览器（退出页面）
-        try{ history.back(); }catch(e){}
+        this._backStatePushed=false;
       }
     },
     toast(msg){ this.toastMsg=msg; clearTimeout(this._tt); this._tt=setTimeout(()=>this.toastMsg='',2200); },
