@@ -11006,6 +11006,21 @@ const app = createApp({
       this.syncAfterImport(); // 批量导入后按偏好立即同步一次
       this.toast(`JSON ${mode==='replace'?'覆盖':'合并'}导入 ${ok} 条${mode==='merge'&&mergedCount?`（智能合并 ${mergedCount} 条）`:''}（含演员评分 / 简评 / 头像 / 别名 / 戏词${mode==='replace'?' / 配色':''}）`);
     },
+    copyFallback(t){
+      try{
+        const ta=document.createElement('textarea');
+        ta.value=t; ta.setAttribute('readonly',''); ta.style.cssText='position:fixed;left:-9999px;top:0;opacity:0';
+        document.body.appendChild(ta); ta.select(); ta.setSelectionRange(0,ta.value.length);
+        const ok=document.execCommand('copy'); ta.remove(); return !!ok;
+      }catch(e){ return false; }
+    },
+    copyText(text){
+      const t=String(text==null?'':text);
+      if(navigator.clipboard && navigator.clipboard.writeText){
+        return navigator.clipboard.writeText(t).then(()=>true).catch(()=>this.copyFallback(t));
+      }
+      return Promise.resolve(this.copyFallback(t));
+    },
     async copyBackup(){
       try{ await navigator.clipboard.writeText(JSON.stringify(this.backupPayload(),null,2)); this.toast('已复制到剪贴板，可粘贴保存'); }
       catch(e){ this.toast('复制失败：'+e.message); }
