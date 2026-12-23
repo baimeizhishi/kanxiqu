@@ -3454,6 +3454,8 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
             <button @click="exportJSON" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">导出 JSON</button>
             <button @click="exportCSV" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">导出 CSV</button>
             <button @click="copyBackup" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">复制 JSON 到剪贴板</button>
+            <button @click="copyTextBackup" class="btn-ghost rounded-lg px-3 py-1.5 text-sm" v-if="!isXhs">复制所有文字信息</button>
+            <button @click="exportAllStills" class="btn-ghost rounded-lg px-3 py-1.5 text-sm" v-if="!isXhs">导出所有剧照</button>
           </div>
         </div>
         <div class="set-card">
@@ -10705,6 +10707,67 @@ const app = createApp({
       };
     },
     exportJSON(){ this.download(`看戏去_${dayjs().format('YYYYMMDD')}.json`,JSON.stringify(this.backupPayload(),null,2),'application/json'); this.toast('已导出 JSON'); },
+
+    /** 纯文字备份：去掉所有图片字段（票根剧照 / 海报 / 演员头像），便于粘贴分享或查看 */
+    textOnlyPayload(){
+      const d=JSON.parse(JSON.stringify(this.backupPayload()));
+      const strip=r=>{ if(!r||typeof r!=='object') return r; r.image=''; r.images=[]; return r; };
+      d.records=(d.records||[]).map(strip);
+      d.trash=(d.trash||[]).map(strip);
+      d.actorAvatars={};
+      if(d.actorProfiles) for(const k in d.actorProfiles){ const pr=d.actorProfiles[k]; if(pr){ delete pr.avatar; delete pr.photo; delete pr.image; delete pr.images; delete pr.img; } }
+      return d;
+    },
+    async copyTextBackup(){
+      try{
+        const ok=await this.copyText(JSON.stringify(this.textOnlyPayload(),null,2));
+        this.toast(ok ? '已复制所有文字信息（不含图片）' : '复制失败，请重试');
+      }catch(e){ this.toast('复制失败：'+((e&&e.message)||'')); }
+    },
+    /** 把 dataURL 解成字节数组（返回 {bytes, ext}） */
+    dataUrlToBytes(u){
+      if(!u || typeof u!=='string' || !u.startsWith('data:')) return null;
+      const m=/^data:([^;,]+)?(;base64)?,(.*)$/s.exec(u);
+      if(!m || !m[2]) return null;
+      const mime=(m[1]||'image/jpeg').toLowerCase();
+      const ext=mime.includes('png')?'png':mime.includes('webp')?'webp':mime.includes('gif')?'gif':mime.includes('avif')?'avif':'jpg';
+      try{
+        const bin=atob(m[3].replace(/\s+/g,''));
+        const bytes=new Uint8Array(bin.length);
+        for(let i=0;i<bin.length;i++) bytes[i]=bin.charCodeAt(i);
+        return { bytes, ext };
+      }catch(e){ return null; }
+    },
+    /** 导出全部剧照：按「日期+剧名_序号」命名，打包为 zip */
+    exportAllStills(){
+      try{
+        const files=[]; let totalImgs=0;
+        const cleanName=v=>String(v||'').replace(/[\\/:*?"<>|\r\n\t]+/g,'-').replace(/\s+/g,'').replace(/^-+|-+$/g,'');
+        (this.records||[]).forEach(r=>{
+          const list=[]; const push=src=>{ if(src && !list.includes(src)) list.push(src); };
+          push(r.image);
+          (r.images||[]).forEach(im=>push(typeof im==='string'?im:(im&&im.src)));
+          // 解码可用的图片，保留原始顺序编号
+          const decoded=[];
+          list.forEach(src=>{ const d=this.dataUrlToBytes(src); if(d) decoded.push(d); });
+          if(!decoded.length) return;
+          const ymd=String(r.date||'').replace(/[^0-9]/g,'').slice(0,8) || '00000000';
+          const title=cleanName(r.name||this.programsOf(r).join('')||'未命名演出');
+          decoded.forEach((d,i)=>{
+            files.push({ name:`${ymd}${title}_${i+1}.${d.ext}`, data:d.bytes });
+            totalImgs++;
+          });
+        });
+        if(!files.length){ this.toast('暂无可导出的剧照'); return; }
+        const blob=WP_ZIP.build(files);
+        const url=URL.createObjectURL(blob);
+        const a=document.createElement('a');
+        a.href=url; a.download=`看戏去_剧照_${dayjs().format('YYYYMMDD')}.zip`;
+        document.body.appendChild(a); a.click(); a.remove();
+        setTimeout(()=>URL.revokeObjectURL(url),5000);
+        this.toast('已导出 '+totalImgs+' 张剧照');
+      }catch(e){ this.toast('导出剧照失败：'+((e&&e.message)||'')); }
+    },
     csvEsc(v){ v=String(v??''); return /[",\n]/.test(v)?'"'+v.replace(/"/g,'""')+'"':v; },
     /** 演员单独评分序列化为「演员:分数」用、连接，便于 CSV 往返 */
     actorScoresStr(r){
