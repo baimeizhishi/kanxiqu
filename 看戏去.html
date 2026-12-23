@@ -966,6 +966,7 @@ body.pane-open #fab{opacity:1;pointer-events:auto}
   --rating-color:color-mix(in srgb,var(--accent) 50%,var(--muted));
   --hol-bg:color-mix(in srgb,var(--accent) 7%,var(--surface));
 }
+html[data-title-font="wenkai"]{--title-font:"LXGW WenKai",KaiTi,STKaiti,"楷体",serif;--title-weight:400}
 html[data-title-font="noto"]{--title-font:"Noto Serif SC",STSong,SimSun,serif;--title-weight:400}
 html[data-title-font="zhuque"]{--title-font:"Zhuque Fangsong",FangSong,STFangsong,"仿宋",serif;--title-weight:400}
 h1,h2,h3,h4,.serif,.amgr-row-tier,.cal-num-input,.wenkai-title{font-family:var(--title-font)!important;font-weight:var(--title-weight)}
@@ -1972,18 +1973,24 @@ body.rpt-open{overflow:hidden!important}
 <style id="v261223-wp">
 #app{position:relative;isolation:isolate}
 #wallpaper-layer{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
+#wallpaper-layer .wp-stage{position:absolute;inset:0;transform:rotate(var(--wp-rot,0deg)) scale(var(--wp-scale,1));transform-origin:center}
+#wallpaper-layer .wp-box{position:absolute;left:0;top:0;width:100%;height:100%}
 #wallpaper-layer .wp-img{position:absolute;inset:0;width:100%;height:100%;object-fit:var(--wp-fit,cover);object-position:var(--wp-align,top);
-  transform:rotate(var(--wp-rot,0deg)) scale(var(--wp-scale,1));transform-origin:center;
   filter:brightness(var(--wp-b,1)) blur(var(--wp-blur,0px));opacity:var(--wp-op,.36)}
 #wallpaper-layer .wp-tint{position:absolute;inset:0;background:var(--accent);mix-blend-mode:color;opacity:var(--wp-tint,.42)}
-#wallpaper-layer.wp-feather::after,#wallpaper-layer .wp-feather{content:"";position:absolute;inset:0;
-  background:linear-gradient(180deg,transparent 0%,transparent 38%,var(--bg) 86%,var(--bg) 100%)}
+#wallpaper-layer .wp-feather{content:"";position:absolute;inset:0;pointer-events:none;
+  background:linear-gradient(180deg,transparent 0%,transparent 40%,var(--bg) 96%,var(--bg) 100%)}
 #wallpaper-layer.wp-full::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,var(--bg) 100%);opacity:.18}
+.wp-drop{position:relative;margin:.5rem 0 .7rem;border-radius:var(--r)}
+.wp-drop .wp-preview{margin:0}
+.wp-empty{height:88px;border-radius:var(--r);background:var(--surface-2);display:flex;align-items:center;justify-content:center;color:var(--muted);font-size:.74rem;text-align:center;padding:0 .6rem}
+.wp-drop-mask{position:absolute;inset:0;border-radius:var(--r);background:var(--accent-soft);display:none;align-items:center;justify-content:center;color:var(--accent);font-size:.8rem;pointer-events:none;z-index:2}
+.wp-drop.dragging .wp-drop-mask{display:flex}
 .wp-preview{position:relative;height:88px;overflow:hidden;border-radius:var(--r);background:var(--bg);margin:.5rem 0 .7rem}
 .wp-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:var(--wp-fit,cover);object-position:var(--wp-align,top);
   transform:rotate(var(--wp-rot,0deg)) scale(var(--wp-scale,1));filter:brightness(var(--wp-b,1)) blur(var(--wp-blur,0px));opacity:var(--wp-op,.36)}
 .wp-preview .wp-tint{position:absolute;inset:0;background:var(--accent);mix-blend-mode:color;opacity:var(--wp-tint,.42)}
-.wp-preview .wp-feather{position:absolute;inset:0;background:linear-gradient(180deg,transparent 0%,transparent 38%,var(--bg) 86%,var(--bg) 100%)}
+.wp-preview .wp-feather{position:absolute;inset:0;background:linear-gradient(180deg,transparent 0%,transparent 40%,var(--bg) 96%,var(--bg) 100%)}
 .wp-ctl{display:grid;grid-template-columns:repeat(auto-fit,minmax(140px,1fr));gap:.55rem .9rem;margin-top:.6rem}
 .wp-ctl label{display:flex;flex-direction:column;gap:.2rem;font-size:.72rem;color:var(--muted)}
 .wp-ctl input[type=range]{width:100%;accent-color:var(--accent)}
@@ -2033,9 +2040,13 @@ body.rpt-open{overflow:hidden!important}
 <body data-page-node-id="nw59FJb06J74bftm6A3TAT" class="min-h-screen">
 <div data-page-node-id="NIm1NaL1SgftMdSP5ytBSS" id="app" v-cloak @touchstart.passive="onBackTouchStart" @touchend.passive="onBackTouchEnd">
 <div id="wallpaper-layer" :class="'wp-'+wpMode" :style="wallpaperStyle()" v-if="wpSrc" aria-hidden="true">
-  <img :src="wpImgSrc" class="wp-img" alt="">
-  <i class="wp-tint" v-if="wpTint"></i>
-  <i class="wp-feather" v-if="wpMode==='feather'"></i>
+  <div class="wp-stage">
+    <div class="wp-box" :style="wpBoxStyle">
+      <img :src="wpImgSrc" class="wp-img" alt="" @load="onWpImgLoad" @error="onWpImgLoad">
+      <i class="wp-tint" v-if="wpTint"></i>
+      <i class="wp-feather" v-if="wpMode==='feather'" :style="wpFeatherStyle"></i>
+    </div>
+  </div>
 </div>
 
 <!--pnid:5l2OFVUKZmQNnorLmgOHFb--><!-- ==================== 移动端顶部栏 ==================== -->
@@ -2627,7 +2638,7 @@ body.rpt-open{overflow:hidden!important}
     <div class="ach-grid" v-if="grp.theater && theaterMedalList.length" style="margin-top:.6rem">
       <div :key="m.id" :title="m.theater+' · '+m.tierName+'（累计 '+m.count+' 场）'" class="ach-card card" v-for="m in theaterMedalList">
         <div class="ach-medal">
-          <div class="laurel" v-html="laurelSvg(m.laurel)"></div>
+          <div class="laurel" v-html="theaterMedalSvg(m.tier)"></div>
           <span class="tier-badge">×{{ m.count }}</span>
         </div>
         <div class="font-medium text-[.8rem] leading-tight mt-1">{{ m.tierName }}</div>
@@ -3831,14 +3842,19 @@ body.rpt-open{overflow:hidden!important}
             <h4>自定义壁纸</h4>
             <div class="flex items-center gap-2">
               <label class="text-xs cursor-pointer" style="color:var(--accent)">上传图片<input @change="onWallpaperFile" accept="image/*" class="hidden" type="file"></label>
+              <button @click="clearWallpaper" class="text-xs" style="color:var(--accent)" v-if="wpSrc">清空</button>
               <button @click="resetWallpaper" class="text-xs" style="color:var(--accent)">恢复默认</button>
             </div>
           </div>
-          <p class="set-sub">支持将图片铺满页面，或让下段自动羽化渐变融入当前主题。</p>
-          <div class="wp-preview" :style="wallpaperStyle()" v-if="wpSrc">
-            <img :src="wpImgSrc" alt=""><i class="wp-tint" v-if="wpTint"></i><i class="wp-feather" v-if="wpMode==='feather'"></i>
+          <p class="set-sub">支持将图片铺满页面，或让羽化渐变融入当前主题；可直接拖入图片替换。</p>
+          <div class="wp-drop" :class="{dragging:wpDragOver}" @dragenter.prevent="onWpDragOver" @dragover.prevent="onWpDragOver" @dragleave="onWpDragLeave" @drop.prevent="onWpDrop">
+            <div class="wp-preview" :style="wallpaperStyle()" v-if="wpSrc">
+              <img :src="wpImgSrc" alt=""><i class="wp-tint" v-if="wpTint"></i><i class="wp-feather" v-if="wpMode==='feather'" :style="wpFeatherStyle"></i>
+            </div>
+            <div class="wp-empty" v-else><span>未设置壁纸<br>拖入图片或点击上方「上传图片」</span></div>
+            <div class="wp-drop-mask"><span>松手替换壁纸</span></div>
           </div>
-          <div class="wp-inline text-xs">
+          <div class="wp-inline text-xs" v-if="wpSrc">
             <span class="muted">显示方式</span>
             <button :class="{on:wpMode==='feather'}" @click="setWp('mode','feather')" class="chip">下段羽化渐变</button>
             <button :class="{on:wpMode==='full'}" @click="setWp('mode','full')" class="chip">撑满</button>
@@ -3847,7 +3863,7 @@ body.rpt-open{overflow:hidden!important}
             <span class="muted" style="margin-left:.4rem">旋转</span>
             <button v-for="r in [0,90,180,270]" :key="'wr'+r" :class="{on:wpRotate===r}" @click="setWp('rotate',r)" class="chip">{{ r }}°</button>
           </div>
-          <div class="wp-ctl">
+          <div class="wp-ctl" v-if="wpSrc">
             <label>缩放 {{ wpScale.toFixed(2) }}<input :value="wpScale" @input="setWp('scale',$event.target.value)" max="2" min="0.5" step="0.05" type="range"></label>
             <label>亮度 {{ wpBright.toFixed(2) }}<input :value="wpBright" @input="setWp('bright',$event.target.value)" max="1.6" min="0.4" step="0.05" type="range"></label>
             <label>透明度 {{ Math.round(wpOpacity*100) }}%<input :value="wpOpacity" @input="setWp('opacity',$event.target.value)" max="1" min="0.05" step="0.01" type="range"></label>
@@ -5631,7 +5647,7 @@ const CHANGELOG = [
 
 /* 内置配色方案：每套给出浅色/深色两组 CSS 变量 */
 const TITLE_FONTS = [
-  { k:'wenkai', name:'霞鹜文楷', sub:'文楷', family:'"LXGW WenKai",KaiTi,serif', weight:400 },
+  { k:'wenkai', name:'霞鹜文楷', sub:'文楷', family:'"LXGW WenKai",KaiTi,STKaiti,serif', weight:400 },
   { k:'noto', name:'思源宋体', sub:'加粗', family:'"Noto Serif SC",STSong,serif', weight:700 },
   { k:'zhuque', name:'朱雀仿宋', sub:'默认', family:'"Zhuque Fangsong",FangSong,serif', weight:400 }
 ];
@@ -6162,6 +6178,7 @@ const app = createApp({
       PALETTES, TITLE_FONTS, titleFontKey: localStorage.getItem('opera-tracker-title-font')||'zhuque', paletteKey: 'teal', customAccent: '', customBg: '',
       wpSrc: DEFAULT_WALLPAPER, wpMode: 'feather', wpRotate: 0, wpScale: 1, wpCrop: false, wpAlign: 'top',
       wpBright: 1.02, wpOpacity: .36, wpBlur: 0, wpTint: false,
+      wpVpW: 0, wpVpH: 0, wpNatW: 0, wpNatH: 0, wpDragOver: false,
       now: Date.now(),
       filters: { q:'', genres:[], cities:[], theaters:[], troupes:[], actors:[], dateFrom:'', dateTo:'', minRating:-5, status:'', sort:'unwatchedFirst' },
       showFilters: false,
@@ -6288,6 +6305,27 @@ const app = createApp({
   computed: {
     /** 壁纸实际底图：默认壁纸在开启主题色适配时用灰度版，染色更纯净 */
     wpImgSrc(){ return (this.wpTint && this.wpSrc===DEFAULT_WALLPAPER && DEFAULT_WALLPAPER_MONO) ? DEFAULT_WALLPAPER_MONO : this.wpSrc; },
+    /** 壁纸实际绘制区域：contain 模式下按图片真实比例与对齐方式算出图片框，羽化渐变跟随图片高度（而非整个视口） */
+    wpBoxStyle(){
+      const W=this.wpVpW||0, H=this.wpVpH||0;
+      if(this.wpCrop || !W || !H || !this.wpNatW || !this.wpNatH) return {left:'0px',top:'0px',width:'100%',height:'100%'};
+      const s=Math.min(W/this.wpNatW, H/this.wpNatH);
+      const dw=this.wpNatW*s, dh=this.wpNatH*s;
+      const left=(W-dw)/2;
+      const top=this.wpAlign==='top'?0:(this.wpAlign==='bottom'?(H-dh):(H-dh)/2);
+      return {left:left+'px',top:top+'px',width:dw+'px',height:dh+'px'};
+    },
+    /** 羽化方向随对齐方式变化：靠上→下段羽化；靠下→上段羽化；居中→上下两段羽化 */
+    wpFeatherStyle(){
+      const bg='var(--bg)';
+      if(this.wpAlign==='bottom'){
+        return {background:'linear-gradient(0deg,transparent 0%,transparent 40%,'+bg+' 96%,'+bg+' 100%)'};
+      }
+      if(this.wpAlign==='center'){
+        return {background:'linear-gradient(180deg,'+bg+' 0%,'+bg+' 4%,transparent 36%,transparent 64%,'+bg+' 96%,'+bg+' 100%)'};
+      }
+      return {background:'linear-gradient(180deg,transparent 0%,transparent 40%,'+bg+' 96%,'+bg+' 100%)'};
+    },
     /** 参与剧场/演员/团体统计的记录：已取消演出不计入 */
     statRecords(){ return this.records.filter(r=>r.status!=='取消' && r.status!=='已取消'); },
     /** 统计时间区间：快捷显示最近五个「有记录」的年份，没有记录的年份不出现 */
@@ -6434,7 +6472,8 @@ const app = createApp({
     /** 成就页分组视图 */
     achGroupsView(){
       return ACH_GROUPS.map(g=>{
-        if(g.actor || g.theater) return { ...g, items:[], actorMedals:this.actorMedalList, theaterMedals:this.theaterMedalList };
+        if(g.actor) return { ...g, items:[], actorMedals:this.actorMedalList, theaterMedals:[] };
+        if(g.theater) return { ...g, items:[], actorMedals:[], theaterMedals:this.theaterMedalList };
         const items=ACHIEVEMENTS.filter(a=>a.g===g.k).map(a=>{
           const p=this.achProgress[a.id]||{cur:0,date:null};
           const unlocked=!!p.date;
@@ -7140,8 +7179,8 @@ const app = createApp({
       if(!TITLE_FONTS.some(f=>f.k===k)) return;
       this.titleFontKey=k;
       try{ localStorage.setItem('opera-tracker-title-font',k); }catch(e){}
-      if(k==='wenkai') document.documentElement.removeAttribute('data-title-font');
-      else document.documentElement.setAttribute('data-title-font',k);
+      // 统一写入属性（wenkai 也在样式表中有对应规则），避免移除属性后回落到默认字体
+      document.documentElement.setAttribute('data-title-font',k);
       this.toast('标题字体已切换：'+TITLE_FONTS.find(f=>f.k===k).name);
     },
     /** 卡片模糊背景样式（安全拼接 url，避免模板引号问题） */
@@ -8410,7 +8449,7 @@ const app = createApp({
       this.$nextTick(()=>this.updateListH());
       this.toast(this.listMode==='list'?'已切到列表':'已切到卡片');
     },
-    onViewportResize(){ this.isMobile = window.innerWidth < 768; this.updatePaneTop(); },
+    onViewportResize(){ this.isMobile = window.innerWidth < 768; this.updateWpBox(); this.updatePaneTop(); },
     /** 测量导航栏实际高度：列表双栏右列 sticky 时据此留出间距，避免滚动时被导航栏遮挡 */
     updatePaneTop(){
       const root=document.documentElement;
@@ -8649,7 +8688,7 @@ const app = createApp({
     saveWallpaper(){
       try{
         localStorage.setItem(WALLPAPER_KEY,JSON.stringify({
-          src:this.wpSrc===DEFAULT_WALLPAPER?'':this.wpSrc, mode:this.wpMode, rotate:this.wpRotate,
+          src:this.wpSrc===DEFAULT_WALLPAPER?'':this.wpSrc, cleared:this.wpSrc==='', mode:this.wpMode, rotate:this.wpRotate,
           scale:this.wpScale, crop:this.wpCrop, align:this.wpAlign, bright:this.wpBright, opacity:this.wpOpacity, blur:this.wpBlur, tint:this.wpTint, v:2
         }));
       }catch(e){ this.toast('壁纸设置保存失败（图片过大）'); }
@@ -8657,7 +8696,8 @@ const app = createApp({
     loadWallpaper(){
       try{
         const d=JSON.parse(localStorage.getItem(WALLPAPER_KEY)||'{}');
-        if(d.src) this.wpSrc=d.src;
+        if(d.cleared || (d.hasOwnProperty('cleared') && !d.src)) this.wpSrc='';
+        else if(d.src) this.wpSrc=d.src;
         if(d.v!==2) return; // 旧版无版本标记的调整值作废，采用新默认（保留自定义图片）
         if(d.mode==='full'||d.mode==='feather') this.wpMode=d.mode;
         if(d.rotate!==undefined) this.wpRotate=Number(d.rotate)||0;
@@ -8669,6 +8709,36 @@ const app = createApp({
         if(d.blur!==undefined) this.wpBlur=Number(d.blur);
         if(d.tint!==undefined) this.wpTint=!!d.tint;
       }catch(e){}
+      this.updateWpBox();
+    },
+    /** 记录视口尺寸并刷新壁纸框（图片高度随视口变化） */
+    updateWpBox(){ this.wpVpW=window.innerWidth; this.wpVpH=window.innerHeight; },
+    onWpImgLoad(e){
+      const el=e&&e.target;
+      if(el && el.naturalWidth){ this.wpNatW=el.naturalWidth; this.wpNatH=el.naturalHeight; }
+      this.updateWpBox();
+    },
+    /** 清空自定义壁纸（不显示壁纸，直到重新上传或恢复默认） */
+    clearWallpaper(){
+      this.wpSrc='';
+      this.saveWallpaper();
+      this.toast('已清空壁纸');
+    },
+    /** 拖入图片替换壁纸 */
+    onWpDragOver(e){
+      const t=e&&e.dataTransfer&&e.dataTransfer.types;
+      if(t && Array.prototype.indexOf.call(t,'Files')>=0) this.wpDragOver=true;
+    },
+    onWpDragLeave(e){
+      if(e && e.currentTarget && e.relatedTarget && e.currentTarget.contains(e.relatedTarget)) return;
+      this.wpDragOver=false;
+    },
+    onWpDrop(e){
+      this.wpDragOver=false;
+      const f=e&&e.dataTransfer&&e.dataTransfer.files&&e.dataTransfer.files[0];
+      if(!f) return;
+      if(!/^image\//.test(f.type||'')){ this.toast('请拖入图片文件'); return; }
+      this.applyWallpaperFile(f);
     },
     setWp(k,v){
       if(k==='scale') this.wpScale=Math.max(.5,Math.min(2,Number(v)||1));
@@ -8682,10 +8752,17 @@ const app = createApp({
       else if(k==='align'&&(v==='top'||v==='center'||v==='bottom')) this.wpAlign=v;
       this.saveWallpaper();
     },
-    /** 上传壁纸：压缩至长边 1600px 的 JPEG，避免超出本地存储配额 */
     onWallpaperFile(e){
       const f=e.target.files && e.target.files[0];
+      e.target.value='';
       if(!f) return;
+      if(!/^image\//.test(f.type||'')){ this.toast('请选择图片文件'); return; }
+      this.applyWallpaperFile(f);
+    },
+    /** 上传壁纸：压缩至长边 1600px 的 JPEG，避免超出本地存储配额 */
+    applyWallpaperFile(f){
+      if(!f) return;
+      if(!/^image\//.test(f.type||'')){ this.toast('请选择图片文件'); return; }
       const reader=new FileReader();
       reader.onload=()=>{
         const img=new Image();
@@ -8703,7 +8780,6 @@ const app = createApp({
         img.src=reader.result;
       };
       reader.readAsDataURL(f);
-      e.target.value='';
     },
     resetWallpaper(){
       this.wpSrc=DEFAULT_WALLPAPER; this.wpMode='feather'; this.wpRotate=0; this.wpScale=1;
@@ -10007,6 +10083,74 @@ const app = createApp({
         s+='<path d="M50 84c-2.6-2-6-2.2-8.6-.5 1.5 2.5 5 3.2 8.6.5z"/>';
         s+='<path d="M50 84c2.6-2 6-2.2 8.6-.5-1.5 2.5-5 3.2-8.6.5z"/>';
         s+='<path d="M50 84v6"/>';
+      }
+      s+='</g></svg>';
+      return s;
+    },
+    /** 剧场会员勋章（轮廓线稿，独立图形，不复用演员月桂）：VIP=戏票 / VVIP=戏台帷幕 / VVVIP=脸谱 / VVVVIP=凤冠 */
+    theaterMedalSvg(tier){
+      const t=Number(tier)||3;
+      const CX=50, CY=49;
+      const P=(a,r)=>[(CX+r*Math.cos(a)).toFixed(1),(CY+r*Math.sin(a)).toFixed(1)];
+      let s='<svg viewBox="0 0 100 100" aria-hidden="true"><g fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round" stroke-linejoin="round">';
+      const leaf=(a,r,side,len)=>{
+        const [bx,by]=P(a,r), [tx,ty]=P(a+side*.5,r+len), [m1x,m1y]=P(a+side*.2,r+len*.72), [m2x,m2y]=P(a+side*.9,r+len*.5);
+        s+='<path d="M'+bx+' '+by+' Q'+m1x+' '+m1y+' '+tx+' '+ty+' Q'+m2x+' '+m2y+' '+bx+' '+by+' Z"/>';
+      };
+      const branch=(a0,a1,n,side,r,ll)=>{
+        let d=''; const steps=22;
+        for(let i=0;i<=steps;i++){ const a=a0+(a1-a0)*i/steps; const [x,y]=P(a,r); d+=(i?'L':'M')+x+' '+y; }
+        s+='<path d="'+d+'"/>';
+        for(let i=1;i<=n;i++) leaf(a0+(a1-a0)*(i/(n+.5)),r,side,ll||9);
+      };
+      const star=(x,y,r1,r2,n)=>{
+        let d=''; for(let i=0;i<n*2;i++){ const a=-Math.PI/2+i*Math.PI/n, rr=i%2?r2:r1; d+=(i?'L':'M')+(x+rr*Math.cos(a)).toFixed(1)+' '+(y+rr*Math.sin(a)).toFixed(1); }
+        s+='<path d="'+d+'Z"/>';
+      };
+      const ribbon=(big)=>{
+        s+='<path d="M50 82c-3-2.2-7-2.4-10-.5 1.8 2.8 6 3.5 10 .5z"/>';
+        s+='<path d="M50 82c3-2.2 7-2.4 10-.5-1.8 2.8-6 3.5-10 .5z"/>';
+        s+='<path d="M50 82v6"/>';
+        if(big){ s+='<path d="M46 86l-2.6 7M54 86l2.6 7"/>'; }
+      };
+      if(t>=25){
+        branch(Math.PI/2+.15,Math.PI*1.5-.12,6,1,35,9);
+        branch(Math.PI/2-.15,-Math.PI*.5+.12,6,-1,35,9);
+        // 凤冠
+        s+='<path d="M35 55V36l7.5 6.5L50 28l7.5 14.5L65 36v19z"/>';
+        s+='<path d="M35 49h30"/>';
+        s+='<circle cx="35" cy="34" r="2.2"/><circle cx="50" cy="25.5" r="2.6"/><circle cx="65" cy="34" r="2.2"/>';
+        s+='<circle cx="43" cy="52.5" r="1.3"/><circle cx="50" cy="52.5" r="1.3"/><circle cx="57" cy="52.5" r="1.3"/>';
+        star(50,68,5.2,2.2,4);
+        ribbon(true);
+      }else if(t>=10){
+        branch(Math.PI/2+.2,Math.PI*1.5-.2,5,1,34,9);
+        branch(Math.PI/2-.2,-Math.PI*.5+.2,5,-1,34,9);
+        // 脸谱
+        s+='<path d="M50 27c11 0 19 6.5 19 16 0 8-4 14.5-8.5 18.5-3 2.6-6.5 4.5-10.5 4.5s-7.5-1.9-10.5-4.5C35 57.5 31 51 31 43c0-9.5 8-16 19-16z"/>';
+        s+='<path d="M38 39c3.5-2.2 7.5-2.2 10.5-.2M62 39c-3.5-2.2-7.5-2.2-10.5-.2"/>';
+        s+='<path d="M39 46c3-2.6 7.5-2.6 10 0-2.8 2.2-7 2.2-10 0z"/>';
+        s+='<path d="M61 46c-3-2.6-7.5-2.6-10 0 2.8 2.2 7 2.2 10 0z"/>';
+        s+='<path d="M50 46v8M46 54c2.4 2 5.6 2 8 0"/>';
+        s+='<path d="M42 62c5 3.4 11 3.4 16 0"/>';
+        ribbon(false);
+      }else if(t>=5){
+        branch(Math.PI/2+.24,Math.PI/2+1.42,4,1,34,9);
+        branch(Math.PI/2-.24,Math.PI/2-1.42,4,-1,34,9);
+        // 戏台与帷幕
+        s+='<path d="M33 63V45c0-8 7.5-15 17-15s17 7 17 15v18"/>';
+        s+='<path d="M33 45c5 1.5 9 6 9 12v6M67 45c-5 1.5-9 6-9 12v6"/>';
+        s+='<path d="M29 63h42"/>';
+        star(50,42,5.2,2.1,4);
+        ribbon(false);
+      }else{
+        branch(Math.PI/2+.3,Math.PI/2+1.1,2,1,33,8.5);
+        branch(Math.PI/2-.3,Math.PI/2-1.1,2,-1,33,8.5);
+        // 戏票
+        s+='<path d="M36 40h28a3 3 0 0 1 3 3v2.5a3.5 3.5 0 0 0 0 7V55a3 3 0 0 1-3 3H36a3 3 0 0 1-3-3v-2.5a3.5 3.5 0 0 0 0-7V43a3 3 0 0 1 3-3z"/>';
+        s+='<path d="M43 41v16" stroke-dasharray="2 3"/>';
+        s+='<path d="M49 45h11M49 50h7"/>';
+        star(68,31,4.6,2,4);
       }
       s+='</g></svg>';
       return s;
