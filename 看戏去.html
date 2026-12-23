@@ -8,7 +8,7 @@
 <script data-page-node-id="8fQtfNeg3GGkdziHacpx23" data-pnid-children="uFqzGalrCrtd9aDMNT18zp">
 /* 构建版本自检：版本变化时以新参数重载一次，绕开浏览器对旧 HTML 的缓存 */
 (function(){
-  var V='v26.12.24';
+  var V='v26.12.25';
   try{
     var u=new URL(location.href);
     if(!u.searchParams.has('__v')){
@@ -5218,8 +5218,14 @@ achA('eggBias','egg','偏向史山行','两次及以上给一位演员的演出�
 achA('eggRich','egg','一掷千金','单场花费超过 ¥1000',1,'<path d="M4.5 15.5h15c0 2.5-2.5 4-7.5 4s-7.5-1.5-7.5-4z"/><path d="M7 15.5c0-4 2-6.5 5-6.5s5 2.5 5 6.5"/><path d="M18.5 4.5l.9 1.8M20.3 6.3l-1.8.9"/>',c=>{ const r=c.w.find(x=>c.cost(x)>1000); return r?{cur:1,date:c.d(r)}:{cur:0,date:null}; },true),
 ];
 
-const CHANGELOG_VERSION = 'v26.12.24';
+const CHANGELOG_VERSION = 'v26.12.25';
 const CHANGELOG = [
+  { ver:'v26.12.25', date:'2026-12-23 17:00', title:'特供版纯文字存储', groups:[
+    { name:'调整', lines:[
+      {k:'调整', t:'小红书特供版改为纯文字存储：移除演员头像、壁纸、年报截图等全部非票根图片上传入口，仅保留单张票根并强压缩至 25KB 以下写入容器本地文件。'},
+      {k:'优化', t:'主数据分片保存突破单键 1MB 限制，配合云端分片备份与本地文件系统，最大化可保存的演出信息条数。'}
+    ]}
+  ]},
   { ver:'v26.12.24', date:'2026-12-23 14:50', title:'特供版 JSON 导入导出', groups:[
     { name:'新增', lines:[
       {k:'新增', t:'小红书特供版新增 JSON 文本导入导出：一键把全部数据生成为 JSON 并全选文本，长按复制保存到备忘录或聊天窗口；粘贴 JSON 文本后可一键合并导入或覆盖导入。'}
