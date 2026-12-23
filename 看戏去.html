@@ -54,8 +54,8 @@
 @font-face{font-family:"Zhuque Fangsong";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/Zhuque-Fangsong-400.woff2) format("woff2")}
 /* ==================== 主题变量：朱红 / 墨黑 / 宣纸白 ==================== */
 :root{
-  --bg:#F5F0E8; --surface:#FFFFFF; --surface-2:#EFE8DA; --text:#1A1A1A;
-  --muted:#7A6F62; --border:#DED4C3; --accent:#C91F37; --accent-soft:#FBE9EC;
+  --bg:#EFF7F6; --surface:#FFFFFF; --surface-2:#DCEDEB; --text:#152C2B;
+  --muted:#6B8C8A; --border:#CBE2DF; --accent:#277F7B; --accent-soft:#DCEFED;
   --stage-bg:#141110;
   --shadow:none;
 }
@@ -1819,7 +1819,7 @@ body.rpt-open{overflow:hidden!important}
 .rpt-root .rpt-nav svg,.rpt-root .rpt-nav:active svg{transform:none!important;transition:none!important;animation:none!important}
 </style>
 <link rel="manifest" href="manifest.json">
-<meta name="theme-color" content="#C91F37">
+<meta name="theme-color" content="#277F7B">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
 <meta name="apple-mobile-web-app-title" content="看戏去">
@@ -1972,7 +1972,7 @@ body.rpt-open{overflow:hidden!important}
 <style id="v261223-wp">
 #app{position:relative;isolation:isolate}
 #wallpaper-layer{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
-#wallpaper-layer .wp-img{position:absolute;inset:0;width:100%;height:100%;object-fit:var(--wp-fit,cover);object-position:center;
+#wallpaper-layer .wp-img{position:absolute;inset:0;width:100%;height:100%;object-fit:var(--wp-fit,cover);object-position:var(--wp-align,top);
   transform:rotate(var(--wp-rot,0deg)) scale(var(--wp-scale,1));transform-origin:center;
   filter:brightness(var(--wp-b,1)) blur(var(--wp-blur,0px));opacity:var(--wp-op,.36)}
 #wallpaper-layer .wp-tint{position:absolute;inset:0;background:var(--accent);mix-blend-mode:color;opacity:var(--wp-tint,.42)}
@@ -1980,7 +1980,7 @@ body.rpt-open{overflow:hidden!important}
   background:linear-gradient(180deg,transparent 0%,transparent 38%,var(--bg) 86%,var(--bg) 100%)}
 #wallpaper-layer.wp-full::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,var(--bg) 100%);opacity:.18}
 .wp-preview{position:relative;height:88px;overflow:hidden;border-radius:var(--r);background:var(--bg);margin:.5rem 0 .7rem}
-.wp-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:var(--wp-fit,cover);object-position:center;
+.wp-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:var(--wp-fit,cover);object-position:var(--wp-align,top);
   transform:rotate(var(--wp-rot,0deg)) scale(var(--wp-scale,1));filter:brightness(var(--wp-b,1)) blur(var(--wp-blur,0px));opacity:var(--wp-op,.36)}
 .wp-preview .wp-tint{position:absolute;inset:0;background:var(--accent);mix-blend-mode:color;opacity:var(--wp-tint,.42)}
 .wp-preview .wp-feather{position:absolute;inset:0;background:linear-gradient(180deg,transparent 0%,transparent 38%,var(--bg) 86%,var(--bg) 100%)}
@@ -2018,6 +2018,16 @@ body.rpt-open{overflow:hidden!important}
 .pane-cal .nm-cell .nm-poster{inset:0!important;width:100%!important;height:100%!important;max-width:none!important;max-height:none!important;min-width:0!important;min-height:0!important;object-fit:cover!important;object-position:center!important;border-radius:0!important}
 /* 戏词条：去掉底色，完整透出壁纸 */
 .lyric-bar{background:transparent!important}
+</style>
+<style id="v1223d-listanim">
+/* 筛选/切换日期时左栏列表的平滑入场：逐条上浮淡入 + 移动/离场过渡 */
+.show-list{position:relative}
+.show-list .item-enter-active{transition:opacity .3s var(--ease),transform .3s var(--ease)!important;transition-delay:calc(var(--li,0)*18ms)!important}
+.show-list .item-enter-from{opacity:0;transform:translateY(10px)}
+.show-list .item-leave-active{position:absolute;left:0;right:0;transition:opacity .16s ease,transform .16s ease!important;pointer-events:none}
+.show-list .item-leave-to{opacity:0;transform:translateX(-10px)}
+.show-list .item-move{transition:transform .28s var(--ease)}
+@media (prefers-reduced-motion:reduce){.show-list .item-enter-active,.show-list .item-leave-active,.show-list .item-move{transition:none!important}}
 </style>
 </head>
 <body data-page-node-id="nw59FJb06J74bftm6A3TAT" class="min-h-screen">
@@ -2245,8 +2255,8 @@ body.rpt-open{overflow:hidden!important}
   <div data-page-node-id="o3aRa9B8XpdQmNI5g9i7GU" class="list-shell split-shell" v-show="listMode==='list'">
   <div data-page-node-id="HSOC8XsCZOVyd03cXdFwFH" class="split-left">
   <!--pnid:nytHxeoIwc5WtXzW9IAgPb--><!-- v26.12.2：表头排序栏（日期 / 曲种 / 演员 / 来凿了指数）已移除，排序功能保留在上方工具栏下拉框 -->
-  <TransitionGroup data-page-node-id="Ycnm0PsAWttOjZN4AQIosC" class="show-list card" name="item" tag="div">
-    <div data-page-node-id="lxM9ZdrNFsyzbZv8l1QMZZ" :class="{watched:isDimmed(r)&&!isCanceled(r), canceled:isCanceled(r), 'is-hol':isHolRow(r), selected:selectMode&&selectedIds.includes(r.id)}" :key="r.id" @click="selectMode ? toggleSelect(r.id) : openDetail(r.id)" class="card show-row p-3.5 cursor-pointer" data-record-open v-for="r in sortedRecords">
+  <transition-group data-page-node-id="Ycnm0PsAWttOjZN4AQIosC" class="show-list card" name="item" tag="div">
+    <div data-page-node-id="lxM9ZdrNFsyzbZv8l1QMZZ" :class="{watched:isDimmed(r)&&!isCanceled(r), canceled:isCanceled(r), 'is-hol':isHolRow(r), selected:selectMode&&selectedIds.includes(r.id)}" :key="r.id" @click="selectMode ? toggleSelect(r.id) : openDetail(r.id)" class="card show-row p-3.5 cursor-pointer" data-record-open v-for="(r,ri) in sortedRecords" :style="{'--li':Math.min(ri,10)}">
       <div data-page-node-id="WOtsoyWM8iwwbBp2zwcxLp" class="flex items-start gap-3">
         <span data-page-node-id="p4otbHF3PTeRUnJ6MVd20i" :class="{on:selectedIds.includes(r.id)}" @click.stop="toggleSelect(r.id)" class="select-box mt-1" v-if="selectMode"><!--pnid:g5OobbxSCPcBuolmKMBAKn-->{{ selectedIds.includes(r.id)?'✓':'' }}</span>
         <div data-page-node-id="Ks21oOysVn9Syu4s4yqmc5" class="min-w-0 flex-1">
@@ -2272,12 +2282,12 @@ body.rpt-open{overflow:hidden!important}
         </div>
       </div>
     </div>
-  </TransitionGroup>
+  </transition-group>
   <div data-page-node-id="E6Ic8YG3YW9a6bG3dq4Zmc" class="card py-16 text-center muted empty-desktop" v-if="!sortedRecords.length">暂无符合条件的演出记录</div>
 
   <!--pnid:n8CtJ3BKhRr5qi68WNFB5s--><!-- 移动端卡片 -->
   <div data-page-node-id="wUBZsfg3erVDqUQp2qMA0v" class="md:hidden space-y-3 mobile-legacy-cards">
-    <TransitionGroup data-page-node-id="0oONluF0vl9kn5ehKRvGAF" name="item">
+    <transition-group data-page-node-id="0oONluF0vl9kn5ehKRvGAF" name="item" tag="div">
     <div data-page-node-id="uZ6uAfgj2kw9x0K42JLJhf" :class="{watched:isDimmed(r)&&!isCanceled(r), canceled:isCanceled(r)}" :key="r.id" @click="selectMode ? toggleSelect(r.id) : openDetail(r.id)" class="card p-3.5" data-record-open v-for="r in sortedRecords">
       <div data-page-node-id="2jjvLE4cvvObkjDTDy3nPg" class="flex items-start gap-2.5">
         <span data-page-node-id="VMH1eT8l1AoHzK4WGhT6YM" :class="{on:selectedIds.includes(r.id)}" @click.stop="toggleSelect(r.id)" class="select-box mt-1" v-if="selectMode"><!--pnid:09GiF2LE9I86oicnCBwJhl-->{{ selectedIds.includes(r.id)?'✓':'' }}</span>
@@ -2304,7 +2314,7 @@ body.rpt-open{overflow:hidden!important}
         </div>
       </div>
     </div>
-  </TransitionGroup>
+  </transition-group>
     <div data-page-node-id="kg6PHi0GRDNdgLd7urgio4" class="py-14 text-center muted" v-if="!sortedRecords.length">暂无符合条件的演出记录</div>
   </div>
   </div>
@@ -2313,7 +2323,7 @@ body.rpt-open{overflow:hidden!important}
 
   <!--pnid:5qcyn4gU6YOsGD85mCOyCh--><!-- 卡片模式：固定 5 列瀑布流，海报保留原始长宽比 -->
   <div data-page-node-id="0xGk1yhGd5qAn4S7tqoI2H" class="flex items-start gap-3 card-waterfall" v-if="listMode==='card'">
-    <TransitionGroup data-page-node-id="UePFsHin0gwA2IN2nQG57X" :key="ci" class="flex-1 min-w-0 flex flex-col gap-3" name="item" tag="div" v-for="(col,ci) in cardColumns">
+    <transition-group data-page-node-id="UePFsHin0gwA2IN2nQG57X" :key="ci" class="flex-1 min-w-0 flex flex-col gap-3" name="item" tag="div" v-for="(col,ci) in cardColumns">
       <div data-page-node-id="FmcI3LAR1AqFWWAFrvBCee" :class="{watched:isDimmed(r)&&!isCanceled(r), canceled:isCanceled(r), 'menu-open':rowMenuId===r.id, selected:selectMode&&selectedIds.includes(r.id)}" :key="r.id" @click="selectMode ? toggleSelect(r.id) : openDetail(r.id)" class="card show-card cursor-pointer" data-record-open v-for="r in col">
         <div data-page-node-id="b64ZfHarYxi7OhEA34iN9E" class="show-cover" v-if="cardShow.cover">
           <span data-page-node-id="fyIaZ930GNReGEKN1GzB3w" :class="{on:selectedIds.includes(r.id)}" @click.stop="toggleSelect(r.id)" class="select-box absolute top-1.5 left-1.5 !z-10" v-if="selectMode"><!--pnid:5gZWlVNoiCAtW7M0F6XKBr-->{{ selectedIds.includes(r.id)?'✓':'' }}</span>
@@ -2351,7 +2361,7 @@ body.rpt-open{overflow:hidden!important}
           </div>
         </div>
       </div>
-    </TransitionGroup>
+    </transition-group>
   </div>
   <div data-page-node-id="bcB1V8QyFo7egbNGWhqEhd" class="card py-16 text-center muted" v-if="listMode==='card' && !sortedRecords.length">暂无符合条件的演出记录</div>
 </section>
@@ -3832,6 +3842,8 @@ body.rpt-open{overflow:hidden!important}
             <span class="muted">显示方式</span>
             <button :class="{on:wpMode==='feather'}" @click="setWp('mode','feather')" class="chip">下段羽化渐变</button>
             <button :class="{on:wpMode==='full'}" @click="setWp('mode','full')" class="chip">撑满</button>
+            <span class="muted" style="margin-left:.4rem">对齐</span>
+            <button v-for="(a,ai) in [['top','靠上'],['center','居中'],['bottom','靠下']]" :key="'wa'+ai" :class="{on:wpAlign===a[0]}" @click="setWp('align',a[0])" class="chip">{{ a[1] }}</button>
             <span class="muted" style="margin-left:.4rem">旋转</span>
             <button v-for="r in [0,90,180,270]" :key="'wr'+r" :class="{on:wpRotate===r}" @click="setWp('rotate',r)" class="chip">{{ r }}°</button>
           </div>
@@ -6147,9 +6159,9 @@ const app = createApp({
       cardShow: { cover:true, badges:true, date:true, brief:true, programs:true, place:true, actors:true, rating:true, money:true },
       isMobile: window.innerWidth < 768, mobileMenu: false,
       isDark: document.documentElement.classList.contains('dark'),
-      PALETTES, TITLE_FONTS, titleFontKey: localStorage.getItem('opera-tracker-title-font')||'zhuque', paletteKey: 'zhuhong', customAccent: '', customBg: '',
-      wpSrc: DEFAULT_WALLPAPER, wpMode: 'feather', wpRotate: 0, wpScale: 1, wpCrop: true,
-      wpBright: 1.02, wpOpacity: .36, wpBlur: 0, wpTint: true,
+      PALETTES, TITLE_FONTS, titleFontKey: localStorage.getItem('opera-tracker-title-font')||'zhuque', paletteKey: 'teal', customAccent: '', customBg: '',
+      wpSrc: DEFAULT_WALLPAPER, wpMode: 'feather', wpRotate: 0, wpScale: 1, wpCrop: false, wpAlign: 'top',
+      wpBright: 1.02, wpOpacity: .36, wpBlur: 0, wpTint: false,
       now: Date.now(),
       filters: { q:'', genres:[], cities:[], theaters:[], troupes:[], actors:[], dateFrom:'', dateTo:'', minRating:-5, status:'', sort:'unwatchedFirst' },
       showFilters: false,
@@ -8625,6 +8637,7 @@ const app = createApp({
     wallpaperStyle(){
       return {
         '--wp-fit': this.wpCrop ? 'cover' : 'contain',
+        '--wp-align': (this.wpAlign==='center' ? 'center' : this.wpAlign==='bottom' ? 'bottom' : 'top'),
         '--wp-rot': (Number(this.wpRotate)||0)+'deg',
         '--wp-scale': String(Number(this.wpScale)||1),
         '--wp-b': String(Number(this.wpBright)||1),
@@ -8637,7 +8650,7 @@ const app = createApp({
       try{
         localStorage.setItem(WALLPAPER_KEY,JSON.stringify({
           src:this.wpSrc===DEFAULT_WALLPAPER?'':this.wpSrc, mode:this.wpMode, rotate:this.wpRotate,
-          scale:this.wpScale, crop:this.wpCrop, bright:this.wpBright, opacity:this.wpOpacity, blur:this.wpBlur, tint:this.wpTint
+          scale:this.wpScale, crop:this.wpCrop, align:this.wpAlign, bright:this.wpBright, opacity:this.wpOpacity, blur:this.wpBlur, tint:this.wpTint, v:2
         }));
       }catch(e){ this.toast('壁纸设置保存失败（图片过大）'); }
     },
@@ -8645,10 +8658,12 @@ const app = createApp({
       try{
         const d=JSON.parse(localStorage.getItem(WALLPAPER_KEY)||'{}');
         if(d.src) this.wpSrc=d.src;
+        if(d.v!==2) return; // 旧版无版本标记的调整值作废，采用新默认（保留自定义图片）
         if(d.mode==='full'||d.mode==='feather') this.wpMode=d.mode;
         if(d.rotate!==undefined) this.wpRotate=Number(d.rotate)||0;
         if(d.scale!==undefined) this.wpScale=Number(d.scale)||1;
         if(d.crop!==undefined) this.wpCrop=!!d.crop;
+        if(d.align==='top'||d.align==='center'||d.align==='bottom') this.wpAlign=d.align;
         if(d.bright!==undefined) this.wpBright=Number(d.bright);
         if(d.opacity!==undefined) this.wpOpacity=Number(d.opacity);
         if(d.blur!==undefined) this.wpBlur=Number(d.blur);
@@ -8664,6 +8679,7 @@ const app = createApp({
       else if(k==='mode') this.wpMode=v;
       else if(k==='crop') this.wpCrop=!!v;
       else if(k==='tint') this.wpTint=!!v;
+      else if(k==='align'&&(v==='top'||v==='center'||v==='bottom')) this.wpAlign=v;
       this.saveWallpaper();
     },
     /** 上传壁纸：压缩至长边 1600px 的 JPEG，避免超出本地存储配额 */
@@ -8691,7 +8707,7 @@ const app = createApp({
     },
     resetWallpaper(){
       this.wpSrc=DEFAULT_WALLPAPER; this.wpMode='feather'; this.wpRotate=0; this.wpScale=1;
-      this.wpCrop=true; this.wpBright=1.02; this.wpOpacity=.36; this.wpBlur=0; this.wpTint=true;
+      this.wpCrop=false; this.wpAlign='top'; this.wpBright=1.02; this.wpOpacity=.36; this.wpBlur=0; this.wpTint=false;
       this.saveWallpaper(); this.toast('已恢复默认壁纸');
     },
     toggleTheme(){
@@ -8723,7 +8739,7 @@ const app = createApp({
         el.style.setProperty('--surface', this.isDark?'#211C19':'#FFFFFF');
         el.style.setProperty('--surface-2', this.isDark?'#2B2521':'#EFE8DA');
       }
-      localStorage.setItem(PALETTE_KEY,JSON.stringify({key:this.paletteKey,accent:this.customAccent,bg:this.customBg}));
+      localStorage.setItem(PALETTE_KEY,JSON.stringify({key:this.paletteKey,accent:this.customAccent,bg:this.customBg,v:2}));
     },
     hexToRgba(hex,a){
       const m=/^#?([a-f\d]{2})([a-f\d]{2})([a-f\d]{2})$/i.exec(hex||'');
@@ -8751,7 +8767,7 @@ const app = createApp({
       this.scheduleCharts();
     },
     resetPalette(){
-      this.paletteKey='zhuhong'; this.customAccent=''; this.customBg='';
+      this.paletteKey='teal'; this.customAccent=''; this.customBg='';
       this.applyPalette(); this.toast('已恢复默认配色');
       this.scheduleCharts();
     },
@@ -8759,8 +8775,8 @@ const app = createApp({
       try{
         const d=JSON.parse(localStorage.getItem(PALETTE_KEY)||'{}');
         if(d.key && PALETTES[d.key]) this.paletteKey=d.key;
-        // 青碧曾作为临时默认配色被自动写入，回迁为默认朱红（保留手动自定义色）
-        if(this.paletteKey==='teal' && !this.customAccent && !this.customBg) this.paletteKey='zhuhong';
+        // 旧版未带版本标记且朱红为自动写入的默认值时，回迁为默认青碧（手动自定义色不动）
+        if(d.v!==2 && this.paletteKey==='zhuhong' && !d.accent && !d.bg) this.paletteKey='teal';
         this.customAccent=d.accent||''; this.customBg=d.bg||'';
       }catch(e){}
       this.applyPalette();
