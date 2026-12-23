@@ -13066,5 +13066,13 @@ app.mount('#app');
   window.addEventListener('load', checkUpdate);
 })();
 </script>
+<script data-kanxiqu-analytics>
+/* 匿名访问统计：只上报一次当日 PV / 匿名 UV，不发送任何业务数据、IP 或设备标识 */
+(function(){
+  try{
+    fetch('https://remind.kanxiqu.top/analytics/hit',{method:'POST',mode:'cors',credentials:'omit',keepalive:true}).catch(function(){});
+  }catch(e){}
+})();
+</script>
 </body>
 </html>
