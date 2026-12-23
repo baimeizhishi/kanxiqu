@@ -8872,7 +8872,7 @@ const app = createApp({
     loadWallpaper(){
       try{
         const d=JSON.parse(localStorage.getItem(WALLPAPER_KEY)||'{}');
-        if(d.cleared || (d.hasOwnProperty('cleared') && !d.src)) this.wpSrc='';
+        if(d.cleared) this.wpSrc=''; // 仅在用户显式清空时隐藏；默认壁纸保存的 src 为空不应视为清空
         else if(d.src) this.wpSrc=d.src;
         if(d.v!==3) return; // 旧版调整值作废，采用新默认（保留自定义图片）
         if(d.mode==='full'||d.mode==='feather') this.wpMode=d.mode;
