@@ -1974,21 +1974,22 @@ body.rpt-open{overflow:hidden!important}
 #app{position:relative;isolation:isolate}
 #wallpaper-layer{position:fixed;inset:0;z-index:-1;pointer-events:none;overflow:hidden}
 #wallpaper-layer .wp-stage{position:absolute;inset:0;transform:rotate(var(--wp-rot,0deg)) scale(var(--wp-scale,1));transform-origin:center}
-#wallpaper-layer .wp-box{position:absolute;left:0;top:0;width:100%;height:100%}
-#wallpaper-layer .wp-img{position:absolute;inset:0;width:100%;height:100%;object-fit:var(--wp-fit,cover);object-position:var(--wp-align,top);
+#wallpaper-layer .wp-box{position:absolute;left:0;top:0;width:100%;height:100%;overflow:hidden}
+#wallpaper-layer .wp-img{position:absolute;inset:calc(var(--wp-blur,0px)*-3);width:auto;height:auto;object-fit:var(--wp-fit,cover);object-position:var(--wp-align,top);
   filter:brightness(var(--wp-b,1)) blur(var(--wp-blur,0px));opacity:var(--wp-op,.36)}
 #wallpaper-layer .wp-tint{position:absolute;inset:0;background:var(--accent);mix-blend-mode:color;opacity:var(--wp-tint,.42)}
 #wallpaper-layer .wp-feather{content:"";position:absolute;inset:0;pointer-events:none;
   background:linear-gradient(180deg,transparent 0%,transparent 40%,var(--bg) 96%,var(--bg) 100%)}
 #wallpaper-layer.wp-full::after{content:"";position:absolute;inset:0;background:linear-gradient(180deg,transparent 50%,var(--bg) 100%);opacity:.18}
 .wp-panel{display:flex;flex-direction:column;gap:.55rem}
+.cl-item.on{opacity:1!important}
 .wp-head{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
 .wp-head-actions{display:flex;align-items:center;gap:.35rem;flex-wrap:wrap}
 .wp-link{font-size:.72rem;line-height:1.3;color:var(--accent);cursor:pointer;padding:.24rem .62rem;border-radius:99px;background:var(--surface-2);transition:background .18s,color .18s;white-space:nowrap}
 .wp-link:hover{background:var(--accent-soft)}
 .wp-drop{position:relative;margin:.1rem 0 .15rem;border-radius:8px;overflow:hidden}
 .wp-preview{position:relative;height:132px;overflow:hidden;border-radius:8px;background:var(--bg);margin:0}
-.wp-preview img{position:absolute;inset:0;width:100%;height:100%;object-fit:var(--wp-fit,cover);object-position:var(--wp-align,top);
+.wp-preview img{position:absolute;inset:calc(var(--wp-blur,0px)*-3);width:auto;height:auto;object-fit:var(--wp-fit,cover);object-position:var(--wp-align,top);
   transform:rotate(var(--wp-rot,0deg)) scale(var(--wp-scale,1));filter:brightness(var(--wp-b,1)) blur(var(--wp-blur,0px));opacity:var(--wp-op,.36)}
 .wp-preview .wp-tint{position:absolute;inset:0;background:var(--accent);mix-blend-mode:color;opacity:var(--wp-tint,.42)}
 .wp-preview .wp-feather{position:absolute;inset:0;background:linear-gradient(180deg,transparent 0%,transparent 40%,var(--bg) 96%,var(--bg) 100%)}
@@ -2098,53 +2099,6 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
       <i class="wp-tint" v-if="wpTint"></i>
       <i class="wp-feather" v-if="wpMode==='feather'" :style="wpFeatherStyle"></i>
     </div>
-  </div>
-</div>
-
-<!-- 壁纸扩展弹窗：上传到 GitHub / 壁纸市场 -->
-<div v-if="wpModal" @click.self="closeWpModal" class="ui-modal-layer fixed inset-0 z-[80] flex items-center justify-center p-3">
-  <div class="wp-modal-box wp-panel">
-    <div class="wp-head">
-      <h4>{{ wpModal==='github' ? '上传壁纸包到 GitHub' : '壁纸市场' }}</h4>
-      <button @click="closeWpModal" class="wp-link">关闭</button>
-    </div>
-    <template v-if="wpModal==='github'">
-      <p class="wp-note" style="margin:0">把当前壁纸（或已索引文件夹里的图片与配置）作为一个文件夹提交到 GitHub 仓库，之后可在「壁纸市场」中下载。需要具有 Contents 读写权限的 GitHub Token。</p>
-      <label class="wp-field">仓库（owner/repo）<input v-model.trim="wpGh.repo" placeholder="baimeizhishi/kanxiqu" type="text"></label>
-      <label class="wp-field">分支<input v-model.trim="wpGh.branch" placeholder="main" type="text"></label>
-      <div class="wp-sliders" style="gap:.5rem .7rem">
-        <label class="wp-field">壁纸目录<input v-model.trim="wpGh.dir" placeholder="wallpapers" type="text"></label>
-        <label class="wp-field">文件夹名<input v-model.trim="wpGh.name" placeholder="如：同光十三绝" type="text"></label>
-      </div>
-      <label class="wp-field">GitHub Token（仅保存在本机）<input v-model.trim="wpGh.token" autocomplete="off" placeholder="github_pat_…" type="password"></label>
-      <div class="wp-modal-act">
-        <button @click="saveWpGhSettings" class="wp-seg-btn">保存设置</button>
-        <button :disabled="wpGh.busy" @click="uploadWpToGithub" class="wp-seg-btn solid">{{ wpGh.busy ? '上传中…' : '上传壁纸包' }}</button>
-      </div>
-    </template>
-    <template v-else>
-      <div class="wp-sliders" style="gap:.5rem .7rem">
-        <label class="wp-field">仓库（owner/repo）<input v-model.trim="wpGh.repo" placeholder="baimeizhishi/kanxiqu" type="text"></label>
-        <label class="wp-field">分支<input v-model.trim="wpGh.branch" placeholder="main" type="text"></label>
-        <label class="wp-field">壁纸目录<input v-model.trim="wpGh.dir" placeholder="wallpapers" type="text"></label>
-        <label class="wp-field">Token（公开仓库可留空）<input v-model.trim="wpGh.token" autocomplete="off" placeholder="可选" type="password"></label>
-      </div>
-      <div class="wp-modal-act" style="justify-content:space-between">
-        <button @click="saveWpGhSettings" class="wp-seg-btn">保存设置</button>
-        <button :disabled="wpMarket.loading" @click="loadWpMarket" class="wp-seg-btn solid">{{ wpMarket.loading ? '读取中…' : '读取壁纸列表' }}</button>
-      </div>
-      <div v-if="wpMarket.error" class="wp-note" style="color:var(--accent)">{{ wpMarket.error }}</div>
-      <div v-if="wpMarket.list.length">
-        <div :key="'mk'+mi" class="wp-mkt-item" v-for="(mk,mi) in wpMarket.list">
-          <div style="min-width:0;flex:1">
-            <div class="wp-mkt-name">{{ mk.name }}</div>
-            <div class="wp-mkt-sub">{{ mk.images.length }} 张图片{{ mk.config ? ' · 含配置文件' : '' }}{{ mk.interval ? ' · ' + mk.interval + 's · ' + (mk.order==='random' ? '随机' : '循环') : '' }}</div>
-          </div>
-          <button :disabled="wpMarket.busy===mk.name" @click="applyWpMarket(mk)" class="wp-seg-btn solid">{{ wpMarket.busy===mk.name ? '下载中…' : '下载并应用' }}</button>
-        </div>
-      </div>
-      <div v-else class="wp-note" v-if="!wpMarket.loading">点击「读取壁纸列表」查看仓库壁纸目录下的文件夹。</div>
-    </template>
   </div>
 </div>
 
@@ -4025,12 +3979,10 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
               <div class="wp-seg">
                 <button @click="exportWpPackage" class="wp-seg-btn soft">导出壁纸包</button>
                 <label class="wp-seg-btn soft">导入壁纸包<input @change="onWpPackageFile" accept=".zip" class="hidden" type="file"></label>
-                <button @click="openWpModal('github')" class="wp-seg-btn soft">上传到 GitHub</button>
-                <button @click="openWpModal('market')" class="wp-seg-btn soft">壁纸市场</button>
               </div>
             </div>
           </div>
-          <p class="wp-note">壁纸包为 zip：含 kanxiqu-wallpaper.json 配置（间隔 / 顺序）与图片；上传到 GitHub 后可在「壁纸市场」中从你的仓库按文件夹下载，配置文件随文件夹一起保留。</p>
+          <p class="wp-note">壁纸包为 zip：含 kanxiqu-wallpaper.json 配置（间隔 / 顺序）与图片。想分享壁纸？把解压后的文件夹提交到 GitHub 仓库 baimeizhishi/kanxiqu 的 wallpapers/ 目录（Pull Request），由维护者审核合并。</p>
         </div>
       </template>
       <template data-page-node-id="AMjwBTJAxhdR5P3nFicaQV" v-else-if="settingsTab==='lyrics'">
@@ -4384,7 +4336,7 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
     </button>
     <div data-page-node-id="aoKmq4R9trP51KlgeWhH5n" class="cl-side">
       <div data-page-node-id="FujAGp5Pr5iYadBfHFo7SD" class="cl-side-hd"><!--pnid:nUwyikV5FVC4TABEMhUDTF-->更新记录 · 共 {{ CHANGELOG.length }} 条</div>
-      <button data-page-node-id="4aZBapIyHXbrWFCse2QqBq" :class="{on:i===changelogIdx}" :key="c.date" @click="changelogIdx=i" class="cl-item" v-for="(c,i) in CHANGELOG">
+      <button data-page-node-id="4aZBapIyHXbrWFCse2QqBq" :class="{on:i===changelogIdx}" :style="{opacity:clItemOpacity(i)}" :key="c.date" @click="changelogIdx=i" class="cl-item" v-for="(c,i) in CHANGELOG">
         <div data-page-node-id="A5sByiJHn62HzvQ03y0eRg" class="cl-meta"><span data-page-node-id="RdbV7vtoEthOtIpyZd7LDS" class="cl-ver"><!--pnid:kUAnYVoniODFDLoscG4Fc8-->{{ c.ver }}</span><span data-page-node-id="GgY0sD2GsOCjYn14fq7xiM" class="cl-date"><!--pnid:qudFlrGPuCIX4Aj9bX0dUh-->{{ c.date }}</span></div>
         <div data-page-node-id="TAuPjhPx36B3vH0J99DY3U" class="cl-ttl"><!--pnid:lDc1Pe1AhLfL5ooqfYmLmg-->{{ c.title }}</div>
       </button>
@@ -6375,8 +6327,8 @@ const app = createApp({
       isMobile: window.innerWidth < 768, mobileMenu: false,
       isDark: document.documentElement.classList.contains('dark'),
       PALETTES, TITLE_FONTS, titleFontKey: localStorage.getItem('opera-tracker-title-font')||'zhuque', paletteKey: 'teal', customAccent: '', customBg: '',
-      wpSrc: DEFAULT_WALLPAPER, wpMode: 'feather', wpRotate: 0, wpScale: 1, wpCrop: false, wpAlign: 'top',
-      wpBright: 1.02, wpOpacity: .36, wpBlur: 0, wpTint: false,
+      wpSrc: DEFAULT_WALLPAPER, wpMode: 'feather', wpRotate: 0, wpScale: 1, wpCrop: false, wpAlign: 'bottom',
+      wpBright: 1, wpOpacity: .25, wpBlur: 0, wpTint: false,
       wpVpW: 0, wpVpH: 0, wpNatW: 0, wpNatH: 0, wpDragOver: false,
       isXhs: typeof window!=='undefined' && !!window.XhsBridge, // 小红书容器环境：隐藏本地文件夹/壁纸包/GitHub/壁纸市场
       wpSlideSrc: '', wpModal: '', wpDirSupported: typeof window!=='undefined' && !!window.showDirectoryPicker,
@@ -8913,7 +8865,7 @@ const app = createApp({
       try{
         localStorage.setItem(WALLPAPER_KEY,JSON.stringify({
           src:this.wpSrc===DEFAULT_WALLPAPER?'':this.wpSrc, cleared:this.wpSrc==='', mode:this.wpMode, rotate:this.wpRotate,
-          scale:this.wpScale, crop:this.wpCrop, align:this.wpAlign, bright:this.wpBright, opacity:this.wpOpacity, blur:this.wpBlur, tint:this.wpTint, v:2
+          scale:this.wpScale, crop:this.wpCrop, align:this.wpAlign, bright:this.wpBright, opacity:this.wpOpacity, blur:this.wpBlur, tint:this.wpTint, v:3
         }));
       }catch(e){ this.toast('壁纸设置保存失败（图片过大）'); }
     },
@@ -8922,7 +8874,7 @@ const app = createApp({
         const d=JSON.parse(localStorage.getItem(WALLPAPER_KEY)||'{}');
         if(d.cleared || (d.hasOwnProperty('cleared') && !d.src)) this.wpSrc='';
         else if(d.src) this.wpSrc=d.src;
-        if(d.v!==2) return; // 旧版无版本标记的调整值作废，采用新默认（保留自定义图片）
+        if(d.v!==3) return; // 旧版调整值作废，采用新默认（保留自定义图片）
         if(d.mode==='full'||d.mode==='feather') this.wpMode=d.mode;
         if(d.rotate!==undefined) this.wpRotate=Number(d.rotate)||0;
         if(d.scale!==undefined) this.wpScale=Number(d.scale)||1;
@@ -9009,7 +8961,7 @@ const app = createApp({
     resetWallpaper(){
       this.stopWpSlideshow();
       this.wpSrc=DEFAULT_WALLPAPER; this.wpMode='feather'; this.wpRotate=0; this.wpScale=1;
-      this.wpCrop=false; this.wpAlign='top'; this.wpBright=1.02; this.wpOpacity=.36; this.wpBlur=0; this.wpTint=false;
+      this.wpCrop=false; this.wpAlign='bottom'; this.wpBright=1; this.wpOpacity=.25; this.wpBlur=0; this.wpTint=false;
       this.saveWallpaper(); this.toast('已恢复默认壁纸');
     },
     /* ---------- 壁纸幻灯片 / 壁纸包 / GitHub 壁纸市场 ---------- */
@@ -11149,6 +11101,13 @@ const app = createApp({
     },
     closeChangelog(){ this.changelogOpen=false; },
     /** 每条日志固定在「新增」栏末尾追加：「增加了一些新bug」（旧日志中散落的同文案也会被过滤掉统一位置） */
+    /** 更新日志左栏：最近三条不透明；之后线性变淡，最旧一条 10% */
+    clItemOpacity(i){
+      const n=(this.CHANGELOG||[]).length;
+      if(i<3) return 1;
+      if(n<=4 || i>=n-1) return .1;
+      return +( .7 - .6*(i-3)/Math.max(1,(n-4)) ).toFixed(3);
+    },
     changelogGroups(entry){
       const groups=(entry&&entry.groups||[]).map(g=>({
         name:g.name,
