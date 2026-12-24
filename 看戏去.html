@@ -1042,6 +1042,7 @@ h1,h2,h3,h4,.serif,.amgr-row-tier,.cal-num-input,.wenkai-title{font-family:var(-
 /* 选中态改用底色区分，不再依赖描边 */
 .cal-cell.sel,.show-row[style*="outline"],.show-card[style*="outline"]{outline:0!important}
 .show-row.selected,.show-card.selected{background:var(--accent-soft)!important}
+.ai-on{background:var(--accent)!important;color:#fff!important}
 .show-card.selected .show-cover{filter:saturate(.7)}
 /* ===== v26.12.3：全局交互手感（悬浮上浮 / 海报微缩放 / 点击回弹，过渡统一缓动） ===== */
 .show-card{transition:transform .25s var(--ease),background-color .25s}
@@ -3617,13 +3618,19 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
           </div>
           <button @click="saveAiCfg" class="btn-ghost rounded-lg px-3 py-1.5 text-sm mt-2">保存配置</button>
         </div>
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span class="lab" style="margin-bottom:0">识别方式</span>
+          <button type="button" @click="aiMode='text'" :class="{'ai-on':aiMode==='text'}" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">粘贴文字信息</button>
+          <button type="button" @click="aiMode='ticket'" :class="{'ai-on':aiMode==='ticket'}" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">AI 识别票根</button>
+          <span class="text-xs muted" v-if="aiMode==='ticket'">票根图片将随识别结果自动作为票根保存</span>
+        </div>
         <div class="grid sm:grid-cols-2 gap-3">
           <div>
-            <label class="lab">粘贴文字信息</label>
-            <textarea class="input text-sm" placeholder="如：2026年11月21日 19:30 杭州蝴蝶剧场 方莛玉艺术专场 《莛亭如玉》 票价320 实付256…" rows="6" v-model="aiText"></textarea>
+            <label class="lab">{{ aiMode==='ticket'?'补充说明（选填，可注明年份 / 场次帮助识别）':'粘贴文字信息' }}</label>
+            <textarea class="input text-sm" :placeholder="aiMode==='ticket'?'如：2026年 · 长安大戏院，仅用于辅助识别票根':'如：2026年11月21日 19:30 杭州蝴蝶剧场 方莛玉艺术专场 《莛亭如玉》 票价320 实付256…'" rows="6" v-model="aiText"></textarea>
           </div>
           <div>
-            <label class="lab">上传图片（票根 / 海报 / 截图，可点击选择或将图片拖到此处）</label>
+            <label class="lab">{{ aiMode==='ticket'?'票根图片（点击选择或拖入，导入时自动附带）':'上传图片（票根 / 海报 / 截图，可点击选择或将图片拖到此处）' }}</label>
             <label @dragenter.prevent="onAiDragOver($event)" @dragleave.prevent="aiDragOver=false" @dragover.prevent="onAiDragOver($event)" @drop.prevent="onAiImageDrop" class="rounded-lg px-3 py-2 text-sm cursor-pointer inline-flex items-center gap-1.5 transition-colors" style="border:1.5px dashed var(--border);" :style="{background:aiDragOver?'var(--accent-soft)':'var(--surface-2)', color:aiDragOver?'var(--accent)':'var(--text)'}">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" stroke-linecap="round" stroke-linejoin="round"/></svg>
               {{ aiDragOver?'松开即可导入图片':'选择图片 / 拖拽图片到此处' }}<input @change="onAiImageFile" accept="image/*" class="hidden" type="file">
@@ -3631,10 +3638,16 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
             <div class="relative mt-2" v-if="aiImage">
               <img :src="aiImage" class="w-full h-32 object-cover rounded-lg border" style="border-color:var(--border)">
               <button @click="aiImage=''" class="absolute top-1 right-1 rounded-full w-6 h-6 flex items-center justify-center text-xs" title="移除图片" style="background:rgba(0,0,0,.55); color:#fff">×</button>
-              <p class="text-[.7rem] muted mt-1">图片已就绪，点「开始识别」即可。</p>
+              <p class="text-[.7rem] muted mt-1">{{ aiMode==='ticket'?'票根已就绪，识别并导入后自动附在这场演出下':'图片已就绪，点「开始识别」即可。' }}</p>
             </div>
-            <p class="text-xs muted mt-2" v-else>支持识别图片中的演出名称、时间、地点、票价等信息。</p>
+            <p class="text-xs muted mt-2" v-else>{{ aiMode==='ticket'?'上传票根照片，识别结果导入时自动把这张票根一同保存':'支持识别图片中的演出名称、时间、地点、票价等信息。' }}</p>
           </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 mt-3 text-xs" v-if="aiBatch.length">
+          <span class="muted">重复处理</span>
+          <button type="button" @click="aiDupMode='merge'" :class="{'ai-on':aiDupMode==='merge'}" class="btn-ghost rounded-lg px-2.5 py-1">合并补充（推荐）</button>
+          <button type="button" @click="aiDupMode='force'" :class="{'ai-on':aiDupMode==='force'}" class="btn-ghost rounded-lg px-2.5 py-1">仍作为新演出</button>
+          <button type="button" @click="aiDupMode='skip'" :class="{'ai-on':aiDupMode==='skip'}" class="btn-ghost rounded-lg px-2.5 py-1">跳过重复</button>
         </div>
         <div class="flex flex-wrap items-center gap-2 mt-3">
           <button :disabled="aiBusy" @click="aiImportRun" class="btn-accent rounded-lg px-4 py-2 text-sm">{{ aiBusy?'识别中…':'开始识别' }}</button>
@@ -3920,13 +3933,19 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
           </div>
           <button @click="saveAiCfg" class="btn-ghost rounded-lg px-3 py-1.5 text-sm mt-2">保存配置</button>
         </div>
+        <div class="flex flex-wrap items-center gap-2 mb-3">
+          <span class="lab" style="margin-bottom:0">识别方式</span>
+          <button type="button" @click="aiMode='text'" :class="{'ai-on':aiMode==='text'}" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">粘贴文字信息</button>
+          <button type="button" @click="aiMode='ticket'" :class="{'ai-on':aiMode==='ticket'}" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">AI 识别票根</button>
+          <span class="text-xs muted" v-if="aiMode==='ticket'">票根图片将随识别结果自动作为票根保存</span>
+        </div>
         <div class="grid sm:grid-cols-2 gap-3">
           <div>
-            <label class="lab">粘贴文字信息</label>
-            <textarea class="input text-sm" placeholder="如：2026年11月21日 19:30 杭州蝴蝶剧场 方莛玉艺术专场 《莛亭如玉》 票价320 实付256…" rows="6" v-model="aiText"></textarea>
+            <label class="lab">{{ aiMode==='ticket'?'补充说明（选填，可注明年份 / 场次帮助识别）':'粘贴文字信息' }}</label>
+            <textarea class="input text-sm" :placeholder="aiMode==='ticket'?'如：2026年 · 长安大戏院，仅用于辅助识别票根':'如：2026年11月21日 19:30 杭州蝴蝶剧场 方莛玉艺术专场 《莛亭如玉》 票价320 实付256…'" rows="6" v-model="aiText"></textarea>
           </div>
           <div>
-            <label class="lab">上传图片（票根 / 海报 / 截图，可点击选择或将图片拖到此处）</label>
+            <label class="lab">{{ aiMode==='ticket'?'票根图片（点击选择或拖入，导入时自动附带）':'上传图片（票根 / 海报 / 截图，可点击选择或将图片拖到此处）' }}</label>
             <label @dragenter.prevent="onAiDragOver($event)" @dragleave.prevent="aiDragOver=false" @dragover.prevent="onAiDragOver($event)" @drop.prevent="onAiImageDrop" class="rounded-lg px-3 py-2 text-sm cursor-pointer inline-flex items-center gap-1.5 transition-colors" style="border:1.5px dashed var(--border);" :style="{background:aiDragOver?'var(--accent-soft)':'var(--surface-2)', color:aiDragOver?'var(--accent)':'var(--text)'}">
               <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M2.25 15.75l5.159-5.159a2.25 2.25 0 013.182 0l5.159 5.159m-1.5-1.5l1.409-1.409a2.25 2.25 0 013.182 0l2.909 2.909m-18 3.75h16.5a1.5 1.5 0 001.5-1.5V6a1.5 1.5 0 00-1.5-1.5H3.75A1.5 1.5 0 002.25 6v12a1.5 1.5 0 001.5 1.5z" stroke-linecap="round" stroke-linejoin="round"/></svg>
               {{ aiDragOver?'松开即可导入图片':'选择图片 / 拖拽图片到此处' }}<input @change="onAiImageFile" accept="image/*" class="hidden" type="file">
@@ -3934,10 +3953,16 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
             <div class="relative mt-2" v-if="aiImage">
               <img :src="aiImage" class="w-full h-32 object-cover rounded-lg border" style="border-color:var(--border)">
               <button @click="aiImage=''" class="absolute top-1 right-1 rounded-full w-6 h-6 flex items-center justify-center text-xs" title="移除图片" style="background:rgba(0,0,0,.55); color:#fff">×</button>
-              <p class="text-[.7rem] muted mt-1">图片已就绪，点「开始识别」即可。</p>
+              <p class="text-[.7rem] muted mt-1">{{ aiMode==='ticket'?'票根已就绪，识别并导入后自动附在这场演出下':'图片已就绪，点「开始识别」即可。' }}</p>
             </div>
-            <p class="text-xs muted mt-2" v-else>支持识别图片中的演出名称、时间、地点、票价等信息。</p>
+            <p class="text-xs muted mt-2" v-else>{{ aiMode==='ticket'?'上传票根照片，识别结果导入时自动把这张票根一同保存':'支持识别图片中的演出名称、时间、地点、票价等信息。' }}</p>
           </div>
+        </div>
+        <div class="flex flex-wrap items-center gap-2 mt-3 text-xs" v-if="aiBatch.length">
+          <span class="muted">重复处理</span>
+          <button type="button" @click="aiDupMode='merge'" :class="{'ai-on':aiDupMode==='merge'}" class="btn-ghost rounded-lg px-2.5 py-1">合并补充（推荐）</button>
+          <button type="button" @click="aiDupMode='force'" :class="{'ai-on':aiDupMode==='force'}" class="btn-ghost rounded-lg px-2.5 py-1">仍作为新演出</button>
+          <button type="button" @click="aiDupMode='skip'" :class="{'ai-on':aiDupMode==='skip'}" class="btn-ghost rounded-lg px-2.5 py-1">跳过重复</button>
         </div>
         <div class="flex flex-wrap items-center gap-2 mt-3">
           <button :disabled="aiBusy" @click="aiImportRun" class="btn-accent rounded-lg px-4 py-2 text-sm">{{ aiBusy?'识别中…':'开始识别' }}</button>
@@ -6278,6 +6303,7 @@ const AI_PROMPT = [
   'status 状态（只能是：未观看/已看/取消；已过去的演出请用“已看”）；rating 来凿了指数数字（-5 到 5，可含 0.5）；',
   'brief 一句话简评字符串；note 备注字符串。',
   '不确定的数字填 0，不确定的文字填 ""，不确定的数组填 []。',
+  '识别票根图片时，请仔细辨认演出名称、日期、剧场与票价；票根上只看到年月日时 date 填 YYYY-MM-DD 00:00，不要臆造时间。',
   '示例输出：[{"name":"贵妃醉酒","genres":["京剧","昆曲"],"date":"2026-01-01 19:30","cities":["北京"],"theaters":["长安大戏院"],"troupes":[],"actors":["梅兰芳"],"priceOriginal":380,"priceActual":350,"resalePrice":0,"otherCost":0,"status":"已看","rating":4.5,"brief":"","note":""}]'
 ].join('\n');
 /* 曲种配色（仅用于日历圆点与饼图，剧种名称本身不着色） */
@@ -6789,6 +6815,7 @@ const app = createApp({
       /* AI 一键导入配置：仅使用访客自填 API Key，不消耗应用模型额度 */
       aiCfg: { preset:'openai', endpoint:'https://api.openai.com/v1/chat/completions', model:'gpt-4o-mini', key:'' },
       aiText: '', aiImage: '', aiBusy: false, aiResult: '', aiParsed: null,
+      aiMode: 'text', aiDupMode: 'merge', // text=粘贴文字 / ticket=AI识别票根（票根图随记录一同导入）；重复处理 merge/force/skip
       aiBatch: [], aiBatchChecked: [], aiErr: '', aiDragOver: false,
       dragOverDetail: false,
       todayStr: dayjs().format('YYYY-MM-DD'),
@@ -7153,8 +7180,8 @@ const app = createApp({
     currentLyric(){ return this.lyrics.length ? this.lyrics[this.lyricIdx % this.lyrics.length] : ''; },
     /** 文件系统访问 API 是否可用（Chrome / Edge 支持，file:// 下也可用） */
     fssAccessible(){ return typeof window.showOpenFilePicker==='function'; },
-    csvSyncLabel(){ return {off:'未开启',syncing:'同步中',synced:'已同步',error:'未同步'}[this.csvSyncState]||'未同步'; },
-    csvSyncColor(){ return {off:'#B91C1C',syncing:'#E8A020',synced:'#2E7D5B',error:'#B91C1C'}[this.csvSyncState]||'#B91C1C'; },
+    csvSyncLabel(){ if(!this.csvSyncEnabled) return '未开启'; return {syncing:'同步中',synced:'已同步',error:'未同步',off:'待同步'}[this.csvSyncState]||'待同步'; },
+    csvSyncColor(){ if(!this.csvSyncEnabled) return '#B91C1C'; return {syncing:'#E8A020',synced:'#2E7D5B',error:'#B91C1C'}[this.csvSyncState]||'#E8A020'; },
     /** 按筛选条件过滤后的记录 */
     filteredRecords(){
       const f=this.filters, q=f.q.toLowerCase();
@@ -8903,7 +8930,11 @@ const app = createApp({
     async aiImportRun(){
       if(!this.aiCfg.key){ this.aiErr='请先填写 API Key'; this.toast('请先填写 API Key'); return; }
       if(!this.aiCfg.endpoint){ this.aiErr='请先填写接口地址'; this.toast('请先填写接口地址'); return; }
-      if(!this.aiText.trim() && !this.aiImage){ this.aiErr='请粘贴文字或上传图片'; this.toast('请粘贴文字或上传图片'); return; }
+      if(this.aiMode==='ticket'){
+        if(!this.aiImage){ this.aiErr='请先上传要识别的票根图片'; this.toast('请先上传票根图片'); return; }
+      }else if(!this.aiText.trim() && !this.aiImage){
+        this.aiErr='请粘贴文字或上传图片'; this.toast('请粘贴文字或上传图片'); return;
+      }
       this.aiBusy=true; this.aiResult=''; this.aiErr=''; this.aiParsed=null; this.aiBatch=[]; this.aiBatchChecked=[];
       try{
         const parts=[];
@@ -8935,16 +8966,27 @@ const app = createApp({
         if(Array.isArray(txt)) txt=txt.map(b=>b?.text||'').join('');
         if(!txt) throw new Error('接口返回内容为空，请确认模型名称正确且支持当前输入（纯文本模型无法识别图片）');
         this.aiResult=String(txt);
-        // 解析 JSON：去代码块围栏，兼容对象/数组，容错提取首个 JSON 结构
+        // 解析 JSON：去代码块围栏，兼容数组/单对象/records 包装/夹带说明文字/尾逗号
         let clean=String(txt).replace(/^```(?:json)?\s*/i,'').replace(/\s*```$/,'').trim();
-        let obj;
-        try{ obj=JSON.parse(clean); }
-        catch(e){
-          const m=clean.match(/[\[{][\s\S]*[\]}]/);
-          if(!m) throw new Error('无法从返回内容中解析出 JSON：'+clean.slice(0,160));
-          obj=JSON.parse(m[0]);
+        const tryParse=s=>{ try{ return JSON.parse(String(s).replace(/,\s*([}\]])/g,'$1')); }catch(e){ return null; } };
+        let obj=tryParse(clean);
+        if(!obj||typeof obj!=='object'){
+          const s=clean.indexOf('['), e=clean.lastIndexOf(']');
+          if(s>=0&&e>s) obj=tryParse(clean.slice(s,e+1));
         }
-        const list=(Array.isArray(obj)?obj:[obj]).filter(x=>x&&typeof x==='object'&&(x.name||x.date));
+        if(!obj||typeof obj!=='object'){
+          const s=clean.indexOf('{'), e=clean.lastIndexOf('}');
+          if(s>=0&&e>s){
+            const inner=clean.slice(s,e+1);
+            obj=tryParse(inner);
+            if(!obj){ const objs=inner.match(/\{[^{}]*\}/g); if(objs&&objs.length) obj=objs.map(tryParse).filter(Boolean); }
+          }
+        }
+        if(!obj||typeof obj!=='object') throw new Error('无法从返回内容中解析出 JSON：'+clean.slice(0,160));
+        if(!Array.isArray(obj)&&Array.isArray(obj.records)) obj=obj.records;
+        else if(!Array.isArray(obj)&&Array.isArray(obj.data)) obj=obj.data;
+        else if(!Array.isArray(obj)) obj=[obj];
+        const list=obj.filter(x=>x&&typeof x==='object'&&(x.name||x.date));
         if(!list.length) throw new Error('识别结果中没有可用的演出记录');
         this.aiParsed=obj;
         this.aiBatch=list.map(o=>this.normalizeAiObj(o));
@@ -8964,7 +9006,12 @@ const app = createApp({
       let status=o.status;
       if(status==='已观看') status='已看'; else if(status==='已取消') status='取消';
       if(!['未观看','已看','取消'].includes(status)) status='未观看';
-      let date=String(o.date||'').replace('T',' ').replace(/\//g,'-').slice(0,16);
+      let date=String(o.date||'').trim();
+      const dm=date.match(/(\d{4})\s*[-/.年]\s*(\d{1,2})\s*[-/.月]\s*(\d{1,2})\s*日?(?:[\sT]+(\d{1,2})[:：时](\d{1,2}))?/);
+      if(dm){
+        const p=n=>String(n).padStart(2,'0');
+        date=dm[1]+'-'+p(dm[2])+'-'+p(dm[3])+(dm[4]!==undefined?(' '+p(dm[4])+':'+p(dm[5])):'');
+      }else{ date=date.replace('T',' ').replace(/\//g,'-').slice(0,16); }
       if(date && !dayjs(date).isValid()) date='';
       return {
         name:String(o.name||'').trim(), genres, genre:genres[0], date,
@@ -8979,41 +9026,64 @@ const app = createApp({
       const o=this.aiBatch[i]||(typeof i==='number'?null:this.normalizeAiObj(this.aiParsed||{}));
       if(!o){ this.toast('请先识别或选择演出'); return; }
       this.openForm();
+      const ticketImg=(this.aiMode==='ticket'&&this.aiImage)?this.aiImage:'';
       Object.assign(this.form,{
         name:o.name||'', genres:[...(o.genres||[])],
         date:o.date||'', cities:[...(o.cities||[])], theaters:[...(o.theaters||[])], troupes:[...(o.troupes||[])],
         actors:[...(o.actors||[])], priceOriginal:o.priceOriginal||'', priceActual:o.priceActual||'', resalePrice:o.resalePrice||'',
         extras:{other:this.num(o.otherCost)}, rating:this.normRating(o.rating||0), status:o.status||'未观看',
-        brief:o.brief||'', note:o.note||'', image:this.form.image
+        brief:o.brief||'', note:o.note||'', image:this.form.image||ticketImg
       });
-      this.toast('已填入表单，请核对后保存');
+      this.toast(ticketImg&&!this.form.image?'已填入表单并附带票根，请核对后保存':'已填入表单，请核对后保存');
     },
-    /** 批量把勾选的识别结果直接入库（按名称+日期去重） */
+    /** 批量导入勾选结果：走统一重复判定，支持合并补充/强制新增/跳过；票根模式自动附带图片 */
     aiBatchImportAll(){
-      const picked=this.aiBatch.filter((o,i)=>this.aiBatchChecked[i] && o.name && o.date);
-      if(!picked.length){ this.toast('请先勾选要导入的演出（需有名称和日期）'); return; }
-      let added=0, skipped=0;
+      const picked=this.aiBatch.filter((o,i)=>this.aiBatchChecked[i] && o && o.name);
+      if(!picked.length){ this.toast('请先勾选要导入的演出'); return; }
+      const noDate=picked.filter(o=>!o.date).length;
+      const ticketImg=(this.aiMode==='ticket'&&this.aiImage)?this.aiImage:'';
+      let added=0, merged=0, skipped=0;
       picked.forEach(o=>{
-        const exists=this.records.some(r=>r.name===o.name && r.date===o.date);
-        if(exists){ skipped++; return; }
         const genres=mergeGenres(o.genres, o.genre);
-        this.records.push({
+        const src={
           id:this.uid(), createdAt:Date.now(), updatedAt:Date.now(),
-          name:o.name, genres, genre:genres[0], date:o.date,
+          name:String(o.name).trim(), genres, genre:genres[0], date:o.date||'',
           cities:[...(o.cities||[])], theaters:[...(o.theaters||[])], troupes:[...(o.troupes||[])],
           city:(o.cities||[])[0]||'', theater:(o.theaters||[])[0]||'',
           actors:[...new Set((o.actors||[]).map(a=>this.normalizeActor(a)))], actorScores:{},
           priceOriginal:this.num(o.priceOriginal)||null, priceActual:this.num(o.priceActual)||null, resalePrice:this.num(o.resalePrice)||null,
           extras:{transport:0,lodging:0,food:0,merch:0,other:this.num(o.otherCost)},
           extrasNote:'', rating:this.isCanceledStatus(o.status)?0:this.normRating(o.rating||0),
-          status:this.resolveSaveStatus(o.date,o.status), brief:o.brief||'', note:o.note||'', image:''
-        });
-        added++;
+          status:this.resolveSaveStatus(o.date,o.status), brief:o.brief||'', note:o.note||'', image:ticketImg
+        };
+        const idx=this.findMergeTarget(src);
+        if(idx>=0){
+          if(this.aiDupMode==='skip'){ skipped++; return; }
+          if(this.aiDupMode==='force'){ this.records.push(src); added++; return; }
+          const old=this.records[idx];
+          const mg=mergeRecordsPreferRich(old,src);
+          // 合并时保留原有海报，把 AI 识别票根补入图集
+          if(ticketImg){
+            mg.image=old.image||ticketImg;
+            if(ticketImg!==mg.image) mg.images=_uniqArr(old.images||[],ticketImg);
+          }
+          mg.updatedAt=Date.now();
+          this.records.splice(idx,1,mg);
+          merged++;
+          return;
+        }
+        this.records.push(src); added++;
       });
+      if(!added && !merged){
+        this.toast(skipped
+          ? ('未导入：'+skipped+' 场已存在，可切换「重复处理」为合并补充或仍作为新演出')
+          : '没有可导入的演出');
+        return;
+      }
       this.saveData();
       this.closeModal();
       this.syncAfterImport(); // 批量导入后按偏好立即同步一次
-      this.toast('已批量导入 '+added+' 场'+(skipped?'，跳过重复 '+skipped+' 场':''));
+      this.toast('已导入 '+added+' 场'+(merged?'，合并补充 '+merged+' 场':'')+(skipped?'，跳过重复 '+skipped+' 场':'')+(ticketImg?'（含票根）':'')+(noDate?'；'+noDate+' 场缺日期':''));
     },
     onAiImageFile(e){
       const f=e.target.files&&e.target.files[0]; if(!f) return;
@@ -10452,6 +10522,10 @@ const app = createApp({
         this.csvSyncIntervalMin=(mins>=1&&mins<=120)?mins:5;
         this.csvSyncAfterImport=(typeof d.afterImport==='boolean')?d.afterImport:true;
       }catch(e){ this.csvSyncEnabled=false; this.csvSyncIntervalMin=5; this.csvSyncAfterImport=true; }
+      // 状态必须跟随持久化开关：避免「开关已开但状态显示未开启」
+      this.csvSyncState=this.csvSyncEnabled?'syncing':'off';
+      this.csvSyncMsg=this.csvSyncEnabled?'正在恢复本地 CSV 同步…':'';
+      if(this.csvSyncEnabled && this._csvHandle) this.autoSyncCSV();
     },
     saveCsvPrefs(){
       try{ localStorage.setItem('opera-tracker-csvsync',JSON.stringify({enabled:this.csvSyncEnabled,intervalMin:this.csvSyncIntervalMin,afterImport:this.csvSyncAfterImport})); }catch(e){}
@@ -10497,6 +10571,7 @@ const app = createApp({
         const file=await handle.getFile();
         if(file.size===0){ await this.csvWriteBack(); }
         else { await this.syncCSVNow(); }
+        this.csvSyncState=this.csvSyncEnabled?'synced':this.csvSyncState;
         this.csvSyncMsg=handle.name+' · 已绑定';
         this.toast('已绑定本地文件：'+handle.name);
         return true;
@@ -10582,7 +10657,8 @@ const app = createApp({
     loadCsvHandle(){ return this.fssAccessible ? this.idbGet('csvHandle') : Promise.resolve(null); },
     /** 启动时自动同步：恢复句柄 → 请求权限 → 读 CSV 合并 → 写回 */
     async autoSyncCSV(){
-      if(!this.csvSyncEnabled||!this.fssAccessible){ return; }
+      if(!this.csvSyncEnabled){ this.csvSyncState='off'; this.csvSyncMsg=''; return; }
+      if(!this.fssAccessible){ this.csvSyncState='error'; this.csvSyncMsg='当前浏览器不支持自动读写，可用手动导入导出'; return; }
       this.csvSyncState='syncing'; this.csvSyncMsg='正在检查本地文件…';
       const handle=await this.loadCsvHandle();
       if(!handle){ this.csvSyncState='error'; this.csvSyncMsg='未绑定文件，请在顶部导航栏 CSV 同步里选择'; return; }
@@ -12439,6 +12515,7 @@ const app = createApp({
     this.loadPalette();
     this.loadWallpaper();
     this.loadData();
+    this.loadCsvPrefs(); // 同步开关必须在 IDB 句柄回调之前恢复，避免竞态导致状态卡在「未开启」
     this.initThemeMode();
     this.initHistory();
     this.initTabSync();
@@ -12454,7 +12531,6 @@ const app = createApp({
     runIdle(()=>{
       this.loadWpGhSettings();
       this.loadCardPrefs();
-      this.loadCsvPrefs();
       this.loadTrashCfg();
       this.loadSearchHistory();
       this.loadAiCfg();
@@ -12473,7 +12549,12 @@ const app = createApp({
     window.addEventListener('online',this._onRemindOnline);
     window.addEventListener('focus',this._onRemindVisible);
     document.addEventListener('visibilitychange',this._onRemindVisible);
-    this.loadCsvHandle().then(h=>{ this._csvHandle=h; if(h){ this.autoSyncCSV(); if(this.modal==='csvOnboard'){ this.markCsvOnboard('bound'); this.closeModal(); } } });
+    this.loadCsvHandle().then(h=>{
+      this._csvHandle=h;
+      if(this.csvSyncEnabled) this.autoSyncCSV();
+      else if(h) this.csvSyncState='off';
+      if(h && this.modal==='csvOnboard'){ this.markCsvOnboard('bound'); this.closeModal(); }
+    });
     this.startLyricTimer();
     this.checkTomorrow();
     setInterval(()=>this.checkTomorrow(),30*60*1000);
