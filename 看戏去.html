@@ -9,7 +9,7 @@
 <script data-page-node-id="8fQtfNeg3GGkdziHacpx23" data-pnid-children="uFqzGalrCrtd9aDMNT18zp">
 /* 构建版本自检：版本变化时以新参数重载一次，绕开浏览器对旧 HTML 的缓存 */
 (function(){
-  var V='v26.12.28';
+  var V='v26.12.27';
   try{
     var u=new URL(location.href);
     if(!u.searchParams.has('__v')){
@@ -1819,10 +1819,6 @@ body.rpt-open{overflow:hidden!important}
 /* 翻页按钮：取消点击/悬停动画，抵消全局 button:active 的 scale 缩放，避免按下跳位导致点击无反应 */
 .rpt-root .rpt-nav,.rpt-root .rpt-nav:active,.rpt-root .rpt-nav:hover,.rpt-root .rpt-nav:focus{transform:translateY(-50%)!important;transition:none!important;animation:none!important}
 .rpt-root .rpt-nav svg,.rpt-root .rpt-nav:active svg{transform:none!important;transition:none!important;animation:none!important}
-
-/* v26.12.28：全新书法 logo */
-.brand-logo{width:34px;height:34px;border-radius:9px;object-fit:cover;flex:none;box-shadow:0 2px 8px rgba(72,183,180,.28)}
-@media(max-width:640px){.brand-logo{width:30px;height:30px;border-radius:8px}}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="preload" href="fonts/Zhuque-Fangsong-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -2182,8 +2178,7 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
 <!--pnid:5urxKODe1ttwYtvT7jqLdW--><!-- ==================== 顶部导航（桌面） ==================== -->
 <header data-page-node-id="zMckPRiMvTpGUIrJApZ3nI" class="sticky top-0 z-30 border-b desktop-header" style="background:var(--surface); border-color:var(--border)">
   <div data-page-node-id="MgmlFQhOUVgU2CyZ8clLHW" class="max-w-7xl mx-auto px-4 h-14 flex items-center gap-3">
-    <div data-page-node-id="7vTRsBVt2nxW1sCUOwB5fq" class="flex items-center gap-2 mr-2">
-      <img class="brand-logo" src="data:image/png;base64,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" alt="看戏去标识" width="34" height="34">
+    <div data-page-node-id="7vTRsBVt2nxW1sCUOwB5fq" class="flex items-center mr-2">
       <h1 data-page-node-id="IPGZVNv6P600aHYTdXLcdb" class="wenkai font-bold text-xl tracking-widest"><!--pnid:aEKM8PPt0R6KwNOlrRAf0d-->看戏去</h1>
     </div>
     <!--pnid:QBWMBVbsqX6zMBxqZ5M45b--><!-- 视图切换 -->
@@ -5512,13 +5507,8 @@ achA('eggBias','egg','偏向史山行','两次及以上给一位演员的演出�
 achA('eggRich','egg','一掷千金','单场花费超过 ¥1000',1,'<path d="M4.5 15.5h15c0 2.5-2.5 4-7.5 4s-7.5-1.5-7.5-4z"/><path d="M7 15.5c0-4 2-6.5 5-6.5s5 2.5 5 6.5"/><path d="M18.5 4.5l.9 1.8M20.3 6.3l-1.8.9"/>',c=>{ const r=c.w.find(x=>c.cost(x)>1000); return r?{cur:1,date:c.d(r)}:{cur:0,date:null}; },true),
 ];
 
-const CHANGELOG_VERSION = 'v26.12.28';
+const CHANGELOG_VERSION = 'v26.12.27';
 const CHANGELOG = [
-  { ver:'v26.12.28', date:'2026-12-24 08:45', title:'全新书法标识', groups:[
-    { name:'更新', lines:[
-      {k:'新增', t:'启用全新「看戏去」书法标识，同步替换网页顶栏、浏览器标签图标、桌面与手机安装图标，主题色统一为青绿色。'}
-    ]}
-  ]},
   { ver:'v26.12.27', date:'2026-12-24 08:30', title:'网页端十一项体验完善', groups:[
     { name:'数据安全', lines:[
       {k:'新增', t:'新增演出表单自动保存草稿，误关弹窗或刷新后自动恢复，保存或丢弃后清除；导出备份后记录时间，超过 30 天或新增 50 场时提醒备份。'},
@@ -5529,7 +5519,7 @@ const CHANGELOG = [
       {k:'优化', t:'上传 HEIC / RAW 等浏览器不支持的图片时给出明确转换提示；数据中心支持手动批量压缩历史大图；离线缓存预置字体与图标。'}
     ]},
     { name:'体验', lines:[
-      {k:'新增', t:'演出名称支持历史剧目联想，输入同名演出可一键沿用常用信息；星级评分与演员排序支持键盘操作，导航与主题按钮补全状态语义。'}
+      {k:'新增', t:'演出名称支持历史剧目联想，输入同名演出可一键沿用常用信息；星级评分与演员排序支持键盘操作，导航与主题按钮补全状态语义；启用全新书法标识作为浏览器与安装图标。'}
     ]}
   ]},
   { ver:'v26.12.26', date:'2026-12-23 17:45', title:'网页端十七项优化', groups:[
