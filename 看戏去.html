@@ -1819,6 +1819,12 @@ body.rpt-open{overflow:hidden!important}
 /* 翻页按钮：取消点击/悬停动画，抵消全局 button:active 的 scale 缩放，避免按下跳位导致点击无反应 */
 .rpt-root .rpt-nav,.rpt-root .rpt-nav:active,.rpt-root .rpt-nav:hover,.rpt-root .rpt-nav:focus{transform:translateY(-50%)!important;transition:none!important;animation:none!important}
 .rpt-root .rpt-nav svg,.rpt-root .rpt-nav:active svg{transform:none!important;transition:none!important;animation:none!important}
+
+/* v26.12.27 修订：统计范围栏文字统一主题色与字号，自定义范围与导出按钮整体靠右 */
+.stat-range-bar{font-size:.78rem}
+.stat-range-bar .stat-range-label,.stat-range-bar .chip,.stat-range-bar button,.stat-range-bar .btn-ghost{color:var(--accent)!important;font-size:.78rem!important}
+.stat-range-bar .chip.on{background:var(--accent-soft)!important;border-color:var(--accent)!important;color:var(--accent)!important;font-weight:600}
+.stat-range-bar .chip:hover,.stat-range-bar .btn-ghost:hover{background:var(--accent-soft)!important;color:var(--accent)!important}
 </style>
 <link rel="manifest" href="manifest.json">
 <link rel="preload" href="fonts/Zhuque-Fangsong-400.woff2" as="font" type="font/woff2" crossorigin>
@@ -2147,7 +2153,7 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
 .kanxiqu-notice .kn-btn,.kanxiqu-notice .kn-close{border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:.24rem .7rem;font-size:.76rem;cursor:pointer;white-space:nowrap}
 .kanxiqu-notice .kn-close{padding:.15rem .5rem;font-size:1rem;line-height:1}
 .kanxiqu-notice .kn-btn:hover,.kanxiqu-notice .kn-close:hover{background:rgba(255,255,255,.34)}
-.stat-export-btns{margin-left:auto;display:flex;gap:.4rem;flex-wrap:wrap}
+.stat-export-btns{margin-left:0;display:flex;gap:.4rem;flex-wrap:wrap}
 .stat-export-btns .btn-ghost,.stat-export-btns .btn-accent{padding:.24rem .65rem;font-size:.74rem;border-radius:999px}
 </style>
 </head>
@@ -6645,6 +6651,40 @@ const StarRate = {
     </span>`
 };
 
+window.kxCleanCaptureDoc=function(doc){
+  // html2canvas 不支持 CSS color-mix()，克隆文档中降级为回退色，避免 "unsupported color function" 报错
+  const strip=(text)=>{
+    if(!text || text.indexOf('color-mix(')<0) return text;
+    let out='', i=0;
+    while(i<text.length){
+      const k=text.indexOf('color-mix(',i);
+      if(k<0){ out+=text.slice(i); break; }
+      out+=text.slice(i,k);
+      let d=1, j=k+10;
+      while(j<text.length && d>0){ if(text[j]==='(') d++; else if(text[j]===')') d--; j++; }
+      const args=text.slice(k+10,j-1);
+      let cd=0, parts=[], last=0;
+      for(let p=0;p<args.length;p++){
+        if(args[p]==='(') cd++; else if(args[p]===')') cd--;
+        else if(args[p]==',' && cd===0){ parts.push(args.slice(last,p)); last=p+1; }
+      }
+      parts.push(args.slice(last));
+      let fb=parts[parts.length-1]||'transparent';
+      for(let q=parts.length-1;q>=1;q--){ if(!/transparent/i.test(parts[q])){ fb=parts[q]; break; } }
+      out+=fb.replace(/\s+\d+(?:\.\d+)?%\s*$/,'').trim();
+      i=j;
+    }
+    return out;
+  };
+  doc.querySelectorAll('style').forEach(st=>{
+    const t=st.textContent||'';
+    if(t.indexOf('color-mix(')>=0) st.textContent=strip(t);
+  });
+  doc.querySelectorAll('[style]').forEach(n=>{
+    const t=n.getAttribute('style')||'';
+    if(t.indexOf('color-mix(')>=0) n.setAttribute('style',strip(t));
+  });
+};
 const app = createApp({
   data(){
     const now = new Date();
@@ -7544,7 +7584,7 @@ const app = createApp({
     /** v26.12.27：统计页长图导出（复用年报同款 html2canvas） */
     async saveDashImage(){
       if(this.dashImgBusy) return;
-      const el=this.$el && this.$el.querySelector ? this.$el.querySelector('.dash-view') : null;
+      const el=document.querySelector('.dash-view') || (this.$el && this.$el.parentElement && this.$el.parentElement.querySelector ? this.$el.parentElement.querySelector('.dash-view') : null);
       if(!el){ this.toast('未找到统计页面'); return; }
       if(typeof html2canvas==='undefined'){ this.toast('截图组件未加载，请检查网络后重试'); return; }
       this.dashImgBusy=true;
@@ -7553,7 +7593,7 @@ const app = createApp({
         await new Promise(r=>setTimeout(r,60));
         const cs=getComputedStyle(document.documentElement);
         const bg=(cs.getPropertyValue('--bg')||'').trim()||'#F5F0E8';
-        const canvas=await html2canvas(el,{scale:2,backgroundColor:bg,useCORS:true,logging:false});
+        const canvas=await html2canvas(el,{scale:2,backgroundColor:bg,useCORS:true,logging:false,onclone:(doc)=>window.kxCleanCaptureDoc(doc)});
         const a=document.createElement('a');
         a.download='看戏去_统计_'+dayjs().format('YYYYMMDD')+'.png';
         a.href=canvas.toDataURL('image/png');
@@ -10729,6 +10769,7 @@ const app = createApp({
       const render=html2canvas(el,{
         scale:opts.scale||2, backgroundColor:color, useCORS:true, logging:false,
         onclone:(doc)=>{
+          window.kxCleanCaptureDoc(doc);
           // 冻结动画 / 过渡，确保截图取到的是网页上看到的稳定状态，文字不因动画中途而偏移
           const st=doc.createElement('style');
           st.textContent='*,*::before,*::after{animation:none!important;transition:none!important;caret-color:transparent!important}'
@@ -13750,7 +13791,7 @@ const AnnualReport = {
         await new Promise(r => setTimeout(r, 60));
         const cs = getComputedStyle(document.documentElement);
         const bg = (cs.getPropertyValue('--bg') || '').trim() || '#F5F0E8';
-        const canvas = await html2canvas(el, { scale: 2, backgroundColor: bg, useCORS: true, logging: false });
+        const canvas = await html2canvas(el, { scale: 2, backgroundColor: bg, useCORS: true, logging: false, onclone: (doc) => window.kxCleanCaptureDoc(doc) });
         const a = document.createElement('a');
         a.href = canvas.toDataURL('image/jpeg', 0.92);
         const label = (this.pageDef && this.pageDef.label) || '';
