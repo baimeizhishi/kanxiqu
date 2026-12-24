@@ -1,7 +1,18 @@
 /* 看戏去 PWA Service Worker：网络优先 + 离线回退，保证打开即最新版 */
-const CACHE = 'kanxiqu-shell-v1';
+const CACHE = 'kanxiqu-shell-v2';
+const PRECACHE = [
+  './', './看戏去.html', './index.html', './manifest.json', './icon-192.png',
+  './fonts/Zhuque-Fangsong-400.woff2', './fonts/Noto-Serif-SC-700.woff2', './fonts/LXGW-WenKai-400.woff2'
+];
 
-self.addEventListener('install', (e) => { self.skipWaiting(); });
+self.addEventListener('install', (e) => {
+  // v26.12.27：首次安装即预缓存字体 / 图标 / 页面，保证立刻断网也能完整使用
+  e.waitUntil(
+    caches.open(CACHE)
+      .then((c) => Promise.all(PRECACHE.map((u) => c.add(u).catch(() => {}))))
+      .then(() => self.skipWaiting())
+  );
+});
 
 self.addEventListener('activate', (e) => {
   e.waitUntil(
