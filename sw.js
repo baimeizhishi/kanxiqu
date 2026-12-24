@@ -1,7 +1,7 @@
 /* 看戏去 PWA Service Worker：网络优先 + 离线回退，保证打开即最新版 */
-const CACHE = 'kanxiqu-shell-v2';
+const CACHE = 'kanxiqu-shell-v3';
 const PRECACHE = [
-  './', './看戏去.html', './index.html', './manifest.json', './icon-192.png',
+  './', './看戏去.html', './index.html', './manifest.json', './icon-192.png', './icon-512.png', './icon-maskable-512.png',
   './fonts/Zhuque-Fangsong-400.woff2', './fonts/Noto-Serif-SC-700.woff2', './fonts/LXGW-WenKai-400.woff2'
 ];
 
