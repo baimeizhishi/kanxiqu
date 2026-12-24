@@ -9,7 +9,7 @@
 <script data-page-node-id="8fQtfNeg3GGkdziHacpx23" data-pnid-children="uFqzGalrCrtd9aDMNT18zp">
 /* 构建版本自检：版本变化时以新参数重载一次，绕开浏览器对旧 HTML 的缓存 */
 (function(){
-  var V='v26.12.26';
+  var V='v26.12.27';
   try{
     var u=new URL(location.href);
     if(!u.searchParams.has('__v')){
@@ -2120,6 +2120,34 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
 :focus-visible{outline:2px solid var(--accent);outline-offset:2px}
 @keyframes kx-pulse{50%{opacity:.55}}
 @media (prefers-reduced-motion:reduce){.meter i{transition:none}.kbd-pill.rec{animation:none}}
+/* ===== v26.12.27：专用打印样式（A4 浅色，隐藏交互控件，列表与统计均可打印） ===== */
+@page{size:A4;margin:14mm}
+@media print{
+  :root,html,body{background:#fff!important;color:#111!important;--bg:#fff!important;--surface:#fff!important;--surface-2:#faf8f5!important;--text:#111!important;--muted:#555!important;--border:#ddd!important;--accent:#C91F37!important}
+  html,body{height:auto!important;overflow:visible!important;font-size:12px!important}
+  body::before{content:'看戏去 · 演出记录';display:block;font-size:16px;font-weight:700;letter-spacing:.08em;margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid #C91F37;color:#111}
+  .desktop-header,.mobile-header,.mobile-nav,.mobile-sheet,.fab-mini,#fab,#toTop,.ui-modal-layer,.toast,.kanxiqu-notice,
+  .stat-range-wrap,.annual-entry,.row-menu,.row-actions,.filter-bar,.tb-bar,.toolbar,.wp-layer,.wp-bg,.lyric-bar,
+  .dir-title button,.set-side,.set-box,.detail-pane,.pane-media,.pane-cal,.cal-side,.ach-filters,.amgr-side{
+    display:none!important}
+  button,input,select,textarea,.tag-x,.img-move,.drag-handle,.row-more,.star-sign,.stat-export-btns{display:none!important}
+  .app-shell,.main-view,.dash-view,.show-list,.show-row,.card-grid,.item-card,.stat-card,.rank-card{
+    display:block!important;position:static!important;width:100%!important;max-width:none!important;height:auto!important;
+    overflow:visible!important;background:#fff!important;box-shadow:none!important;border:0!important;color:#111!important}
+  .show-row,.item-card,.stat-card,.rank-card,.dash-sec{break-inside:avoid;page-break-inside:avoid;border-bottom:1px solid #e5e5e5!important;margin-bottom:8px;padding:6px 0!important}
+  .card-grid{display:grid!important;grid-template-columns:repeat(2,1fr)!important;gap:8px}
+  a{color:#111!important;text-decoration:none}
+  img{max-width:100%!important;break-inside:avoid}
+  .hl-q{background:#fff2a8!important;color:#111!important}
+  .star-seg,.star-sign-ro{opacity:1!important}
+}
+.kanxiqu-notice{position:fixed;left:50%;bottom:5.5rem;transform:translateX(-50%);z-index:9998;display:flex;align-items:center;gap:.6rem;max-width:min(92vw,34rem);padding:.55rem .8rem;border-radius:999px;background:var(--accent);color:#fff;font-size:.8rem;box-shadow:0 8px 28px rgba(0,0,0,.22)}
+.kanxiqu-notice .kn-text{flex:1;line-height:1.35}
+.kanxiqu-notice .kn-btn,.kanxiqu-notice .kn-close{border:0;background:rgba(255,255,255,.2);color:#fff;border-radius:999px;padding:.24rem .7rem;font-size:.76rem;cursor:pointer;white-space:nowrap}
+.kanxiqu-notice .kn-close{padding:.15rem .5rem;font-size:1rem;line-height:1}
+.kanxiqu-notice .kn-btn:hover,.kanxiqu-notice .kn-close:hover{background:rgba(255,255,255,.34)}
+.stat-export-btns{margin-left:auto;display:flex;gap:.4rem;flex-wrap:wrap}
+.stat-export-btns .btn-ghost,.stat-export-btns .btn-accent{padding:.24rem .65rem;font-size:.74rem;border-radius:999px}
 </style>
 </head>
 <body data-page-node-id="nw59FJb06J74bftm6A3TAT" class="min-h-screen">
@@ -2481,6 +2509,10 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
       <button @click="setStatRange('all')" :class="{on:statRange==='all'}" class="chip">全部</button>
       <button v-for="y in statRangeQuickYears" :key="'sr'+y" @click="setStatRange(y)" :class="{on:statRange===y}" class="chip">{{ y }} 年</button>
       <button @click="toggleStatCustom" :class="{on:statRange==='custom'}" class="chip stat-range-custom" :title="'自定义统计年份范围'">自定义{{ statRange==='custom' ? ' · '+statRangeCustomLabel : '统计范围' }}</button>
+      <span class="stat-export-btns">
+        <button type="button" @click="saveDashImage" :disabled="dashImgBusy" class="btn-ghost" title="将当前统计范围导出为长图">{{ dashImgBusy ? '导出中…' : '保存统计长图' }}</button>
+        <button type="button" @click="exportDashCSV" class="btn-ghost" title="导出当前统计范围的汇总 CSV">导出统计 CSV</button>
+      </span>
     </div>
     <div class="stat-custom-pop card" v-if="statCustomOpen">
       <div class="text-xs muted serif mb-2">自定义统计范围</div>
@@ -2901,16 +2933,16 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
 
 <!--pnid:0xCsCg7eOczkBiSLDk84ea--><!-- ==================== 移动端底部导航 ==================== -->
 <nav data-page-node-id="54scWiWBYEzKwbLqZGaPn6" aria-label="底部导航" class="mobile-nav">
-  <button data-page-node-id="8nNYlr3tW8iWRlgZN1LYXX" :class="{active:view==='list' && !modal}" @click="switchView('list')" class="nav-item">
+  <button data-page-node-id="8nNYlr3tW8iWRlgZN1LYXX" :class="{active:view==='list' && !modal}" :aria-current="view==='list' && !modal ? 'page' : 'false'" :aria-label="演出" @click="switchView('list')" class="nav-item">
     <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M4 8.25A2.25 2.25 0 016.25 6h11.5A2.25 2.25 0 0120 8.25v1.1a2.65 2.65 0 000 5.3v1.1A2.25 2.25 0 0117.75 18H6.25A2.25 2.25 0 014 15.75v-1.1a2.65 2.65 0 000-5.3v-1.1zM14.5 6.5v11" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span>演出</span>
   </button>
-  <button data-page-node-id="XbNDaKUuZ0l61H27KNdbCv" :class="{active:view==='dashboard' && !modal}" @click="switchView('dashboard')" class="nav-item">
+  <button data-page-node-id="XbNDaKUuZ0l61H27KNdbCv" :class="{active:view==='dashboard' && !modal}" :aria-current="view==='dashboard' && !modal ? 'page' : 'false'" :aria-label="统计" @click="switchView('dashboard')" class="nav-item">
     <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M3 13.125C3 12.504 3.504 12 4.125 12h2.25c.621 0 1.125.504 1.125 1.125v6.75C7.5 20.496 6.996 21 6.375 21h-2.25A1.125 1.125 0 013 19.875v-6.75zM9.75 8.625c0-.621.504-1.125 1.125-1.125h2.25c.621 0 1.125.504 1.125 1.125v11.25c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V8.625zM16.5 4.125c0-.621.504-1.125 1.125-1.125h2.25C20.496 3 21 3.504 21 4.125v15.75c0 .621-.504 1.125-1.125 1.125h-2.25a1.125 1.125 0 01-1.125-1.125V4.125z" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span>统计</span>
   </button>
   <button data-page-node-id="CATDNv5Jf6UDl6XCLdXCKd" @click="openAddMenu()" aria-label="添加演出" class="nav-add"><span><svg fill="none" stroke="currentColor" stroke-width="2.2" viewBox="0 0 24 24"><path d="M12 4.5v15m7.5-7.5h-15" stroke-linecap="round" stroke-linejoin="round"/></svg></span></button>
-  <button data-page-node-id="achNav1222" :class="{active:view==='achievements' && !modal}" @click="switchView('achievements')" class="nav-item">
+  <button data-page-node-id="achNav1222" :class="{active:view==='achievements' && !modal}" :aria-current="view==='achievements' && !modal ? 'page' : 'false'" :aria-label="成就" @click="switchView('achievements')" class="nav-item">
     <svg fill="none" stroke="currentColor" stroke-width="1.7" viewBox="0 0 24 24"><path d="M16.5 18h-9m10.5 2.25h-12a1.5 1.5 0 01-1.5-1.5v-6a1.5 1.5 0 011.5-1.5h12a1.5 1.5 0 011.5 1.5v6a1.5 1.5 0 01-1.5 1.5zM8.25 11.25V4.5A.75.75 0 019 3.75h.75a3 3 0 013 3v.75m0 0v4.5m0-4.5a3 3 0 013-3h.75a.75.75 0 01.75.75v6.75" stroke-linecap="round" stroke-linejoin="round"/></svg>
     <span>成就</span>
   </button>
@@ -2964,7 +2996,9 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
     <div data-page-node-id="aL5NIdByvy5i0bPb4rRN36" class="grid grid-cols-1 sm:grid-cols-2 gap-3 px-5 pb-4">
       <div data-page-node-id="cfb7qdkDc7zBZ7hIRrxKlD" class="sm:col-span-2">
         <label data-page-node-id="ueVj931bCbAKymrnL9VvPp" class="lab"><!--pnid:gjbXW8TVcVDPuWF97nP8RG-->演出名称 <b data-page-node-id="5Bratq13cBbmSu4FPTJZgF" class="accent"><!--pnid:dPj2WGZmtrgYEREIX6kXed-->*</b></label>
-        <input data-page-node-id="c3bl9GRs23bSjEay8JMKsV" class="input" placeholder="如：《贵妃醉酒》" v-model.trim="form.name">
+        <input data-page-node-id="c3bl9GRs23bSjEay8JMKsV" class="input" placeholder="如：《贵妃醉酒》" v-model.trim="form.name" list="showNameList">
+        <datalist id="showNameList"><option v-for="n in showNameSuggestions" :key="'sn'+n" :value="n"></option></datalist>
+        <button type="button" v-if="sameNameRecord" @click="fillFromSameName" class="btn-ghost rounded-lg px-2 py-0.5 text-xs mt-1">沿用上次同名演出的常用信息</button>
         <p data-page-node-id="KhtPlYUy1yaUAafkNRp1Wu" class="text-xs mt-1" v-if="errors.name" style="color:var(--accent)"><!--pnid:KBEhAhpDQnqVqkXQagIWSz-->{{ errors.name }}</p>
       </div>
       <!--pnid:O2jaM5bXrgpOy0KdPfMp8l--><!-- 演出剧目 Tag：折子戏 / 曲目，回车新增，近期 Tag 自动展开 -->
@@ -3036,8 +3070,8 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
         <label data-page-node-id="3Efpqe5w1kQpKPAbzyYD9q" class="lab"><!--pnid:50w4gRl8tpBndFBFhV8AgD-->演员</label>
         <div data-page-node-id="UhRMxVFUDzvw7SJ2evsjEa" class="input flex flex-wrap items-center gap-1.5 !py-1.5">
           <span data-page-node-id="oZuxOXnl6PAJeQSbXfIeE5" :class="{'drag-src':dragActorIdx===i,'drag-over':dragOverActorIdx===i&&dragActorIdx!==i}" :key="a" :title="'拖动或用箭头排序：'+a" @dragend="onActorDragEnd" @dragover="onActorDragOver(i,$event)" @dragstart="onActorDragStart(i,$event)" @drop="onActorDrop(i,$event)" class="chip on !py-0.5 actor-draggable" draggable="true" v-for="(a,i) in form.actors"><!--pnid:jsFqRYb5K1ovgYsIGyK6SL-->{{ a }}
-            <span data-page-node-id="SjDEYEPhhZAHT8q1A7G117" @click.stop="moveActor(i,-1)" @mousedown.stop class="tag-x" title="上移"><!--pnid:avptM4Yh45YGg0n5cR0j9M-->‹</span><span data-page-node-id="FIfEkwOf0b7NcAV5kfyaNc" @click.stop="moveActor(i,1)" @mousedown.stop class="tag-x" title="下移"><!--pnid:3e9QUbYrCfBvMZ3gLMe179-->›</span>
-            <span data-page-node-id="bvjjCozuwGOgheUEqfosWd" @click.stop="removeFormActor(a)" @mousedown.stop class="tag-x" title="移除"><!--pnid:mU6V5bIcJzNWxkJk6Mhzpm-->×</span></span>
+            <span data-page-node-id="SjDEYEPhhZAHT8q1A7G117" role="button" tabindex="0" :aria-label="'上移演员 '+a" @click.stop="moveActor(i,-1)" @keydown.enter.prevent="moveActor(i,-1)" @keydown.space.prevent="moveActor(i,-1)" @mousedown.stop class="tag-x" title="上移"><!--pnid:avptM4Yh45YGg0n5cR0j9M-->‹</span><span data-page-node-id="FIfEkwOf0b7NcAV5kfyaNc" role="button" tabindex="0" :aria-label="'下移演员 '+a" @click.stop="moveActor(i,1)" @keydown.enter.prevent="moveActor(i,1)" @keydown.space.prevent="moveActor(i,1)" @mousedown.stop class="tag-x" title="下移"><!--pnid:3e9QUbYrCfBvMZ3gLMe179-->›</span>
+            <span data-page-node-id="bvjjCozuwGOgheUEqfosWd" role="button" tabindex="0" :aria-label="'移除演员 '+a" @click.stop="removeFormActor(a)" @keydown.enter.prevent="removeFormActor(a)" @keydown.space.prevent="removeFormActor(a)" @mousedown.stop class="tag-x" title="移除"><!--pnid:mU6V5bIcJzNWxkJk6Mhzpm-->×</span></span>
           <input data-page-node-id="zTkpTKM1MdOdizQRqQ0RB3" :class="{'drag-over':dragActorIdx>=0&&dragOverActorIdx===form.actors.length}" :placeholder="form.actors.length?'':'输入演员名，回车添加'" @blur="delayTagBlur('actor')" @dragover="onActorInputDragOver($event)" @drop="onActorInputDrop($event)" @focus="openTagMenu('actor')" @keydown.backspace="!actorInput && form.actors.pop()" @keydown.enter.prevent="addActorTag()" class="flex-1 min-w-[110px] bg-transparent outline-none text-sm py-0.5" v-model.trim="actorInput">
         </div>
         <div data-page-node-id="zPyucttYPIyGOdJNkhEAdM" class="tag-suggest absolute z-10 left-0 right-0 mt-1 card p-1.5 max-h-36 overflow-auto" v-if="actorFocus && actorSuggestions.length">
@@ -3097,8 +3131,8 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
             <div data-page-node-id="cGQdLvxWqg3Y2D07miLDB3" :class="{ 'drag-src':dragImgIdx===i, 'drag-over':dragOverImgIdx===i&&dragImgIdx!==i }" :key="'fim'+i" :title="i===0?'海报（拖动可调整顺序）':'拖动排序'" @dragend="dragImgIdx=-1;dragOverImgIdx=-1" @dragover.prevent="onImgDragOver(i,$event)" @dragstart="onImgDragStart(i,$event)" @drop="onImgDrop(i,$event)" class="img-thumb" draggable="true" v-for="(im,i) in formImages">
               <img data-page-node-id="aA3bGM0qjrHV26G9ouuxa2" :src="im">
               <span data-page-node-id="Lvc7PiStrfdxolrwSJWkIy" class="img-tag" v-if="i===0"><!--pnid:dXSwWL0AFfgL5gLnsvBfOC-->海报</span>
-              <button data-page-node-id="6HNITwVzMNdtFX8tJ5MBxy" @click.stop="moveFormImage(i,-1)" @mousedown.stop class="img-move l" draggable="false" title="前移一位" type="button" v-if="i>0"><!--pnid:DokMdHARgq4GY65DCIH1QL-->‹</button>
-              <button data-page-node-id="vDzmBZhjkbFFlZUOybsTNd" @click.stop="moveFormImage(i,1)" @mousedown.stop class="img-move r" draggable="false" title="后移一位" type="button" v-if="i<formImages.length-1"><!--pnid:5wEuhxULb2Yp7mS3bzDNOp-->›</button>
+              <button data-page-node-id="6HNITwVzMNdtFX8tJ5MBxy" @click.stop="moveFormImage(i,-1)" @mousedown.stop class="img-move l" draggable="false" :aria-label="'前移第 '+(i+1)+' 张图片'" title="前移一位" type="button" v-if="i>0"><!--pnid:DokMdHARgq4GY65DCIH1QL-->‹</button>
+              <button data-page-node-id="vDzmBZhjkbFFlZUOybsTNd" @click.stop="moveFormImage(i,1)" @mousedown.stop class="img-move r" draggable="false" :aria-label="'后移第 '+(i+1)+' 张图片'" title="后移一位" type="button" v-if="i<formImages.length-1"><!--pnid:5wEuhxULb2Yp7mS3bzDNOp-->›</button>
               <button data-page-node-id="SstUQcYMOQsC58Db7MbHvy" @click="removeFormImage(i)" class="img-x" title="移除" type="button"><!--pnid:ItFiQbYImmjbgz5T4AfYkR-->×</button>
             </div>
             <label data-page-node-id="zuMeA7tLplYD55Zn7KhIdL" class="img-add">
@@ -3496,9 +3530,10 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
           <div class="meter" role="progressbar" aria-label="本地缓存占用" :aria-valuenow="storageStats.localPct" aria-valuemin="0" aria-valuemax="100"><i :style="{width:storageStats.localPct+'%'}" :class="{warn:storageStats.localPct>80}"></i></div>
           <div class="meter-row mt-2"><span>浏览器数据库（图片等）</span><b>{{ fmtBytes(storageStats.idbUsed) }}<template v-if="storageStats.idbQuota"> / {{ fmtBytes(storageStats.idbQuota) }}</template></b></div>
           <div class="meter" role="progressbar" aria-label="浏览器数据库占用" :aria-valuenow="storageStats.idbPct" aria-valuemin="0" aria-valuemax="100"><i :style="{width:Math.min(100,storageStats.idbPct)+'%'}" :class="{warn:storageStats.idbPct>80}"></i></div>
-          <div class="text-xs muted mt-1.5">{{ storageStats.records }} 条记录 · {{ storageStats.imgCount }} 张图片（约 {{ fmtBytes(storageStats.imgBytes) }}）{{ storageStats.localPct>80 ? ' · 本地缓存接近上限，建议导出备份并清理回收站' : '' }}</div>
+          <div class="text-xs muted mt-1.5">{{ storageStats.records }} 条记录 · {{ storageStats.imgCount }} 张图片（约 {{ fmtBytes(storageStats.imgBytes) }}） · {{ backupLabel() }}{{ storageStats.localPct>80 ? ' · 本地缓存接近上限，建议导出备份并清理回收站' : '' }}</div>
           <div class="flex flex-wrap items-center gap-2 mt-2">
             <button class="btn-ghost rounded-lg px-3 py-1.5 text-sm" @click="refreshStorageStats">重新统计</button>
+            <button class="btn-ghost rounded-lg px-3 py-1.5 text-sm" @click="migrateCompressImages(true)" title="把历史大图压缩到长边 1280、JPEG 0.82">批量压缩历史图片</button>
             <button class="btn-ghost rounded-lg px-3 py-1.5 text-sm" v-if="canInstall" @click="installApp">安装到桌面</button>
             <span class="text-xs" style="color:#B91C1C" v-if="!onLine">当前离线，应用仍可正常使用，恢复联网后自动提示</span>
           </div>
@@ -3528,6 +3563,30 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
           <div class="flex gap-2 mt-2" v-if="importText.trim()">
             <button @click="importJSON('merge')" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">JSON 合并导入</button>
             <button @click="importJSON('replace')" class="rounded-lg px-3 py-1.5 text-sm text-white" style="background:var(--accent)">JSON 覆盖导入</button>
+          </div>
+          <div class="flex gap-2 mt-1" v-if="importText.trim()">
+            <button type="button" @click="parseImportPreview" class="btn-ghost rounded-lg px-3 py-1 text-xs">解析预览 / 勾选导入</button>
+          </div>
+          <div v-if="importPreview" class="card p-3 mt-2 text-xs" style="background:var(--surface-2)">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <b class="text-sm">导入预览</b>
+              <span>共 {{ importPreview.total }} 条 · 有效 {{ importPreview.valid }} 条 · 可能重复 {{ importPreview.dup }} 条</span>
+              <span v-if="!importPreview.checksumOk" style="color:#B91C1C">校验和不一致</span>
+              <button type="button" class="btn-ghost rounded-lg px-2 py-0.5" @click="importPreview.items.forEach(x=>x.checked=true)">全选</button>
+              <button type="button" class="btn-ghost rounded-lg px-2 py-0.5" @click="importPreview.items.forEach(x=>x.checked=false)">全不选</button>
+              <button type="button" class="btn-ghost rounded-lg px-2 py-0.5" @click="importPreview=null">关闭</button>
+            </div>
+            <div class="max-h-40 overflow-auto" v-if="importPreview.items.length">
+              <label class="flex items-center gap-2 py-1 border-b" style="border-color:var(--border)" v-for="it in importPreview.items" :key="'ip'+it.idx">
+                <input type="checkbox" v-model="it.checked">
+                <span class="truncate flex-1">{{ it.name }} · {{ it.date }}<template v-if="it.theater"> · {{ it.theater }}</template></span>
+                <span v-if="it.dup" class="muted">可能重复</span>
+              </label>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-2">
+              <button type="button" class="btn-ghost rounded-lg px-2.5 py-1" @click="importSelected('merge')">合并导入选中项</button>
+              <button type="button" class="rounded-lg px-2.5 py-1 text-white" style="background:var(--accent)" @click="importSelected('replace')">覆盖导入选中项（仅保留选中）</button>
+            </div>
           </div>
         </div>
       </template>
@@ -3800,6 +3859,30 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
             <button @click="importJSON('merge')" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">JSON 合并导入</button>
             <button @click="importJSON('replace')" class="rounded-lg px-3 py-1.5 text-sm text-white" style="background:var(--accent)">JSON 覆盖导入</button>
           </div>
+          <div class="flex gap-2 mt-1" v-if="importText.trim()">
+            <button type="button" @click="parseImportPreview" class="btn-ghost rounded-lg px-3 py-1 text-xs">解析预览 / 勾选导入</button>
+          </div>
+          <div v-if="importPreview" class="card p-3 mt-2 text-xs" style="background:var(--surface-2)">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+              <b class="text-sm">导入预览</b>
+              <span>共 {{ importPreview.total }} 条 · 有效 {{ importPreview.valid }} 条 · 可能重复 {{ importPreview.dup }} 条</span>
+              <span v-if="!importPreview.checksumOk" style="color:#B91C1C">校验和不一致</span>
+              <button type="button" class="btn-ghost rounded-lg px-2 py-0.5" @click="importPreview.items.forEach(x=>x.checked=true)">全选</button>
+              <button type="button" class="btn-ghost rounded-lg px-2 py-0.5" @click="importPreview.items.forEach(x=>x.checked=false)">全不选</button>
+              <button type="button" class="btn-ghost rounded-lg px-2 py-0.5" @click="importPreview=null">关闭</button>
+            </div>
+            <div class="max-h-40 overflow-auto" v-if="importPreview.items.length">
+              <label class="flex items-center gap-2 py-1 border-b" style="border-color:var(--border)" v-for="it in importPreview.items" :key="'ip'+it.idx">
+                <input type="checkbox" v-model="it.checked">
+                <span class="truncate flex-1">{{ it.name }} · {{ it.date }}<template v-if="it.theater"> · {{ it.theater }}</template></span>
+                <span v-if="it.dup" class="muted">可能重复</span>
+              </label>
+            </div>
+            <div class="flex flex-wrap gap-2 mt-2">
+              <button type="button" class="btn-ghost rounded-lg px-2.5 py-1" @click="importSelected('merge')">合并导入选中项</button>
+              <button type="button" class="rounded-lg px-2.5 py-1 text-white" style="background:var(--accent)" @click="importSelected('replace')">覆盖导入选中项（仅保留选中）</button>
+            </div>
+          </div>
         </div>
           </div>
         </section>
@@ -3907,9 +3990,9 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
               <div class="text-[.68rem] muted">跟随系统时会随设备的浅色 / 深色自动切换</div>
             </div>
             <div class="theme-seg" role="group" aria-label="深浅色模式">
-              <button :class="{on:themeMode==='light'}" @click="setThemeMode('light')">浅色</button>
-              <button :class="{on:themeMode==='dark'}" @click="setThemeMode('dark')">深色</button>
-              <button :class="{on:themeMode==='auto'}" @click="setThemeMode('auto')">跟随系统</button>
+              <button :class="{on:themeMode==='light'}" :aria-pressed="themeMode==='light'" @click="setThemeMode('light')">浅色</button>
+              <button :class="{on:themeMode==='dark'}" :aria-pressed="themeMode==='dark'" @click="setThemeMode('dark')">深色</button>
+              <button :class="{on:themeMode==='auto'}" :aria-pressed="themeMode==='auto'" @click="setThemeMode('auto')">跟随系统</button>
             </div>
           </div>
           <h4 data-page-node-id="e1nnjfkG2GFnj0M7k8PbTT"><!--pnid:y4t4RHMnsTOE3P36A5JMVA-->主题颜色</h4>
@@ -4073,6 +4156,12 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
               <button class="btn-ghost rounded-lg px-2 py-1 text-xs" @click="startKeyCapture(r.id)">{{ keyCapture===r.id ? '取消' : '改绑' }}</button>
               <button class="btn-ghost rounded-lg px-2 py-1 text-xs" @click="clearKeyBind(r.id)" title="禁用该快捷键">清除</button>
             </div>
+          </div>
+          <div v-if="keyConflict" class="card p-2.5 mt-2 text-xs flex flex-wrap items-center gap-2" style="background:var(--surface-2)" role="alertdialog" aria-label="快捷键冲突">
+            <span>「{{ formatCombo(keyConflict.combo) }}」已绑定「{{ (shortcutRows.find(x=>x.id===keyConflict.conflict)||{}).label }}」，是否</span>
+            <button type="button" class="btn-accent rounded-lg px-2 py-1" @click="resolveKeyConflict('replace')">替换（原功能禁用）</button>
+            <button type="button" class="btn-ghost rounded-lg px-2 py-1" @click="resolveKeyConflict('swap')">交换</button>
+            <button type="button" class="btn-ghost rounded-lg px-2 py-1" @click="keyConflict=null">取消</button>
           </div>
           <div class="flex flex-wrap gap-2 mt-3">
             <button class="btn-ghost rounded-lg px-3 py-1.5 text-sm" @click="resetKeymap">恢复默认</button>
@@ -4492,6 +4581,7 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
 </div>
 </Transition>
 <!--pnid:rJckZCSv56DeK4l3SZwUd2--><!-- 轻提示 -->
+<div v-if="notice" class="kanxiqu-notice" role="status" aria-live="polite"><span class="kn-text">{{ notice.text }}</span><button v-if="notice.action" type="button" class="kn-btn" @click="notice.action()">{{ notice.label }}</button><button type="button" class="kn-close" aria-label="关闭提示" @click="dismissNotice">×</button></div>
 <div data-page-node-id="v5jsZA8dl7Vv0zVjDLBxjS" :class="{show:toastMsg}" class="toast" role="status" aria-live="polite" aria-atomic="true"><!--pnid:3A9ALGTiRcaEQArNDAov0r-->{{ toastMsg }}</div>
 </div>
 
@@ -5107,6 +5197,8 @@ const CHINA_MAP_PATHS={"北京市":"M705.9 266.9L708.2 265.1L699.9 264.4L694.9 2
 const CHINA_JD_PATH="M787.5 596.7L791.9 575.3L791.8 575L791.7 575.1L787.2 596.6L787.3 596.8L787.5 596.8ZM766.3 647.9L777.9 630.9L777.9 630.6L777.7 630.6L766 647.6L766 647.8L766.2 647.9ZM739.5 701.8L748.2 682.2L748.1 681.9L747.9 681.9L739.2 701.6L739.3 701.8L739.4 701.8ZM733.1 758.9L733.1 739.6L733 739.4L732.8 739.6L732.8 759.5L732.9 759.7L733.1 759.7L733.1 758.9ZM727 833.1L724.5 838.4L724.6 838.6L724.8 838.6L727.3 833.3L730 825.1L731.8 817.8L731.7 817.5L731.5 817.7L729.7 824.9ZM677.5 911L688.6 894.9L688.6 894.7L688.4 894.7L677.2 910.7L677.2 911L677.4 911ZM626.4 980.6L618.1 982.9L618.1 983.1L618.2 983.2L626.4 980.9L629.8 979.7L635 976.8L635.1 976.5L634.8 976.4L629.7 979.4ZM562.5 931.4L563 932.9L563.2 932.9L563.3 932.8L562.8 931.2L561.8 922.7L561.9 914.8L562.2 912.3L562.1 912.2L561.9 912.3L561.5 914.8L561.5 922.7L562.5 931.3ZM592 829.6L590.8 831.9L590.9 832.1L591.1 832.1L592.3 829.8L593.2 827.5L594.1 825.1L594.8 821.7L595.1 818.5L595.2 814.8L595.2 812.8L594.9 812.8L594.8 818.5L594.5 821.6L593.8 825L592.9 827.3ZM587.3 755.3L587.5 756.8L587.7 756.9L587.8 756.7L586.6 751L585.1 746.7L582.6 741.9L579.1 736.4L578.8 736.4L578.8 736.6L583.3 743.8L584.8 746.9L586.3 751.1Z";
 const CITY_PROVINCE={"东城区":"北京市","西城区":"北京市","朝阳区":"北京市","丰台区":"北京市","石景山区":"北京市","海淀区":"北京市","门头沟区":"北京市","房山区":"北京市","通州区":"北京市","顺义区":"北京市","昌平区":"北京市","大兴区":"北京市","怀柔区":"北京市","平谷区":"北京市","密云区":"北京市","延庆区":"北京市","和平区":"天津市","河东区":"天津市","河西区":"天津市","南开区":"天津市","河北区":"天津市","红桥区":"天津市","东丽区":"天津市","西青区":"天津市","津南区":"天津市","北辰区":"天津市","武清区":"天津市","宝坻区":"天津市","滨海新区":"天津市","宁河区":"天津市","静海区":"天津市","蓟州区":"天津市","石家庄市":"河北省","石家庄":"河北省","唐山市":"河北省","唐山":"河北省","秦皇岛市":"河北省","秦皇岛":"河北省","邯郸市":"河北省","邯郸":"河北省","邢台市":"河北省","邢台":"河北省","保定市":"河北省","保定":"河北省","张家口市":"河北省","张家口":"河北省","承德市":"河北省","承德":"河北省","沧州市":"河北省","沧州":"河北省","廊坊市":"河北省","廊坊":"河北省","衡水市":"河北省","衡水":"河北省","太原市":"山西省","太原":"山西省","大同市":"山西省","大同":"山西省","阳泉市":"山西省","阳泉":"山西省","长治市":"山西省","长治":"山西省","晋城市":"山西省","晋城":"山西省","朔州市":"山西省","朔州":"山西省","晋中市":"山西省","晋中":"山西省","运城市":"山西省","运城":"山西省","忻州市":"山西省","忻州":"山西省","临汾市":"山西省","临汾":"山西省","吕梁市":"山西省","吕梁":"山西省","呼和浩特市":"内蒙古自治区","呼和浩特":"内蒙古自治区","包头市":"内蒙古自治区","包头":"内蒙古自治区","乌海市":"内蒙古自治区","乌海":"内蒙古自治区","赤峰市":"内蒙古自治区","赤峰":"内蒙古自治区","通辽市":"内蒙古自治区","通辽":"内蒙古自治区","鄂尔多斯市":"内蒙古自治区","鄂尔多斯":"内蒙古自治区","呼伦贝尔市":"内蒙古自治区","呼伦贝尔":"内蒙古自治区","巴彦淖尔市":"内蒙古自治区","巴彦淖尔":"内蒙古自治区","乌兰察布市":"内蒙古自治区","乌兰察布":"内蒙古自治区","兴安盟":"内蒙古自治区","兴安":"内蒙古自治区","锡林郭勒盟":"内蒙古自治区","锡林郭勒":"内蒙古自治区","阿拉善盟":"内蒙古自治区","阿拉善":"内蒙古自治区","沈阳市":"辽宁省","沈阳":"辽宁省","大连市":"辽宁省","大连":"辽宁省","鞍山市":"辽宁省","鞍山":"辽宁省","抚顺市":"辽宁省","抚顺":"辽宁省","本溪市":"辽宁省","本溪":"辽宁省","丹东市":"辽宁省","丹东":"辽宁省","锦州市":"辽宁省","锦州":"辽宁省","营口市":"辽宁省","营口":"辽宁省","阜新市":"辽宁省","阜新":"辽宁省","辽阳市":"辽宁省","辽阳":"辽宁省","盘锦市":"辽宁省","盘锦":"辽宁省","铁岭市":"辽宁省","铁岭":"辽宁省","朝阳市":"辽宁省","朝阳":"辽宁省","葫芦岛市":"辽宁省","葫芦岛":"辽宁省","长春市":"吉林省","长春":"吉林省","吉林市":"吉林省","吉林":"吉林省","四平市":"吉林省","四平":"吉林省","辽源市":"吉林省","辽源":"吉林省","通化市":"吉林省","通化":"吉林省","白山市":"吉林省","白山":"吉林省","松原市":"吉林省","松原":"吉林省","白城市":"吉林省","白城":"吉林省","延边朝鲜族自治州":"吉林省","延边朝鲜族":"吉林省","哈尔滨市":"黑龙江省","哈尔滨":"黑龙江省","齐齐哈尔市":"黑龙江省","齐齐哈尔":"黑龙江省","鸡西市":"黑龙江省","鸡西":"黑龙江省","鹤岗市":"黑龙江省","鹤岗":"黑龙江省","双鸭山市":"黑龙江省","双鸭山":"黑龙江省","大庆市":"黑龙江省","大庆":"黑龙江省","伊春市":"黑龙江省","伊春":"黑龙江省","佳木斯市":"黑龙江省","佳木斯":"黑龙江省","七台河市":"黑龙江省","七台河":"黑龙江省","牡丹江市":"黑龙江省","牡丹江":"黑龙江省","黑河市":"黑龙江省","黑河":"黑龙江省","绥化市":"黑龙江省","绥化":"黑龙江省","大兴安岭地区":"黑龙江省","大兴安岭":"黑龙江省","黄浦区":"上海市","徐汇区":"上海市","长宁区":"上海市","静安区":"上海市","普陀区":"上海市","虹口区":"上海市","杨浦区":"上海市","闵行区":"上海市","宝山区":"上海市","嘉定区":"上海市","浦东新区":"上海市","金山区":"上海市","松江区":"上海市","青浦区":"上海市","奉贤区":"上海市","崇明区":"上海市","南京市":"江苏省","南京":"江苏省","无锡市":"江苏省","无锡":"江苏省","徐州市":"江苏省","徐州":"江苏省","常州市":"江苏省","常州":"江苏省","苏州市":"江苏省","苏州":"江苏省","南通市":"江苏省","南通":"江苏省","连云港市":"江苏省","连云港":"江苏省","淮安市":"江苏省","淮安":"江苏省","盐城市":"江苏省","盐城":"江苏省","扬州市":"江苏省","扬州":"江苏省","镇江市":"江苏省","镇江":"江苏省","泰州市":"江苏省","泰州":"江苏省","宿迁市":"江苏省","宿迁":"江苏省","杭州市":"浙江省","杭州":"浙江省","宁波市":"浙江省","宁波":"浙江省","温州市":"浙江省","温州":"浙江省","嘉兴市":"浙江省","嘉兴":"浙江省","湖州市":"浙江省","湖州":"浙江省","绍兴市":"浙江省","绍兴":"浙江省","金华市":"浙江省","金华":"浙江省","衢州市":"浙江省","衢州":"浙江省","舟山市":"浙江省","舟山":"浙江省","台州市":"浙江省","台州":"浙江省","丽水市":"浙江省","丽水":"浙江省","合肥市":"安徽省","合肥":"安徽省","芜湖市":"安徽省","芜湖":"安徽省","蚌埠市":"安徽省","蚌埠":"安徽省","淮南市":"安徽省","淮南":"安徽省","马鞍山市":"安徽省","马鞍山":"安徽省","淮北市":"安徽省","淮北":"安徽省","铜陵市":"安徽省","铜陵":"安徽省","安庆市":"安徽省","安庆":"安徽省","黄山市":"安徽省","黄山":"安徽省","滁州市":"安徽省","滁州":"安徽省","阜阳市":"安徽省","阜阳":"安徽省","宿州市":"安徽省","宿州":"安徽省","六安市":"安徽省","六安":"安徽省","亳州市":"安徽省","亳州":"安徽省","池州市":"安徽省","池州":"安徽省","宣城市":"安徽省","宣城":"安徽省","福州市":"福建省","福州":"福建省","厦门市":"福建省","厦门":"福建省","莆田市":"福建省","莆田":"福建省","三明市":"福建省","三明":"福建省","泉州市":"福建省","泉州":"福建省","漳州市":"福建省","漳州":"福建省","南平市":"福建省","南平":"福建省","龙岩市":"福建省","龙岩":"福建省","宁德市":"福建省","宁德":"福建省","南昌市":"江西省","南昌":"江西省","景德镇市":"江西省","景德镇":"江西省","萍乡市":"江西省","萍乡":"江西省","九江市":"江西省","九江":"江西省","新余市":"江西省","新余":"江西省","鹰潭市":"江西省","鹰潭":"江西省","赣州市":"江西省","赣州":"江西省","吉安市":"江西省","吉安":"江西省","宜春市":"江西省","宜春":"江西省","抚州市":"江西省","抚州":"江西省","上饶市":"江西省","上饶":"江西省","济南市":"山东省","济南":"山东省","青岛市":"山东省","青岛":"山东省","淄博市":"山东省","淄博":"山东省","枣庄市":"山东省","枣庄":"山东省","东营市":"山东省","东营":"山东省","烟台市":"山东省","烟台":"山东省","潍坊市":"山东省","潍坊":"山东省","济宁市":"山东省","济宁":"山东省","泰安市":"山东省","泰安":"山东省","威海市":"山东省","威海":"山东省","日照市":"山东省","日照":"山东省","临沂市":"山东省","临沂":"山东省","德州市":"山东省","德州":"山东省","聊城市":"山东省","聊城":"山东省","滨州市":"山东省","滨州":"山东省","菏泽市":"山东省","菏泽":"山东省","郑州市":"河南省","郑州":"河南省","开封市":"河南省","开封":"河南省","洛阳市":"河南省","洛阳":"河南省","平顶山市":"河南省","平顶山":"河南省","安阳市":"河南省","安阳":"河南省","鹤壁市":"河南省","鹤壁":"河南省","新乡市":"河南省","新乡":"河南省","焦作市":"河南省","焦作":"河南省","濮阳市":"河南省","濮阳":"河南省","许昌市":"河南省","许昌":"河南省","漯河市":"河南省","漯河":"河南省","三门峡市":"河南省","三门峡":"河南省","南阳市":"河南省","南阳":"河南省","商丘市":"河南省","商丘":"河南省","信阳市":"河南省","信阳":"河南省","周口市":"河南省","周口":"河南省","驻马店市":"河南省","驻马店":"河南省","济源市":"河南省","济源":"河南省","武汉市":"湖北省","武汉":"湖北省","黄石市":"湖北省","黄石":"湖北省","十堰市":"湖北省","十堰":"湖北省","宜昌市":"湖北省","宜昌":"湖北省","襄阳市":"湖北省","襄阳":"湖北省","鄂州市":"湖北省","鄂州":"湖北省","荆门市":"湖北省","荆门":"湖北省","孝感市":"湖北省","孝感":"湖北省","荆州市":"湖北省","荆州":"湖北省","黄冈市":"湖北省","黄冈":"湖北省","咸宁市":"湖北省","咸宁":"湖北省","随州市":"湖北省","随州":"湖北省","恩施土家族苗族自治州":"湖北省","恩施土家族苗族":"湖北省","仙桃市":"湖北省","仙桃":"湖北省","潜江市":"湖北省","潜江":"湖北省","天门市":"湖北省","天门":"湖北省","神农架林区":"湖北省","神农架":"湖北省","长沙市":"湖南省","长沙":"湖南省","株洲市":"湖南省","株洲":"湖南省","湘潭市":"湖南省","湘潭":"湖南省","衡阳市":"湖南省","衡阳":"湖南省","邵阳市":"湖南省","邵阳":"湖南省","岳阳市":"湖南省","岳阳":"湖南省","常德市":"湖南省","常德":"湖南省","张家界市":"湖南省","张家界":"湖南省","益阳市":"湖南省","益阳":"湖南省","郴州市":"湖南省","郴州":"湖南省","永州市":"湖南省","永州":"湖南省","怀化市":"湖南省","怀化":"湖南省","娄底市":"湖南省","娄底":"湖南省","湘西土家族苗族自治州":"湖南省","湘西土家族苗族":"湖南省","广州市":"广东省","广州":"广东省","韶关市":"广东省","韶关":"广东省","深圳市":"广东省","深圳":"广东省","珠海市":"广东省","珠海":"广东省","汕头市":"广东省","汕头":"广东省","佛山市":"广东省","佛山":"广东省","江门市":"广东省","江门":"广东省","湛江市":"广东省","湛江":"广东省","茂名市":"广东省","茂名":"广东省","肇庆市":"广东省","肇庆":"广东省","惠州市":"广东省","惠州":"广东省","梅州市":"广东省","梅州":"广东省","汕尾市":"广东省","汕尾":"广东省","河源市":"广东省","河源":"广东省","阳江市":"广东省","阳江":"广东省","清远市":"广东省","清远":"广东省","东莞市":"广东省","东莞":"广东省","中山市":"广东省","中山":"广东省","潮州市":"广东省","潮州":"广东省","揭阳市":"广东省","揭阳":"广东省","云浮市":"广东省","云浮":"广东省","南宁市":"广西壮族自治区","南宁":"广西壮族自治区","柳州市":"广西壮族自治区","柳州":"广西壮族自治区","桂林市":"广西壮族自治区","桂林":"广西壮族自治区","梧州市":"广西壮族自治区","梧州":"广西壮族自治区","北海市":"广西壮族自治区","北海":"广西壮族自治区","防城港市":"广西壮族自治区","防城港":"广西壮族自治区","钦州市":"广西壮族自治区","钦州":"广西壮族自治区","贵港市":"广西壮族自治区","贵港":"广西壮族自治区","玉林市":"广西壮族自治区","玉林":"广西壮族自治区","百色市":"广西壮族自治区","百色":"广西壮族自治区","贺州市":"广西壮族自治区","贺州":"广西壮族自治区","河池市":"广西壮族自治区","河池":"广西壮族自治区","来宾市":"广西壮族自治区","来宾":"广西壮族自治区","崇左市":"广西壮族自治区","崇左":"广西壮族自治区","海口市":"海南省","海口":"海南省","三亚市":"海南省","三亚":"海南省","三沙市":"海南省","三沙":"海南省","儋州市":"海南省","儋州":"海南省","五指山市":"海南省","五指山":"海南省","琼海市":"海南省","琼海":"海南省","文昌市":"海南省","文昌":"海南省","万宁市":"海南省","万宁":"海南省","东方市":"海南省","东方":"海南省","定安县":"海南省","屯昌县":"海南省","澄迈县":"海南省","临高县":"海南省","白沙黎族自治县":"海南省","昌江黎族自治县":"海南省","乐东黎族自治县":"海南省","陵水黎族自治县":"海南省","保亭黎族苗族自治县":"海南省","琼中黎族苗族自治县":"海南省","万州区":"重庆市","涪陵区":"重庆市","渝中区":"重庆市","大渡口区":"重庆市","江北区":"重庆市","沙坪坝区":"重庆市","九龙坡区":"重庆市","南岸区":"重庆市","北碚区":"重庆市","綦江区":"重庆市","大足区":"重庆市","渝北区":"重庆市","巴南区":"重庆市","黔江区":"重庆市","长寿区":"重庆市","江津区":"重庆市","合川区":"重庆市","永川区":"重庆市","南川区":"重庆市","璧山区":"重庆市","铜梁区":"重庆市","潼南区":"重庆市","荣昌区":"重庆市","开州区":"重庆市","梁平区":"重庆市","武隆区":"重庆市","城口县":"重庆市","丰都县":"重庆市","垫江县":"重庆市","忠县":"重庆市","云阳县":"重庆市","奉节县":"重庆市","巫山县":"重庆市","巫溪县":"重庆市","石柱土家族自治县":"重庆市","秀山土家族苗族自治县":"重庆市","酉阳土家族苗族自治县":"重庆市","彭水苗族土家族自治县":"重庆市","成都市":"四川省","成都":"四川省","自贡市":"四川省","自贡":"四川省","攀枝花市":"四川省","攀枝花":"四川省","泸州市":"四川省","泸州":"四川省","德阳市":"四川省","德阳":"四川省","绵阳市":"四川省","绵阳":"四川省","广元市":"四川省","广元":"四川省","遂宁市":"四川省","遂宁":"四川省","内江市":"四川省","内江":"四川省","乐山市":"四川省","乐山":"四川省","南充市":"四川省","南充":"四川省","眉山市":"四川省","眉山":"四川省","宜宾市":"四川省","宜宾":"四川省","广安市":"四川省","广安":"四川省","达州市":"四川省","达州":"四川省","雅安市":"四川省","雅安":"四川省","巴中市":"四川省","巴中":"四川省","资阳市":"四川省","资阳":"四川省","阿坝藏族羌族自治州":"四川省","阿坝藏族羌族":"四川省","甘孜藏族自治州":"四川省","甘孜藏族":"四川省","凉山彝族自治州":"四川省","凉山彝族":"四川省","贵阳市":"贵州省","贵阳":"贵州省","六盘水市":"贵州省","六盘水":"贵州省","遵义市":"贵州省","遵义":"贵州省","安顺市":"贵州省","安顺":"贵州省","毕节市":"贵州省","毕节":"贵州省","铜仁市":"贵州省","铜仁":"贵州省","黔西南布依族苗族自治州":"贵州省","黔西南布依族苗族":"贵州省","黔东南苗族侗族自治州":"贵州省","黔东南苗族侗族":"贵州省","黔南布依族苗族自治州":"贵州省","黔南布依族苗族":"贵州省","昆明市":"云南省","昆明":"云南省","曲靖市":"云南省","曲靖":"云南省","玉溪市":"云南省","玉溪":"云南省","保山市":"云南省","保山":"云南省","昭通市":"云南省","昭通":"云南省","丽江市":"云南省","丽江":"云南省","普洱市":"云南省","普洱":"云南省","临沧市":"云南省","临沧":"云南省","楚雄彝族自治州":"云南省","楚雄彝族":"云南省","红河哈尼族彝族自治州":"云南省","红河哈尼族彝族":"云南省","文山壮族苗族自治州":"云南省","文山壮族苗族":"云南省","西双版纳傣族自治州":"云南省","西双版纳傣族":"云南省","大理白族自治州":"云南省","大理白族":"云南省","德宏傣族景颇族自治州":"云南省","德宏傣族景颇族":"云南省","怒江傈僳族自治州":"云南省","怒江傈僳族":"云南省","迪庆藏族自治州":"云南省","迪庆藏族":"云南省","拉萨市":"西藏自治区","拉萨":"西藏自治区","日喀则市":"西藏自治区","日喀则":"西藏自治区","昌都市":"西藏自治区","昌都":"西藏自治区","林芝市":"西藏自治区","林芝":"西藏自治区","山南市":"西藏自治区","山南":"西藏自治区","那曲市":"西藏自治区","那曲":"西藏自治区","阿里地区":"西藏自治区","阿里":"西藏自治区","西安市":"陕西省","西安":"陕西省","铜川市":"陕西省","铜川":"陕西省","宝鸡市":"陕西省","宝鸡":"陕西省","咸阳市":"陕西省","咸阳":"陕西省","渭南市":"陕西省","渭南":"陕西省","延安市":"陕西省","延安":"陕西省","汉中市":"陕西省","汉中":"陕西省","榆林市":"陕西省","榆林":"陕西省","安康市":"陕西省","安康":"陕西省","商洛市":"陕西省","商洛":"陕西省","兰州市":"甘肃省","兰州":"甘肃省","嘉峪关市":"甘肃省","嘉峪关":"甘肃省","金昌市":"甘肃省","金昌":"甘肃省","白银市":"甘肃省","白银":"甘肃省","天水市":"甘肃省","天水":"甘肃省","武威市":"甘肃省","武威":"甘肃省","张掖市":"甘肃省","张掖":"甘肃省","平凉市":"甘肃省","平凉":"甘肃省","酒泉市":"甘肃省","酒泉":"甘肃省","庆阳市":"甘肃省","庆阳":"甘肃省","定西市":"甘肃省","定西":"甘肃省","陇南市":"甘肃省","陇南":"甘肃省","临夏回族自治州":"甘肃省","临夏回族":"甘肃省","甘南藏族自治州":"甘肃省","甘南藏族":"甘肃省","西宁市":"青海省","西宁":"青海省","海东市":"青海省","海东":"青海省","海北藏族自治州":"青海省","海北藏族":"青海省","黄南藏族自治州":"青海省","黄南藏族":"青海省","海南藏族自治州":"青海省","海南藏族":"青海省","果洛藏族自治州":"青海省","果洛藏族":"青海省","玉树藏族自治州":"青海省","玉树藏族":"青海省","海西蒙古族藏族自治州":"青海省","海西蒙古族藏族":"青海省","银川市":"宁夏回族自治区","银川":"宁夏回族自治区","石嘴山市":"宁夏回族自治区","石嘴山":"宁夏回族自治区","吴忠市":"宁夏回族自治区","吴忠":"宁夏回族自治区","固原市":"宁夏回族自治区","固原":"宁夏回族自治区","中卫市":"宁夏回族自治区","中卫":"宁夏回族自治区","乌鲁木齐市":"新疆维吾尔自治区","乌鲁木齐":"新疆维吾尔自治区","克拉玛依市":"新疆维吾尔自治区","克拉玛依":"新疆维吾尔自治区","吐鲁番市":"新疆维吾尔自治区","吐鲁番":"新疆维吾尔自治区","哈密市":"新疆维吾尔自治区","哈密":"新疆维吾尔自治区","昌吉回族自治州":"新疆维吾尔自治区","昌吉回族":"新疆维吾尔自治区","博尔塔拉蒙古自治州":"新疆维吾尔自治区","博尔塔拉蒙古":"新疆维吾尔自治区","巴音郭楞蒙古自治州":"新疆维吾尔自治区","巴音郭楞蒙古":"新疆维吾尔自治区","阿克苏地区":"新疆维吾尔自治区","阿克苏":"新疆维吾尔自治区","克孜勒苏柯尔克孜自治州":"新疆维吾尔自治区","克孜勒苏柯尔克孜":"新疆维吾尔自治区","喀什地区":"新疆维吾尔自治区","喀什":"新疆维吾尔自治区","和田地区":"新疆维吾尔自治区","和田":"新疆维吾尔自治区","伊犁哈萨克自治州":"新疆维吾尔自治区","伊犁哈萨克":"新疆维吾尔自治区","塔城地区":"新疆维吾尔自治区","塔城":"新疆维吾尔自治区","阿勒泰地区":"新疆维吾尔自治区","阿勒泰":"新疆维吾尔自治区","石河子市":"新疆维吾尔自治区","石河子":"新疆维吾尔自治区","阿拉尔市":"新疆维吾尔自治区","阿拉尔":"新疆维吾尔自治区","图木舒克市":"新疆维吾尔自治区","图木舒克":"新疆维吾尔自治区","五家渠市":"新疆维吾尔自治区","五家渠":"新疆维吾尔自治区","北屯市":"新疆维吾尔自治区","北屯":"新疆维吾尔自治区","铁门关市":"新疆维吾尔自治区","铁门关":"新疆维吾尔自治区","双河市":"新疆维吾尔自治区","双河":"新疆维吾尔自治区","可克达拉市":"新疆维吾尔自治区","可克达拉":"新疆维吾尔自治区","昆玉市":"新疆维吾尔自治区","昆玉":"新疆维吾尔自治区","胡杨河市":"新疆维吾尔自治区","胡杨河":"新疆维吾尔自治区","中西区":"香港特别行政区","湾仔区":"香港特别行政区","东区":"香港特别行政区","南区":"香港特别行政区","油尖旺区":"香港特别行政区","深水埗区":"香港特别行政区","九龙城区":"香港特别行政区","黄大仙区":"香港特别行政区","观塘区":"香港特别行政区","荃湾区":"香港特别行政区","屯门区":"香港特别行政区","元朗区":"香港特别行政区","北区":"香港特别行政区","大埔区":"香港特别行政区","西贡区":"香港特别行政区","沙田区":"香港特别行政区","葵青区":"香港特别行政区","离岛区":"香港特别行政区","花地玛堂区":"澳门特别行政区","花王堂区":"澳门特别行政区","望德堂区":"澳门特别行政区","大堂区":"澳门特别行政区","风顺堂区":"澳门特别行政区","嘉模堂区":"澳门特别行政区","路凼填海区":"澳门特别行政区","圣方济各堂区":"澳门特别行政区","北京":"北京市","上海":"上海市","天津":"天津市","重庆":"重庆市","香港":"香港特别行政区","中国香港":"香港特别行政区","澳门":"澳门特别行政区","中国澳门":"澳门特别行政区","台湾":"台湾省","中国台湾":"台湾省","台北":"台湾省","高雄":"台湾省","台中":"台湾省","台南":"台湾省","广西":"广西壮族自治区","内蒙古":"内蒙古自治区","新疆":"新疆维吾尔自治区","宁夏":"宁夏回族自治区","西藏":"西藏自治区","海南":"海南省","河北":"河北省","河南":"河南省","山东":"山东省","山西":"山西省"};const THEME_KEY   = 'opera-tracker-theme';
 const PALETTE_KEY = 'opera-tracker-palette';
+const FORM_DRAFT_KEY = 'opera-tracker-formdraft';
+const BACKUP_KEY = 'opera-tracker-lastbackup';
 const WALLPAPER_KEY = 'opera-tracker-wallpaper';
 /* 壁纸包 zip（仅存储无压缩）：浏览器内打包/解包，供导入导出与 GitHub 上传 */
 const WP_ZIP=(()=>{
@@ -5414,8 +5506,21 @@ achA('eggBias','egg','偏向史山行','两次及以上给一位演员的演出�
 achA('eggRich','egg','一掷千金','单场花费超过 ¥1000',1,'<path d="M4.5 15.5h15c0 2.5-2.5 4-7.5 4s-7.5-1.5-7.5-4z"/><path d="M7 15.5c0-4 2-6.5 5-6.5s5 2.5 5 6.5"/><path d="M18.5 4.5l.9 1.8M20.3 6.3l-1.8.9"/>',c=>{ const r=c.w.find(x=>c.cost(x)>1000); return r?{cur:1,date:c.d(r)}:{cur:0,date:null}; },true),
 ];
 
-const CHANGELOG_VERSION = 'v26.12.26';
+const CHANGELOG_VERSION = 'v26.12.27';
 const CHANGELOG = [
+  { ver:'v26.12.27', date:'2026-12-24 08:30', title:'网页端十一项体验完善', groups:[
+    { name:'数据安全', lines:[
+      {k:'新增', t:'新增演出表单自动保存草稿，误关弹窗或刷新后自动恢复，保存或丢弃后清除；导出备份后记录时间，超过 30 天或新增 50 场时提醒备份。'},
+      {k:'优化', t:'发现新版本改为底部提示条由你决定是否刷新，不再强制自动重载打断编辑；快捷键改绑遇冲突时提供替换或交换选项。'}
+    ]},
+    { name:'导出与兼容', lines:[
+      {k:'新增', t:'统计页新增「保存统计长图」与「导出统计 CSV」，并补齐专用打印样式；JSON 导入前可解析预览、查看重复条数并逐条勾选导入。'},
+      {k:'优化', t:'上传 HEIC / RAW 等浏览器不支持的图片时给出明确转换提示；数据中心支持手动批量压缩历史大图；离线缓存预置字体与图标。'}
+    ]},
+    { name:'体验', lines:[
+      {k:'新增', t:'演出名称支持历史剧目联想，输入同名演出可一键沿用常用信息；星级评分与演员排序支持键盘操作，导航与主题按钮补全状态语义。'}
+    ]}
+  ]},
   { ver:'v26.12.26', date:'2026-12-23 17:45', title:'网页端十七项优化', groups:[
     { name:'性能', lines:[
       {k:'优化', t:'列表改为分批懒渲染（先渲染 80 条，滚动到底自动续载），并跳过视口外条目的排版与绘制；首屏图片延迟解码，次要数据改为空闲时加载，打开更快。'},
@@ -6509,16 +6614,28 @@ const StarRate = {
       if(this.readonly) return;
       const mag=this.absVal, ns=-this.sign;
       this.$emit('update', Math.round(ns*mag*2)/2);
-    }
+    },
+    /** v26.12.27：键盘设置整星 / 左右微调 / 清零 */
+    onKey(n){ if(this.readonly) return; this.$emit('update', Math.round(this.sign*n*2)/2); },
+    step(d){ if(this.readonly) return;
+      let v=Math.round((Number(this.value)||0)+this.sign*d);
+      v=Math.max(-5,Math.min(5,v));
+      this.$emit('update', Math.round(v*2)/2);
+    },
+    resetScore(){ if(!this.readonly) this.$emit('update',0); }
   },
   template:`
-    <span class="inline-flex items-center align-middle" :style="{cursor:readonly?'default':'pointer',lineHeight:0}">
+    <span class="inline-flex items-center align-middle" role="group" :aria-label="'评分，当前 '+value+' 分'" :style="{cursor:readonly?'default':'pointer',lineHeight:0}">
       <button v-if="negative && !readonly" type="button" class="star-sign" :class="{neg:isNeg,flat:flatSign}"
+        :aria-pressed="isNeg" :aria-label="isNeg?'当前为负分，点击切换为正分':'当前为正分，点击切换为负分'"
         :title="isNeg?'当前为负分，点击切换为正分':'当前为正分，点击切换为负分'" @click.stop="toggleSign">{{ isNeg ? '−' : '+' }}</button>
       <span v-else-if="isNeg" class="star-sign-ro">−</span>
-      <span v-for="n in 5" :key="n" class="star-seg" :style="{width:size+'px',height:size+'px'}"
+      <span v-for="n in 5" :key="n" class="star-seg" role="button" :tabindex="readonly?-1:0"
+        :aria-label="'第 '+n+' 星，回车设为 '+n+' 分，左右方向键微调 0.5 分'"
+        :style="{width:size+'px',height:size+'px'}"
         :title="readonly ? ('指数 '+value+' / 5') : ('点击打'+(isNeg?'负':'正')+'分：左半 '+(isNeg?'−':'')+((n-1)+0.5)+' · 右半 '+(isNeg?'−':'')+n)"
-        @click.stop="onClick(n,$event)">
+        @click.stop="onClick(n,$event)" @keydown.enter.prevent="onKey(n)" @keydown.space.prevent="onKey(n)"
+        @keydown.left.prevent="step(-0.5)" @keydown.right.prevent="step(0.5)" @keydown.delete.prevent="resetScore">
         <svg class="absolute inset-0" :style="{width:size+'px',height:size+'px',color:'var(--border)'}" viewBox="0 0 24 24" fill="currentColor"><path d="${STAR_PATH}"/></svg>
         <span class="absolute inset-0 overflow-hidden" :style="{width:fillPct(n)}">
           <svg class="star-fill" :class="isNeg?'star-neg':'star-on'" :style="{width:size+'px',height:size+'px'}" viewBox="0 0 24 24" fill="currentColor"><path d="${STAR_PATH}"/></svg>
@@ -6645,7 +6762,8 @@ const app = createApp({
       themeMode: 'light', dataRev: 0, listLimit: 80,
       savedFilters: [],
       undoCount: 0, redoCount: 0,
-      shortcutHelp: false, keyCapture: '', keymap: {},
+      shortcutHelp: false, keyCapture: '', keymap: {}, keyConflict: null, dashImgBusy: false,
+      notice: null, lastBackup: null, importPreview: null,
       canInstall: false, onLine: (typeof navigator!=='undefined') ? navigator.onLine !== false : true,
       storageStats: { localBytes:0, localLimit:5*1024*1024, localPct:0, idbUsed:0, idbQuota:0, idbPct:0, imgBytes:0, imgCount:0, records:0 },
       /* 首次教学 / 更新日志 */
@@ -6661,6 +6779,8 @@ const app = createApp({
   },
 
   watch:{
+    /** v26.12.27：表单内容变化自动存草稿（400ms 防抖） */
+    form: { deep: true, handler(){ this.scheduleFormDraft(); } },
     /** 修改滚动间隔后重启定时器 */
     lyricInterval(){ this.startLyricTimer(); },
     /** 通过下拉框选择排序时，清除表头排序状态 */
@@ -7032,6 +7152,17 @@ const app = createApp({
     listKey(){
       const f=this.filters;
       return JSON.stringify([f.q,f.genres,f.cities,f.theaters,f.troupes,f.actors,f.dateFrom,f.dateTo,f.minRating,f.status,f.sort,this.timeFilter,this.headSort.field,this.headSort.dir,this.listMode,this.view]);
+    },
+    /** v26.12.27：历史演出名称联想（按出现频次排序） */
+    showNameSuggestions(){
+      const m={};
+      this.records.forEach(r=>{ if(r.name) m[r.name]=(m[r.name]||0)+1; });
+      return Object.keys(m).sort((a,b)=>m[b]-m[a]||String(a).localeCompare(String(b),'zh-CN')).slice(0,60);
+    },
+    sameNameRecord(){
+      const n=(this.form&&this.form.name||'').trim();
+      if(!n) return null;
+      return this.records.find(r=>r.name===n)||null;
     },
     shortcutRows(){
       return SHORTCUT_DEFS.map(d=>({ ...d, keys:this.keyOf(d.id) }));
@@ -7409,6 +7540,46 @@ const app = createApp({
   },
 
   methods: {
+    /** v26.12.27：统计页长图导出（复用年报同款 html2canvas） */
+    async saveDashImage(){
+      if(this.dashImgBusy) return;
+      const el=this.$el && this.$el.querySelector ? this.$el.querySelector('.dash-view') : null;
+      if(!el){ this.toast('未找到统计页面'); return; }
+      if(typeof html2canvas==='undefined'){ this.toast('截图组件未加载，请检查网络后重试'); return; }
+      this.dashImgBusy=true;
+      try{
+        try{ if(document.fonts&&document.fonts.ready) await Promise.race([document.fonts.ready,new Promise(r=>setTimeout(r,800))]); }catch(e){}
+        await new Promise(r=>setTimeout(r,60));
+        const cs=getComputedStyle(document.documentElement);
+        const bg=(cs.getPropertyValue('--bg')||'').trim()||'#F5F0E8';
+        const canvas=await html2canvas(el,{scale:2,backgroundColor:bg,useCORS:true,logging:false});
+        const a=document.createElement('a');
+        a.download='看戏去_统计_'+dayjs().format('YYYYMMDD')+'.png';
+        a.href=canvas.toDataURL('image/png');
+        document.body.appendChild(a); a.click(); a.remove();
+        this.toast('已保存统计长图');
+      }catch(e){ this.toast('导出统计长图失败：'+(e&&e.message||e)); }
+      finally{ this.dashImgBusy=false; }
+    },
+    /** v26.12.27：统计汇总 CSV（按当前统计范围） */
+    exportDashCSV(){
+      const q=this.csvEsc, rows=[['看戏去统计汇总']];
+      rows.push(['统计范围',this.statRange==='all'?'全部':(this.statRange==='custom'?this.statRangeCustomLabel:this.statRange+'年')]);
+      rows.push(['导出时间',dayjs().format('YYYY-MM-DD HH:mm')],[]);
+      const st=this.stats;
+      rows.push(['总场次',st.total],['已看',st.watched],['未观看',st.wish],['取消',st.canceled],
+        ['总支出',st.totalCost],['票面支出',st.ticketCost],['其他费用',st.extraCost],
+        ['曲种数',st.genres],['城市数',st.cities],['剧场数',st.theaters],['演员数',st.actorCount],[]);
+      const block=(title,head,list)=>{ rows.push([title],head); list.forEach(x=>rows.push(x)); rows.push([]); };
+      block('曲种分布',['曲种','场次','占比%'],this.genreDonut.map(g=>[g.name,g.count,g.pct]));
+      block('城市排行',['城市','场次','支出'],this.cityStats.map(x=>[x.name,x.count,x.cost]));
+      block('剧场排行',['剧场','场次','支出'],this.theaterStats.map(x=>[x.name,x.count,x.cost]));
+      block('剧团排行',['剧团','场次','支出','均分'],this.troupeStats.map(x=>[x.name,x.count,x.cost,x.scoreAvg?x.scoreAvg.toFixed(2):'']));
+      block('演员排行',['演员','场次','支出','均分','综合'],this.actorStats.map(x=>[x.name,x.count,x.cost,x.scoreAvg?x.scoreAvg.toFixed(2):'',x.overall||'']));
+      this.download('看戏去_统计汇总_'+dayjs().format('YYYYMMDD')+'.csv','\ufeff'+rows.map(r=>r.map(q).join(',')).join('\r\n'),'text/csv');
+      this.toast('已导出统计汇总 CSV');
+    },
+
     achCardTitle(a,grp){
       if(a.hidden && !a.unlocked) return '';
       if(a.unlocked) return (grp.k==='actors' ? a.name : a.name+' · '+a.date+' 达成');
@@ -7643,6 +7814,18 @@ const app = createApp({
       this.toast(`已按${ {date:'日期',genre:'曲种',actor:'演员',rating:'来凿了指数'}[field] }${h.dir==='asc'?'正序':'倒序'}排列`);
     },
     clearHeadSort(){ this.headSort.field=''; },
+    /** v26.12.27：沿用同名历史演出的常用信息（仅补齐当前留空的字段） */
+    fillFromSameName(){
+      const r=this.sameNameRecord; if(!r) return;
+      const f=this.form;
+      if(!f.genres||!f.genres.length) f.genres=this.genresOf(r);
+      if(!f.cities.length) f.cities=[...this.tagsOf(r,'cities')];
+      if(!f.theaters.length) f.theaters=[...this.tagsOf(r,'theaters')];
+      if(!f.troupes.length) f.troupes=[...this.tagsOf(r,'troupes')];
+      if(!f.actors.length) f.actors=[...(r.actors||[])];
+      if(f.priceActual==='' && r.priceActual!=null) f.priceActual=r.priceActual;
+      this.toast('已沿用「'+r.name+'」的常用信息');
+    },
     blankForm(){
       return { name:'', genres:['京剧'], programs:[], date:'', cities:[], theaters:[], troupes:[], actors:[], actorScores:{},
         priceOriginal:'', priceActual:'', resalePrice:'', extras:{other:''}, extrasNote:'', rating:0, status:'未观看', brief:'', note:'', image:'', images:[] };
@@ -7770,6 +7953,11 @@ const app = createApp({
         if(!combo) return;
         e.preventDefault(); e.stopPropagation();
         const id = this.keyCapture; this.keyCapture = '';
+        const conflict = this.shortcutIdOf(combo);
+        if(conflict && conflict!==id){
+          this.keyConflict={ id, combo, conflict, prev:this.keyOf(id) };
+          return;
+        }
         this.keymap[id] = combo; this.saveKeymap();
         this.toast('已绑定：'+this.formatCombo(combo));
         return;
@@ -7829,9 +8017,17 @@ const app = createApp({
       this.dragImgIdx=-1; this.dragOverImgIdx=-1;
     },
     /** 追加本地图片文件（压缩为 base64），拖拽与文件夹共用 */
+    /** v26.12.27：对 HEIC / RAW 等浏览器无法解码的图片给出明确提示 */
+    unsupportedImageHint(files){
+      const names=(files||[]).map(f=>(f&&f.name)||'').join(' ').toLowerCase();
+      if(/\.(heic|heif|tif|tiff|raw|cr2|nef|arw|dng)(\?|$)/.test(names))
+        return 'HEIC / RAW 格式当前浏览器不支持，请在相册选择「兼容性最佳」或转为 JPG 后再上传';
+      return '图片解码失败，请使用 JPG / PNG / WebP 格式';
+    },
     async addFormImageFiles(files,replace){
-      const imgs=[...files].filter(f=>f && f.type && f.type.startsWith('image/'));
-      if(!imgs.length){ this.toast('未发现可上传的图片'); return; }
+      const all=[...(files||[])];
+      const imgs=all.filter(f=>f && f.type && f.type.startsWith('image/'));
+      if(!imgs.length){ this.toast(this.unsupportedImageHint(all)); return; }
       const arr=replace?[]:this.formImages.slice();
       let ok=0;
       for(const f of imgs){
@@ -7840,6 +8036,10 @@ const app = createApp({
       }
       this.setFormImages(arr);
       if(ok) this.toast('已添加 '+ok+' 张图片');
+      if(ok<imgs.length){
+        const hint=this.unsupportedImageHint(imgs);
+        setTimeout(()=>this.toast(hint), ok?1800:0);
+      }
     },
     onFormImagesPick(e){
       const files=[...(e.target.files||[])];
@@ -8264,17 +8464,52 @@ const app = createApp({
         // 在右栏月历里选中日期后新增：默认带出该日期与常用开场时间
         if(this.selectedDate && this.view==='list') this.form.date=this.selectedDate+' 19:30';
       }
+      // v26.12.27：若存在对应的未完成草稿则恢复
+      const dr=this.loadFormDraft();
+      if(dr && (dr.editId ? (record && record.id===dr.editId) : !record)){
+        if(dr.editId) this.editingId=dr.editId;
+        this.form={...this.blankForm(),...dr.form};
+        this.toast('已恢复上次未完成的草稿');
+      }
       this.modal='form';
       this.formSnapshot();
+    },
+    /** v26.12.27：表单草稿自动保存（400ms 防抖，剔除过大图片避免撑爆 localStorage） */
+    scheduleFormDraft(){
+      if(this.modal!=='form') return;
+      clearTimeout(this._draftTimer);
+      this._draftTimer=setTimeout(()=>this.saveFormDraft(),400);
+    },
+    saveFormDraft(){
+      if(this.modal!=='form') return;
+      try{
+        const f={...this.form};
+        let s=JSON.stringify({editId:this.editingId||'',form:f,at:Date.now()});
+        if(s.length>400000){ f.image=''; f.images=[]; s=JSON.stringify({editId:this.editingId||'',form:f,at:Date.now()}); }
+        if(s.length>400000) return;
+        localStorage.setItem(FORM_DRAFT_KEY,s);
+      }catch(e){}
+    },
+    loadFormDraft(){
+      try{
+        const d=JSON.parse(localStorage.getItem(FORM_DRAFT_KEY)||'null');
+        if(!d||!d.form||typeof d.form!=='object') return null;
+        if(!d.form.name && !d.form.date && !d.form.note && !(d.form.actors&&d.form.actors.length)) return null;
+        return d;
+      }catch(e){ return null; }
+    },
+    clearFormDraft(){
+      clearTimeout(this._draftTimer);
+      try{ localStorage.removeItem(FORM_DRAFT_KEY); }catch(e){}
     },
     /** 编辑弹窗：未保存修改守卫 */
     formSnapshot(){ this.formSnap=JSON.stringify(this.form); },
     formDirty(){ return this.modal==='form' && this.formSnap!==JSON.stringify(this.form); },
     requestCloseForm(){
       if(this.formDirty()){ this.formConfirm=true; return; }
-      this.closeModal();
+      this.clearFormDraft(); this.closeModal();
     },
-    discardForm(){ this.formConfirm=false; this.closeModal(); },
+    discardForm(){ this.formConfirm=false; this.clearFormDraft(); this.closeModal(); },
     confirmSaveForm(){ this.formConfirm=false; this.saveForm(); },
     /** 校验：指数为 −5~5 且 0.5 步进（支持负分） */
     normRating(v){ let n=this.num(v); n=Math.round(Math.max(-5,Math.min(5,n))*2)/2; return n; },
@@ -8343,7 +8578,7 @@ const app = createApp({
         this.records.push({ id:this.uid(), createdAt:Date.now(), ...data });
         this.toast(asNew?'已另存为新演出':'已添加演出');
       }
-      this.saveData(); this.closeModal();
+      this.clearFormDraft(); this.saveData(); this.closeModal();
     },
     /** 重复检测：一键合并到第一条重复记录 */
     dupMerge(){
@@ -8353,7 +8588,7 @@ const app = createApp({
       const i=this.records.findIndex(r=>r.id===base.id);
       if(i>=0) this.records.splice(i,1,merged);
       this.dupDialog={ show:false, dupList:[], pendingData:null, isEdit:false, asNew:false };
-      this.saveData(); this.closeModal();
+      this.clearFormDraft(); this.saveData(); this.closeModal();
       this.toast('已合并到同名同场的现有记录');
     },
     /** 重复检测：确认是两场不同演出，仍要新增 */
@@ -8851,9 +9086,9 @@ const app = createApp({
     },
     /** 旧数据迁移：扫描记录与回收站中的大图（>400KB）就地压缩。
      *  安全策略：只有压缩成功、结果有效且体积明显变小（<原图 90%）时才替换，任何一步失败都保留原图，绝不损坏数据。 */
-    async migrateCompressImages(){
+    async migrateCompressImages(force){
       if(this._imgMigrating) return;
-      const TH=400*1024, jobs=[];
+      const TH=force?120*1024:400*1024, jobs=[];
       const scan=r=>{
         if(!r) return;
         if(r.image && this.imgBytes(r.image)>TH) jobs.push({r,key:'image'});
@@ -8862,18 +9097,20 @@ const app = createApp({
       this.records.forEach(scan); this.trash.forEach(scan);
       if(!jobs.length) return;
       this._imgMigrating=true;
-      let done=0;
+      let done=0, before=0, after=0;
       for(const j of jobs){
         const old=j.key==='image'?j.r.image:j.r.images[j.i];
         if(!old) continue;
         const nw=await this.recompressImage(old);
-        if(nw && this.imgBytes(nw)<this.imgBytes(old)*0.9){
+        if(nw && this.imgBytes(nw)<this.imgBytes(old)*(force?0.98:0.9)){
+          before+=this.imgBytes(old); after+=this.imgBytes(nw);
           if(j.key==='image') j.r.image=nw; else j.r.images.splice(j.i,1,nw);
           done++;
         }
       }
       this._imgMigrating=false;
-      if(done){ this.saveData(); this.toast('已自动压缩 '+done+' 张历史图片，本地存储更轻松'); }
+      if(done){ this.saveData(); this.toast((force?'已手动压缩 ':'已自动压缩 ')+done+' 张历史图片，节省 '+this.fmtBytes(before-after)); }
+      else if(force){ this.toast('没有需要压缩的历史图片'); }
     },
     /* ---------- 视图 / 日历 ---------- */
     switchView(v, noPush){
@@ -9896,6 +10133,17 @@ const app = createApp({
       return parts.map(p=>nameMap[p]||p).concat(k).join(' + ');
     },
     startKeyCapture(id){ if(this.keyCapture===id){ this.keyCapture=''; return; } this.keyCapture = id; this.toast('请按下新的按键组合（Esc 取消）'); },
+    /** v26.12.27：改绑冲突时由用户选择「替换」或「交换」 */
+    resolveKeyConflict(act){
+      const c=this.keyConflict; if(!c) return;
+      this.keyConflict=null;
+      const def=SHORTCUT_DEFS.find(x=>x.id===c.conflict);
+      if(act==='swap'){ this.keymap[c.conflict]=c.prev || ''; }
+      else{ this.keymap[c.conflict]=''; }
+      this.keymap[c.id]=c.combo;
+      this.saveKeymap();
+      this.toast(act==='swap' ? '已交换两个功能的快捷键' : '已改绑，原功能「'+(def?def.label:'')+'」已禁用');
+    },
     clearKeyBind(id){ this.keymap[id] = ''; this.saveKeymap(); this.toast('已禁用该快捷键'); },
     resetKeymap(){ this.keymap = {}; this.saveKeymap(); this.keyCapture = ''; this.toast('已恢复默认快捷键'); },
     shortcutIdOf(combo){ const hit = this.shortcutRows.find(r=>r.keys && r.keys===combo); return hit ? hit.id : ''; },
@@ -10027,6 +10275,11 @@ const app = createApp({
       if(p.userChoice) p.userChoice.then(()=>{ window.__deferredInstallPrompt = null; this.canInstall = false; }).catch(()=>{});
     },
     /* ---------- 存储占用仪表 ---------- */
+    backupLabel(){
+      if(!this.lastBackup) return '尚未备份';
+      const d=Math.floor((Date.now()-this.lastBackup.at)/86400000);
+      return d<=0 ? '今天已备份' : (d===1 ? '昨天已备份' : d+' 天前已备份');
+    },
     refreshStorageStats(){
       try{
         let local = 0;
@@ -11336,7 +11589,7 @@ const app = createApp({
       try{ p.checksum = hashText(JSON.stringify(p.records)); }catch(e){ p.checksum = ''; }
       return p;
     },
-    exportJSON(){ this.download(`看戏去_${dayjs().format('YYYYMMDD')}.json`,JSON.stringify(this.backupPayload(),null,2),'application/json'); this.toast('已导出 JSON'); },
+    exportJSON(){ this.download(`看戏去_${dayjs().format('YYYYMMDD')}.json`,JSON.stringify(this.backupPayload(),null,2),'application/json'); this.markBackup(); this.toast('已导出 JSON'); },
 
     /** 纯文字备份：去掉所有图片字段（票根剧照 / 海报 / 演员头像），便于粘贴分享或查看 */
     textOnlyPayload(){
@@ -11416,6 +11669,7 @@ const app = createApp({
     },
     exportCSV(){
       this.download(`看戏去_${dayjs().format('YYYYMMDD')}.csv`,this.csvText(),'text/csv');
+      this.markBackup();
       this.toast('已导出 CSV（含图集 / 演员评分头像 / 戏词 / 卡片设置）');
     },
     downloadTemplate(){
@@ -11547,27 +11801,17 @@ const app = createApp({
         return sim(x.name,rec.name);
       });
     },
-    importJSON(mode){
-      let mergedCount=0;
-      let d; try{ d=JSON.parse(this.importText); }catch(e){ this.toast('JSON 解析失败'); return; }
+    /** v26.12.27：统一解析导入文本，供预览与导入共用 */
+    parseImportPayload(){
+      let d; try{ d=JSON.parse(this.importText); }catch(e){ this.toast('JSON 解析失败'); return null; }
       const isBackup = !Array.isArray(d) && Array.isArray(d.records);
       const arr=Array.isArray(d)?d:(isBackup?d.records:null);
-      if(!arr){ this.toast('未找到记录数组'); return; }
-      // 校验和核对：不一致多半是文件被手工改动或复制不完整，提示但仍允许导入
+      if(!arr || !Array.isArray(arr)){ this.toast('未找到记录数组'); return null; }
+      let checksumOk=true;
       if(isBackup && d.checksum){
-        let ok = true;
-        try{ ok = (hashText(JSON.stringify(d.records)) === d.checksum); }catch(e){ ok = true; }
-        if(!ok) this.toast('备份校验和不一致：文件可能曾被修改，已继续导入，请核对内容');
+        try{ checksumOk = (hashText(JSON.stringify(d.records)) === d.checksum); }catch(e){ checksumOk=true; }
       }
       if(isBackup && Number(d.version)) d = this.migratePayload(d);
-      // 先还原别名表：确保 buildRecord 内的 normalizeActor 用导入的别名归并演员名/评分
-      if(isBackup){
-        if(mode==='replace'){
-          this.aliases = d.aliases ? {...d.aliases} : {};
-        }else{
-          if(d.aliases) Object.assign(this.aliases,d.aliases);
-        }
-      }
       const list=arr.map(o=>this.buildRecord({
         id:o.id, createdAt:o.createdAt, updatedAt:o.updatedAt,
         name:o.name, genres:o.genres, genre:o.genre, date:this.normDate(o.date),
@@ -11581,6 +11825,38 @@ const app = createApp({
         rating:o.rating,status:o.status,brief:o.brief,note:o.note,image:o.image,
         images:o.images
       })).filter(Boolean);
+      return { d, arr, isBackup, checksumOk, list };
+    },
+    /** v26.12.27：解析预览，逐条勾选后再导入 */
+    parseImportPreview(){
+      const p=this.parseImportPayload(); if(!p) return;
+      const items=p.list.map((r,i)=>{
+        const dup=this.findMergeTarget(r)>=0 || this.records.some(x=>x.id===r.id);
+        return { idx:i, name:r.name||'（无名称）', date:r.date||'', theater:(r.theaters||[]).join('、')||r.theater||'', dup, checked:true };
+      });
+      this.importPreview={ total:p.arr.length, valid:p.list.length, dup:items.filter(x=>x.dup).length,
+        checksumOk:p.checksumOk, items };
+    },
+    importSelected(mode){
+      const p=this.importPreview; if(!p) return;
+      const sel=new Set(p.items.filter(x=>x.checked).map(x=>x.idx));
+      if(!sel.size){ this.toast('请至少勾选一条记录'); return; }
+      this.importJSON(mode, sel);
+    },
+    importJSON(mode, sel){
+      let mergedCount=0;
+      const parsed=this.parseImportPayload(); if(!parsed) return;
+      const {d,arr,isBackup,checksumOk}=parsed;
+      if(isBackup && !checksumOk) this.toast('备份校验和不一致：文件可能曾被修改，已继续导入，请核对内容');
+      // 先还原别名表：确保 buildRecord 内的 normalizeActor 用导入的别名归并演员名/评分
+      if(isBackup){
+        if(mode==='replace'){
+          this.aliases = d.aliases ? {...d.aliases} : {};
+        }else{
+          if(d.aliases) Object.assign(this.aliases,d.aliases);
+        }
+      }
+      const list = sel ? parsed.list.filter((_,i)=>sel.has(i)) : parsed.list;
       const ok=list.length;
       if(mode==='replace'){
         this.snapshotData(true); // 覆盖导入前强制留档当前数据
@@ -11638,10 +11914,41 @@ const app = createApp({
           d.trash.forEach(r=>{ const rec=this.normalizeRecord({...r}); if(!tid.has(rec.id)){ this.trash.push(rec); tid.add(rec.id); } });
         }
       }
-      this.saveData(); this.importText='';
+      this.saveData(); this.importText=''; this.importPreview=null;
       this.migrateCompressImages(); // JSON 导入的旧大图自动压缩
       this.syncAfterImport(); // 批量导入后按偏好立即同步一次
       this.toast(`JSON ${mode==='replace'?'覆盖':'合并'}导入 ${ok} 条${mode==='merge'&&mergedCount?`（智能合并 ${mergedCount} 条）`:''}（含演员评分 / 简评 / 头像 / 别名 / 戏词${mode==='replace'?' / 配色':''}）`);
+    },
+    /** v26.12.27：记录备份时间与当时条数，并提示长期未备份 */
+    markBackup(){
+      const d={ at:Date.now(), count:this.records.length };
+      this.lastBackup=d;
+      try{ localStorage.setItem(BACKUP_KEY,JSON.stringify(d)); }catch(e){}
+      if(this.notice && this.notice.kind==='backup') this.dismissNotice();
+    },
+    loadBackupInfo(){
+      try{ const d=JSON.parse(localStorage.getItem(BACKUP_KEY)||'null');
+        if(d && Number(d.at)) this.lastBackup=d;
+      }catch(e){}
+    },
+    checkBackupReminder(){
+      const n=this.records.length, lb=this.lastBackup;
+      const days=lb ? (Date.now()-lb.at)/86400000 : 999;
+      const added=lb ? n-(lb.count||0) : n;
+      const snooze=Number(sessionStorage.getItem('opera-tracker-backup-snooze')||0);
+      if(Date.now()<snooze) return;
+      if((!lb && n>=20) || days>30 || added>=50){
+        const msg=!lb ? '数据仅存本机，建议导出一份 JSON 备份'
+          : (days>30 ? '距上次备份已超过 30 天，建议重新导出备份' : '已新增 '+added+' 场演出，建议导出备份');
+        this.showNotice(msg,'立即备份',()=>{ this.exportJSON(); }, 'backup');
+      }
+    },
+    showNotice(text,label,action,kind){
+      this.notice={ text, label, action, kind:kind||'' };
+    },
+    dismissNotice(){
+      if(this.notice && this.notice.kind==='backup') sessionStorage.setItem('opera-tracker-backup-snooze',String(Date.now()+7*86400000));
+      this.notice=null;
     },
     copyFallback(t){
       try{
@@ -12111,6 +12418,8 @@ const app = createApp({
       this.loadAiCfg();
       this.loadSavedFilters();
       this.loadKeymap();
+      this.loadBackupInfo();
+      this.checkBackupReminder();
       this.loadRemindCfg();
       this.restoreRemindQueue();
       if((this._remindQueue||[]).length) this.flushRemindQueue(true); // 先补发上次未完成的订阅 / 退订
@@ -13738,26 +14047,11 @@ app.mount('#app');
       .then(r=>r.ok?r.json():null)
       .then(v=>{
         if(!v || !v.ver || v.ver===CHANGELOG_VERSION) return;
-        if(sessionStorage.getItem('pwa-reloaded')==='1'){
-          // 刷新后仍是旧版（可能网络中间缓存）：提示手动刷新
-          setTimeout(()=>{
-            const t=document.createElement('div');
-            t.textContent='发现新版本 '+v.ver+'，请点击刷新';
-            t.style.cssText='position:fixed;left:50%;bottom:5.5rem;transform:translateX(-50%);background:#C91F37;color:#fff;padding:.5rem 1rem;border-radius:999px;font-size:.8rem;z-index:9999;cursor:pointer';
-            t.onclick=()=>location.reload();
-            document.body.appendChild(t);
-          },1500);
-          return;
+        // v26.12.27：不再强制自动刷新（避免打断正在编辑的表单），改为非阻断提示条
+        const app=window._kanxiqu;
+        if(app && app.showNotice){
+          app.showNotice('发现新版本 '+v.ver+'，点击刷新即可更新', '立即刷新', ()=>location.reload());
         }
-        sessionStorage.setItem('pwa-reloaded','1');
-        setTimeout(()=>{
-          try{ const t=document.createElement('div');
-            t.textContent='已更新到最新版 '+v.ver+'，正在刷新…';
-            t.style.cssText='position:fixed;left:50%;bottom:5.5rem;transform:translateX(-50%);background:#C91F37;color:#fff;padding:.5rem 1rem;border-radius:999px;font-size:.8rem;z-index:9999';
-            document.body.appendChild(t);
-          }catch(e){}
-          setTimeout(()=>location.reload(), 900);
-        }, 600);
       }).catch(()=>{});
   }
   window.addEventListener('load', checkUpdate);
