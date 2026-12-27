@@ -3598,6 +3598,10 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
           <h4>冲突处理</h4>
           <p class="text-xs muted leading-relaxed">当云端 / 文件数据与本地数据不一致时，会自动弹出对比窗口，显示两边的最后编辑时间、总条目数、最近未观看与刚看完的演出名称，由你决定保留哪一份。</p>
         </div>
+        <div class="set-card">
+          <h4>票根 / 剧照与图片列</h4>
+          <p class="text-xs muted leading-relaxed">CSV 的「图片URL」「票根剧照」列以 base64 内嵌完整图片。请勿用 Excel / WPS 打开后直接保存（表格软件单元格约 3 万字符上限，会截断图片数据导致票根、剧照丢失）；同步前会等待图片缓存回填完成，读到被截断的图片数据会自动丢弃，不会覆盖本地有效图片。</p>
+        </div>
       </template>
       <!-- 云端数据同步（制作中占位） -->
       <template v-else-if="dcTab==='baidu'">
@@ -6353,6 +6357,24 @@ const pickGenres = (...vals) => {
   return ['其他'];
 };
 /* ===== v26.12.7 记录合并：整合互补信息，双方都有且不同时取更全版本 ===== */
+/** 校验内嵌图片 dataURL 是否完整（被 Excel/WPS 截断的长单元格会缺尾部标志，不可写入记录覆盖本地票根/剧照） */
+const isGoodImageUrl = (u) => {
+  if(typeof u!=='string' || u.length<80) return false;
+  const m=/^data:image\/([a-z0-9.+-]+);base64,([A-Za-z0-9+/]+={0,2})$/i.exec(u.trim());
+  if(!m) return false;
+  const b=m[2];
+  if(b.length%4!==0) return false;
+  try{
+    const bin=atob(b), n=bin.length;
+    if(n<16) return false;
+    const code=i=>bin.charCodeAt(i);
+    if(/jpe?g/i.test(m[1])) return n>4 && code(n-2)===0xFF && code(n-1)===0xD9;
+    if(/png/i.test(m[1])) return bin.slice(Math.max(0,n-16)).includes('IEND');
+    if(/webp/i.test(m[1])) return bin.slice(0,4)==='RIFF' && n>12;
+    if(/gif/i.test(m[1])) return code(n-1)===0x3B;
+    return true;
+  }catch(e){ return false; }
+};
 const _uniqArr=(...vals)=>{
   const out=[];
   vals.forEach(v=>{ const arr=Array.isArray(v)?v:splitGenres(v); arr.forEach(x=>{ const s=String(x??'').trim(); if(s&&!out.includes(s)) out.push(s); }); });
@@ -6395,7 +6417,7 @@ const mergeRecordsPreferRich=(a,b)=>{
   out.theaters=_uniqArr(a.theaters,a.theater,b.theaters,b.theater);
   out.troupes=_uniqArr(a.troupes,b.troupes);
   out.actors=_uniqArr(a.actors,b.actors);
-  out.images=_uniqArr(a.images,b.images);
+  out.images=_uniqArr(a.images,b.images).filter(isGoodImageUrl);
   const sc={...(a.actorScores||{})};
   for(const k in (b.actorScores||{})){
     const va=sc[k], vb=b.actorScores[k];
@@ -6405,7 +6427,8 @@ const mergeRecordsPreferRich=(a,b)=>{
   out.actorScores=sc;
   out.name=_richPick(a,b,'name','name',ra,rb);
   out.date=_richPick(a,b,'date','date',ra,rb);
-  out.image=_richPick(a,b,'image','image',ra,rb);
+  const imgPick=_richPick(a,b,'image','image',ra,rb);
+  out.image=isGoodImageUrl(imgPick)?imgPick:(isGoodImageUrl(a.image)?a.image:(isGoodImageUrl(b.image)?b.image:''));
   out.brief=_richPick(a,b,'brief','brief',ra,rb);
   out.note=_richPick(a,b,'note','note',ra,rb);
   out.extrasNote=_richPick(a,b,'extrasNote','extrasNote',ra,rb);
@@ -10203,7 +10226,7 @@ const app = createApp({
           this.applyStoredData(JSON.parse(raw));
           this._localSavedAt=Number((JSON.parse(raw)||{}).savedAt)||0;
         }
-        this.loadImageCache();
+        this.ensureImagesReady();
       }catch(e){ console.error('数据读取失败',e); }
     },
     /** 把本地缓存中的文本稿套用到状态（图片由 IndexedDB 的 Blob 异步补回） */
@@ -10333,12 +10356,14 @@ const app = createApp({
           return (typeof v==='string') ? v : '';
         };
         const map = new Map(), imgMap = new Map(), avaMap = new Map();
-        for(const r of (store.records||[]).concat(store.trash||[])){
-          if(!r || !r.id) continue;
+        // 并行解码 Blob，缩短启动后「内存无图」的竞态窗口
+        await Promise.all((store.records||[]).concat(store.trash||[]).map(async r=>{
+          if(!r || !r.id) return;
           if(r.image) map.set(r.id, await toUrl(r.image));
-          if(Array.isArray(r.images) && r.images.length) imgMap.set(r.id, await Promise.all(r.images.map(toUrl)));
-        }
-        for(const k in (store.actorAvatars||{})){ avaMap.set(k, await toUrl(store.actorAvatars[k])); }
+          if(Array.isArray(r.images) && r.images.length) imgMap.set(r.id, (await Promise.all(r.images.map(toUrl))).filter(Boolean));
+        }));
+        await Promise.all(Object.keys(store.actorAvatars||{}).map(async k=>{ avaMap.set(k, await toUrl(store.actorAvatars[k])); }));
+        this._idbImgCache = { map, imgMap, avaMap }; // 回填期间供 CSV/JSON 导出兜底，防止写出空图
         const fresh = savedAt >= (this._localSavedAt||0);
         const apply = arr => arr.forEach(r=>{
           if(!r || !r.id) return;
@@ -10347,11 +10372,31 @@ const app = createApp({
         });
         apply(this.records); apply(this.trash);
         avaMap.forEach((v,k)=>{ if(!this.actorAvatars[k] && v) this.actorAvatars[k]=v; });
+        this._idbImgCache = null; // 回填完成：后续编辑删除图片时不再从旧缓存补回
         if(fresh){
           // 图片补齐后刷新历史基线，避免把「补图」误记成一次可撤销修改
           this._histPrev = this.histState();
         }
-      }catch(e){}
+      }catch(e){ this._idbImgCache = null; }
+    },
+    /** CSV 写回 / 导出前等待 IndexedDB 图片回填完成，避免票根剧照被空图覆盖 */
+    ensureImagesReady(){
+      if(this._imagesBootstrapped) return Promise.resolve();
+      if(!this._imagesPromise){
+        this._imagesPromise=Promise.resolve(this.loadImageCache()).then(
+          ()=>{ this._imagesBootstrapped=true; this._imagesPromise=null; },
+          ()=>{ this._imagesPromise=null; }
+        );
+      }
+      return this._imagesPromise;
+    },
+    /** 回填进行中时的同步兜底：用 IndexedDB 已解码图片补齐空图记录 */
+    _withCachedImages(r){
+      if(!r || !this._idbImgCache) return r;
+      const c=this._idbImgCache, o={...r};
+      if(!o.image) o.image=c.map.get(o.id)||'';
+      if(!o.images || !o.images.length) o.images=c.imgMap.get(o.id)||[];
+      return o;
     },
     /* ---------- 撤销 / 重做（整表快照，防抖合并连续修改） ---------- */
     histState(){ try{ return JSON.stringify({ records:this.records, trash:this.trash }); }catch(e){ return ''; } },
@@ -10422,7 +10467,7 @@ const app = createApp({
       this.applyStoredData(d);
       this._lastSavedAt = at; this._localSavedAt = at;
       this._histPrev = this.histState();
-      this.loadImageCache();
+      this._imagesBootstrapped = false; this.ensureImagesReady();
       this.toast('已同步另一标签页的修改');
     },
     /* ---------- 快捷键 ---------- */
@@ -10637,6 +10682,7 @@ const app = createApp({
       if(!dir && force) dir=await this.chooseAutoBkDir();
       if(!dir) return;
       this.autoBkBusy=true;
+      await this.ensureImagesReady();
       try{
         const name=`看戏去_备份_${dayjs().format('YYYYMMDD')}.json`;
         const fh=await dir.getFileHandle(name,{create:true});
@@ -11127,6 +11173,7 @@ const app = createApp({
       if(!this._csvHandle){ this.csvSyncState='error'; this.csvSyncMsg='请先选择本地 CSV 文件'; return false; }
       this.csvSyncState='syncing'; this.csvSyncMsg='同步中…';
       this._csvWriting=true;
+      await this.ensureImagesReady(); // 先补齐 IndexedDB 中的票根/剧照，避免空图覆盖 CSV
       try{
         // 手动点「立即同步」时可借用户手势重新申请权限
         try{
@@ -11152,7 +11199,10 @@ const app = createApp({
       }catch(e){
         this.csvSyncState='error'; this.csvSyncMsg='同步失败：'+(e&&e.message||e);
         console.error('CSV 同步失败',e); return false;
-      }finally{ this._csvWriting=false; this._csvDirty=false; }
+      }finally{
+        this._csvWriting=false;
+        if(this._csvDirty){ this._csvDirty=false; clearTimeout(this._csvWriteTimer); this._csvWriteTimer=setTimeout(()=>this.ensureImagesReady().then(()=>this.csvWriteBack()),400); }
+      }
     },
     /** 同步间隔（毫秒）：默认 5 分钟，避免频繁写盘与网盘冲突 */
     csvSyncIntervalMs(){ return Math.max(1,this.num(this.csvSyncIntervalMin)||5)*60*1000; },
@@ -11161,11 +11211,12 @@ const app = createApp({
       if(!this.csvSyncEnabled||!this._csvHandle) return;
       if(this._csvWriting){ this._csvDirty=true; return; } // 写盘中又有改动：写完自动补写一次
       clearTimeout(this._csvWriteTimer);
-      this._csvWriteTimer=setTimeout(()=>this.csvWriteBack(),400);
+      this._csvWriteTimer=setTimeout(()=>this.ensureImagesReady().then(()=>this.csvWriteBack()),400);
     },
     async csvWriteBack(){
       if(!this._csvHandle||this._csvWriting) return;
       this._csvWriting=true; this._csvDirty=false; this.csvSyncState='syncing';
+      await this.ensureImagesReady(); // 写回前先补齐图片 Blob，避免票根剧照丢失
       try{
         // v26.12.18：以浏览器当前数据为唯一权威直接写回，不再读取文件旧行合并回本地。
         // 旧逻辑会把文件里尚未刷新的已删记录当成「文件独有行」重新 push 回 records，导致删除后立即复现。
@@ -11324,11 +11375,14 @@ const app = createApp({
       const covered=new Set(this.records.flatMap(r=>(r.actors||[]).map(a=>this.normalizeActor(a))));
       const extraAvatars={};
       Object.entries(this.actorAvatars||{}).forEach(([k,v])=>{ if(!covered.has(k)) extraAvatars[k]=v; });
+      if(this._idbImgCache){
+        this._idbImgCache.avaMap.forEach((v,k)=>{ if(v && !covered.has(k) && !extraAvatars[k]) extraAvatars[k]=v; });
+      }
       return JSON.stringify({
         aliases:this.aliases||{}, actorAvatars:extraAvatars,
         actorProfiles:this.actorProfiles||{},
         lyrics:this.lyrics||[], lyricInterval:this.lyricInterval||8,
-        cardPrefs:this.cardPrefsData(), trash:this.trash||[],
+        cardPrefs:this.cardPrefsData(), trash:(this.trash||[]).map(r=>this._withCachedImages(r)),
         reports:this.readReportStore()
       });
     },
@@ -11356,7 +11410,7 @@ const app = createApp({
     csvText(list){
       const head=this.csvHead();
       const rows=(list||this.records).map((r,i)=>{
-        const cells=this.csvRowOf(r);
+        const cells=this.csvRowOf(this._withCachedImages(r));
         cells.push(i===0?this.csvExtrasText():''); // 扩展列只在首行承载一次全局数据
         return cells.map(this.csvEsc).join(',');
       });
@@ -12159,7 +12213,8 @@ const app = createApp({
       try{ p.checksum = hashText(JSON.stringify(p.records)); }catch(e){ p.checksum = ''; }
       return p;
     },
-    exportJSON(scope){
+    async exportJSON(scope){
+      await this.ensureImagesReady();
       const p=this.backupPayload();
       if(scope==='filtered'){
         p.records=this.sortedRecords.map(r=>({...r})); p.trash=[]; p.filteredExport=true;
@@ -12169,8 +12224,8 @@ const app = createApp({
       if(scope!=='filtered') this.markBackup();
       this.toast('已导出 '+(scope==='filtered'?'当前筛选结果 JSON（'+p.records.length+' 场）':'JSON'));
     },
-    exportFilteredCSV(){ this.exportCSV('filtered'); },
-    exportFilteredJSON(){ this.exportJSON('filtered'); },
+    exportFilteredCSV(){ return this.exportCSV('filtered'); },
+    exportFilteredJSON(){ return this.exportJSON('filtered'); },
     /** 仅打印当前筛选结果清单 */
     printFilteredList(){
       const list=this.sortedRecords;
@@ -12259,7 +12314,8 @@ const app = createApp({
       });
       return out;
     },
-    exportCSV(scope){
+    async exportCSV(scope){
+      await this.ensureImagesReady();
       const list=(scope==='filtered')?this.sortedRecords:this.records;
       this.download(`看戏去${scope==='filtered'?'_筛选结果':''}_${dayjs().format('YYYYMMDD')}.csv`,this.csvText(list),'text/csv');
       if(scope!=='filtered') this.markBackup();
@@ -12306,9 +12362,12 @@ const app = createApp({
       if(o.actorScoreText) Object.assign(scores, this.parseActorScores(o.actorScoreText));
       scores=Object.fromEntries(Object.entries(scores).map(([k,v])=>[this.normalizeActor(k),this.normScore(v)]).filter(([,v])=>v!==0));
       // 票根剧照组（CSV 为 JSON 字符串，JSON 备份为数组）
+      // 被表格软件截断的 dataURL 缺尾部标志，直接丢弃，避免覆盖本地有效的票根/剧照
       let images=[];
-      if(Array.isArray(o.images)) images=o.images.filter(Boolean);
-      else if(o.images){ try{ const p=JSON.parse(o.images); if(Array.isArray(p)) images=p.filter(Boolean); }catch(e){} }
+      if(Array.isArray(o.images)) images=o.images.filter(isGoodImageUrl);
+      else if(o.images){ try{ const p=JSON.parse(o.images); if(Array.isArray(p)) images=p.filter(isGoodImageUrl); }catch(e){} }
+      let image=typeof o.image==='string'?o.image:'';
+      if(image.startsWith('data:') && !isGoodImageUrl(image)) image='';
       let status=o.status;
       if(status==='\u60f3\u770b') status='未观看'; // 旧 CSV 兼容
       // 导入时同时接纳新版多标签列/数组与旧版单值曲种列，保留自定义剧种
@@ -12324,7 +12383,7 @@ const app = createApp({
         extras:{transport:0,lodging:0,food:0,merch:0,other},
         extrasNote:o.extrasNote||'', rating:this.normRating(rating),
         status:['未观看','已看','取消'].includes(status)?status:'未观看',
-        brief:o.brief||'', note:o.note||'', image:o.image||'', images
+        brief:o.brief||'', note:o.note||'', image, images
       };
     },
     onCSVImport(e){
@@ -12610,7 +12669,8 @@ const app = createApp({
       // 关闭编辑后若其他标签页有更新，自动载入（对应 onExternalStore 的延迟提示）
       if(this._extPending && this.modal!=='form'){
         const d=this._extPending; this._extPending=null;
-        this.applyStoredData(d); this._lastSavedAt=Number(d.savedAt)||0; this._histPrev=this.histState(); this.loadImageCache();
+        this.applyStoredData(d); this._lastSavedAt=Number(d.savedAt)||0; this._histPrev=this.histState();
+        this._imagesBootstrapped=false; this.ensureImagesReady();
         this.toast('已载入另一标签页的最新数据');
       }
     },
@@ -13080,7 +13140,7 @@ const app = createApp({
     window.addEventListener('pagehide',this._onPageHide);
     document.addEventListener('visibilitychange',this._onPageHide);
     // 启动后延迟执行历史图片压缩迁移：等 IndexedDB 图片缓存补回完成，避免迁移时缺图
-    setTimeout(()=>{ this.loadImageCache().then(()=>{ this.refreshStorageStats(); this.migrateCompressImages(); }); },1800);
+    setTimeout(()=>{ this.ensureImagesReady().then(()=>{ this.refreshStorageStats(); this.migrateCompressImages(); }); },1800);
     // 启动后延迟扫描回收站超期记录（避开图片迁移提示窗口）
     setTimeout(()=>this.checkExpiredTrash(),2600);
   },
