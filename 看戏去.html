@@ -9,7 +9,7 @@
 <script data-page-node-id="8fQtfNeg3GGkdziHacpx23" data-pnid-children="uFqzGalrCrtd9aDMNT18zp">
 /* 构建版本自检：版本变化时以新参数重载一次，绕开浏览器对旧 HTML 的缓存 */
 (function(){
-  var V='v26.12.27';
+  var V='v26.12.28';
   try{
     var u=new URL(location.href);
     if(!u.searchParams.has('__v')){
@@ -2156,6 +2156,23 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
 .kanxiqu-notice .kn-btn:hover,.kanxiqu-notice .kn-close:hover{background:rgba(255,255,255,.34)}
 .stat-export-btns{margin-left:0;display:flex;gap:.4rem;flex-wrap:wrap}
 .stat-export-btns .btn-ghost,.stat-export-btns .btn-accent{padding:.24rem .65rem;font-size:.74rem;border-radius:999px}
+.print-list-sheet{display:none}
+@media print{
+  body.printing-list #app > *:not(.print-list-sheet){display:none!important}
+  body.printing-list .print-list-sheet{display:block!important;position:static!important;width:100%!important;height:auto!important;overflow:visible!important}
+  body.printing-list::before{content:'看戏去 · 观演清单（当前筛选结果）';display:block;font-size:16px;font-weight:700;margin:0 0 10px;padding-bottom:6px;border-bottom:2px solid #C91F37;color:#111}
+  .print-list-sheet table{width:100%;border-collapse:collapse;font-size:11px}
+  .print-list-sheet th,.print-list-sheet td{text-align:left;padding:5px 6px;border-bottom:1px solid #ddd;vertical-align:top}
+  .print-list-sheet th{background:#f5f0e8}
+}
+/* ===== v26.12.28：移动端列表行左滑 / 长按快捷操作 ===== */
+@media (max-width:767px){
+  .show-row{position:relative;overflow:hidden}
+  .show-row.swipe-open>div:first-of-type{transform:translateX(-138px);transition:transform .22s var(--ease)}
+  .row-swipe-actions{position:absolute;right:0;top:0;bottom:0;width:138px;display:flex;align-items:stretch;z-index:2;background:var(--accent-soft)}
+  .row-swipe-actions button{flex:1;min-width:0;color:var(--accent);font-size:.72rem;padding:0 .15rem;cursor:pointer;white-space:nowrap}
+  .row-swipe-actions button:last-child{color:#B91C1C}
+}
 </style>
 </head>
 <body data-page-node-id="nw59FJb06J74bftm6A3TAT" class="min-h-screen">
@@ -2361,6 +2378,12 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
     <div data-page-node-id="diIYCQV6QDhQtLRf7NsXvO" class="mt-3 flex gap-2">
       <button data-page-node-id="X7gtUGNUJ16VgEEdWMlz7T" @click="resetFilters" class="btn-ghost rounded-lg px-3 py-1.5 text-sm"><!--pnid:AF0kLVOcAp4XeZii0vmSVf-->清空筛选</button>
       <button @click="saveCurrentFilter" class="btn-ghost rounded-lg px-3 py-1.5 text-sm" title="把当前筛选条件存为方案，下次一键应用">保存当前条件</button>
+      <span class="ml-auto flex items-center gap-1.5 text-xs">
+        <span class="muted">仅导出筛选结果（{{ sortedRecords.length }} 场）</span>
+        <button @click="exportFilteredCSV" class="btn-ghost rounded-lg px-2.5 py-1">CSV</button>
+        <button @click="exportFilteredJSON" class="btn-ghost rounded-lg px-2.5 py-1">JSON</button>
+        <button @click="printFilteredList" class="btn-ghost rounded-lg px-2.5 py-1">打印</button>
+      </span>
     </div>
   </div>
   </Transition>
@@ -2396,7 +2419,12 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
   <div data-page-node-id="HSOC8XsCZOVyd03cXdFwFH" class="split-left">
   <!--pnid:nytHxeoIwc5WtXzW9IAgPb--><!-- v26.12.2：表头排序栏（日期 / 曲种 / 演员 / 来凿了指数）已移除，排序功能保留在上方工具栏下拉框 -->
   <transition-group data-page-node-id="Ycnm0PsAWttOjZN4AQIosC" class="show-list card" name="item" tag="div">
-    <div data-page-node-id="lxM9ZdrNFsyzbZv8l1QMZZ" :class="{watched:isDimmed(r)&&!isCanceled(r), canceled:isCanceled(r), 'is-hol':isHolRow(r), selected:selectMode&&selectedIds.includes(r.id)}" :key="r.id" @click="selectMode ? toggleSelect(r.id) : openDetail(r.id)" class="card show-row p-3.5 cursor-pointer" data-record-open v-for="(r,ri) in visibleRecords" :style="{'--li':Math.min(ri,10)}">
+    <div data-page-node-id="lxM9ZdrNFsyzbZv8l1QMZZ" :class="{watched:isDimmed(r)&&!isCanceled(r), canceled:isCanceled(r), 'is-hol':isHolRow(r), selected:selectMode&&selectedIds.includes(r.id), 'swipe-open':swipeRowId===r.id}" :key="r.id" @click="selectMode ? toggleSelect(r.id) : openDetail(r.id)" @touchstart.passive="onRowTouchStart($event,r.id)" @touchmove.passive="onRowTouchMove($event,r.id)" @touchend="onRowTouchEnd($event,r.id)" class="card show-row p-3.5 cursor-pointer" data-record-open v-for="(r,ri) in visibleRecords" :style="{'--li':Math.min(ri,10)}">
+      <div class="row-swipe-actions" v-if="swipeRowId===r.id && !selectMode" @click.stop>
+        <button type="button" @click="swipeAction(r.id,'watched')">标记已看</button>
+        <button type="button" @click="swipeAction(r.id,'edit')">编辑</button>
+        <button type="button" @click="swipeAction(r.id,'delete')">删除</button>
+      </div>
       <div data-page-node-id="WOtsoyWM8iwwbBp2zwcxLp" class="flex items-start gap-3">
         <span data-page-node-id="p4otbHF3PTeRUnJ6MVd20i" :class="{on:selectedIds.includes(r.id)}" @click.stop="toggleSelect(r.id)" class="select-box mt-1" v-if="selectMode"><!--pnid:g5OobbxSCPcBuolmKMBAKn-->{{ selectedIds.includes(r.id)?'✓':'' }}</span>
         <div data-page-node-id="Ks21oOysVn9Syu4s4yqmc5" class="min-w-0 flex-1">
@@ -3037,6 +3065,13 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
       <div data-page-node-id="O1A02r2rSuRUBRNo982n6R">
         <label data-page-node-id="yFqUEZjMO7YDVbtP6Uxhya" class="lab"><!--pnid:baWfq6uhIJTDUWArCspJ1j-->日期时间 <b data-page-node-id="1J0RGEcW0JKF19yD3QefWW" class="accent"><!--pnid:nr1MAcmpJV3kTahZz5SG9U-->*</b></label>
         <input data-page-node-id="qwyGQGYRxJmyklkib0iweW" class="input text-sm" type="datetime-local" v-model="form.date">
+        <div class="flex flex-wrap items-center gap-1.5 mt-1.5 text-xs">
+          <button type="button" @click="setFormDateQuick('today')" class="btn-ghost rounded-lg px-2 py-0.5">今天</button>
+          <button type="button" @click="setFormDateQuick('yesterday')" class="btn-ghost rounded-lg px-2 py-0.5">昨天</button>
+          <span class="muted ml-1">常用开演</span>
+          <button type="button" @click="setFormTimeQuick(t)" class="btn-ghost rounded-lg px-2 py-0.5" v-for="t in ['19:30','19:00','14:00','13:30']" :key="'ft'+t">{{ t }}</button>
+          <button type="button" @click="applyTheaterLastTime" class="btn-ghost rounded-lg px-2 py-0.5" title="按当前剧场匹配最近一次开演时间">沿用剧场上次时间</button>
+        </div>
         <p data-page-node-id="Gs6dbqE037zeLSXzAkmAKu" class="text-xs mt-1" v-if="errors.date" style="color:var(--accent)"><!--pnid:iTvzfuIA46WtgF3wJuHZXy-->{{ errors.date }}</p>
       </div>
       <!--pnid:2FXPusuG40kpcJzynznUf4--><!-- 城市 Tag -->
@@ -3134,6 +3169,7 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
       </div>
       <div data-page-node-id="WiCF5YdiKZJ03ogxOJlsSA" class="sm:col-span-2">
         <label data-page-node-id="2XwNwwevTHkEFM2TX1yv0y" class="lab"><!--pnid:S0Z8uywVNC62lHnyrlwvql-->海报 / 票根 / 剧照（第一张为海报，显示在卡片与日历中；支持拖拽上传、选择文件夹，可拖动排序）</label>
+        <p class="text-xs muted mb-1.5" v-if="uploadHint">{{ uploadHint }}</p>
         <div data-page-node-id="ikh1kQB2BhrwwUzpX4npQ2" :class="{over:imgDragOver}" @dragenter="onFormImagesDragOver($event)" @dragleave="onFormImagesDragLeave($event)" @dragover="onFormImagesDragOver($event)" @drop="onFormImagesDrop($event)" class="img-drop">
           <div data-page-node-id="qQw8gqRljIp3wOXSg7zKbX" class="flex flex-wrap gap-2">
             <div data-page-node-id="cGQdLvxWqg3Y2D07miLDB3" :class="{ 'drag-src':dragImgIdx===i, 'drag-over':dragOverImgIdx===i&&dragImgIdx!==i }" :key="'fim'+i" :title="i===0?'海报（拖动可调整顺序）':'拖动排序'" @dragend="dragImgIdx=-1;dragOverImgIdx=-1" @dragover.prevent="onImgDragOver(i,$event)" @dragstart="onImgDragStart(i,$event)" @drop="onImgDrop(i,$event)" class="img-thumb" draggable="true" v-for="(im,i) in formImages">
@@ -3348,6 +3384,42 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
 </div>
 </Transition>
 
+<!-- ==================== 快照预览与差异对比 ==================== -->
+<Transition name="modal">
+<div v-if="modal==='snapPreview'" @click.self="closeModal" class="fixed inset-0 z-50 flex items-center justify-center p-4">
+  <div @click="closeModal" class="absolute inset-0" style="background:rgba(0,0,0,.45)"></div>
+  <div class="modal-box card relative w-full sm:max-w-lg max-h-[88vh] overflow-y-auto p-5" role="dialog" aria-label="快照预览与差异对比">
+    <div class="flex items-center justify-between gap-3 mb-3">
+      <h2 class="serif text-lg">快照预览与差异对比</h2>
+      <button @click="closeModal" class="p-1.5 btn-ghost rounded-lg" aria-label="关闭">✕</button>
+    </div>
+    <template v-if="snapDiff">
+      <p class="text-xs muted mb-3">{{ snapDiff.time }} · {{ snapDiff.count }} 条记录<template v-if="snapDiff.range"> · {{ snapDiff.range }}</template></p>
+      <div class="grid grid-cols-3 gap-2 text-center text-sm mb-3">
+        <div class="card p-2"><div class="accent text-lg">{{ snapDiff.added }}</div><div class="text-xs muted">当前新增</div></div>
+        <div class="card p-2"><div class="accent text-lg">{{ snapDiff.removed }}</div><div class="text-xs muted">当前缺失</div></div>
+        <div class="card p-2"><div class="accent text-lg">{{ snapDiff.changed }}</div><div class="text-xs muted">内容改动</div></div>
+      </div>
+      <div class="text-xs muted mb-1.5">快照内演出（前 12 条）</div>
+      <div class="flex flex-wrap gap-1.5 mb-4">
+        <span class="chip !cursor-default" v-for="n in snapDiff.names.slice(0,12)" :key="'sn'+n">{{ n }}</span>
+      </div>
+      <div class="flex flex-wrap gap-2 justify-end">
+        <button @click="closeModal" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">取消</button>
+        <button @click="closeModal();restoreSnapshotAsk(snapDiff.idx)" class="rounded-lg px-3 py-1.5 text-sm text-white" style="background:var(--accent)">恢复此快照</button>
+      </div>
+    </template>
+    <p class="text-xs muted" v-else>暂无快照数据</p>
+  </div>
+</div>
+</Transition>
+
+<!-- v26.12.28：仅打印当前筛选结果的简洁清单 -->
+<div class="print-list-sheet" v-if="printListMode">
+  <table><thead><tr><th>日期</th><th>演出名称</th><th>曲种</th><th>城市 / 剧场</th><th>演员</th><th>评分</th><th>状态</th><th>简评</th></tr></thead>
+  <tbody><tr v-for="r in sortedRecords" :key="'pl'+r.id"><td>{{ fmtShortDate(r.date) }} {{ fmtTime(r.date) }}</td><td>{{ r.name }}</td><td>{{ genresOf(r).join('、') }}</td><td>{{ tagsOf(r,'cities').join('、') }} {{ tagsOf(r,'theaters').join('、') }}</td><td>{{ (r.actors||[]).join('、') }}</td><td>{{ r.rating||'' }}</td><td>{{ statusLabel(r) }}</td><td>{{ briefOf(r) }}</td></tr></tbody></table>
+</div>
+
 <!--pnid:vnEidsU2d8ithX1WKsqD4o--><!-- ==================== 回收站：误删可还原，需手动清空 ==================== -->
 <Transition data-page-node-id="Oj1z8xGE4yBz3OvHKPCsfR" name="modal">
 <div data-page-node-id="cFt9MD6DSCP7voOa1LLDdd" @click.self="closeModal" class="fixed inset-0 z-50 flex items-center justify-center p-4" v-if="modal==='trash'">
@@ -3364,6 +3436,13 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
         <option data-page-node-id="m2u1jJuIwURcz8yi5iU1G4" :value="7"><!--pnid:buZTgmjl4U4GIL8v1ppZpe-->7 天</option><option data-page-node-id="HcCjaeXEPyggNh9j903v9J" :value="30"><!--pnid:zS5cdcHyyadiTcHgderUPl-->30 天</option><option data-page-node-id="1aDCf9LC7Sj8mBBYyj9STV" :value="90"><!--pnid:ho4WnJqNmTzEQPaJ3rtfur-->90 天</option><option data-page-node-id="keshQQrWP55Vyhf6nNpsYn" :value="0"><!--pnid:2syiCDXJH9GDKubHG7Ba7r-->永不自动清理</option>
       </select>
     </div>
+    <div class="flex flex-wrap items-center gap-2 mb-3 text-xs">
+      <input v-model="trashQuery" class="input text-sm !w-auto flex-1 min-w-[150px]" placeholder="搜索演出名 / 剧场 / 演员 / 日期">
+      <button @click="selectAllTrash" class="btn-ghost rounded-lg px-2.5 py-1">全选</button>
+      <button @click="trashSelected=[]" class="btn-ghost rounded-lg px-2.5 py-1">取消</button>
+      <button @click="restoreSelectedTrash" :disabled="!trashSelected.length" class="btn-ghost rounded-lg px-2.5 py-1">批量还原</button>
+      <button @click="purgeSelectedTrash" :disabled="!trashSelected.length" class="btn-ghost rounded-lg px-2.5 py-1" style="color:var(--accent)">批量彻底删除</button>
+    </div>
     <div data-page-node-id="HLZ2xjelqBEVNJ3rVj9Z22" class="flex flex-wrap items-center gap-2 mb-3">
       <button data-page-node-id="bDcqOgmGm6QoT3aYz7o9zN" :disabled="!trash.length" :style="trash.length?'':'opacity:.45;cursor:not-allowed'" @click="clearTrash" class="btn-ghost rounded-lg px-3 py-1.5 text-sm flex items-center gap-1.5">
         <svg data-page-node-id="GfFpXjkR6LSEw038FF2CAr" class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path data-page-node-id="EumgXIwpJTKRdNX0o1Zq0R" d="M14.74 9l-.35 9m-4.79 0L9.26 9m9.97-3.21c.34.05.68.11 1.02.17m-1.02-.17L18.16 19.67a2.25 2.25 0 01-2.24 2.08H8.08a2.25 2.25 0 01-2.24-2.08L4.77 5.79m14.46 0a48.1 48.1 0 00-3.48-.4m-12 .56c.34-.06.68-.11 1.02-.17m0 0a48.1 48.1 0 013.48-.4m7.5 0v-.92c0-1.18-.91-2.16-2.09-2.2a52 52 0 00-3.32 0c-1.18.04-2.09 1.03-2.09 2.2v.92m7.5 0a48.67 48.67 0 00-7.5 0" stroke-linecap="round" stroke-linejoin="round"/></svg><!--pnid:L3PymRAuRDzPJY3WM5PjV4-->
@@ -3371,7 +3450,8 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
       </button>
       <span data-page-node-id="efWVcZycbNIBh9lQjHxawo" class="text-xs muted self-center"><!--pnid:KLPuUn1SjQehTd5EJ09kSi-->彻底删除后不可恢复，请谨慎操作</span>
     </div>
-    <div data-page-node-id="13XTHQ06jrEWs9I1Rs1nWj" :key="r.id" class="flex items-center gap-3 py-2.5 border-b" v-for="r in trash" style="border-color:var(--border)">
+    <div data-page-node-id="13XTHQ06jrEWs9I1Rs1nWj" :key="r.id" class="flex items-center gap-3 py-2.5 border-b" v-for="r in filteredTrash" style="border-color:var(--border)">
+      <input type="checkbox" :value="r.id" v-model="trashSelected" :aria-label="'选择 '+r.name" class="shrink-0">
       <span data-page-node-id="MDtMmJ0NWhI5xgFlmS3BCy" :key="'tg'+g" :style="tagChipStyle('genres',g)" class="chip !cursor-default !text-[.68rem]" v-for="g in genresOf(r)"><!--pnid:LiCALePQkMbezDPowrkue6-->{{ g }}</span>
       <div data-page-node-id="5ePvAxQoL1pXpYDFRbV0iF" class="min-w-0 flex-1">
         <div data-page-node-id="gYhfY2Uz06tj6fOFZ535Or" class="font-medium truncate text-sm"><!--pnid:nYcyBYS6CFUIQXuHGETr9d-->{{ r.name }}</div>
@@ -3380,7 +3460,7 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
       <button data-page-node-id="RHnfDpUySEAOQCYm93SutM" @click="restoreFromTrash(r)" class="btn-ghost rounded-lg px-2.5 py-1 text-xs shrink-0"><!--pnid:C5flwGT2YHoZuhfUDuXt60-->还原</button>
       <button data-page-node-id="VgE32VWGDHERBBp3NIIRuz" @click="purgeFromTrash(r)" class="rounded-lg px-2.5 py-1 text-xs shrink-0" style="color:var(--accent); border:1px solid var(--border)"><!--pnid:UDk4DScdnt9IHMoIFAo2kj-->彻底删除</button>
     </div>
-    <div data-page-node-id="mvPz1Uaz50gKdUQJXwufdw" class="muted text-sm py-10 text-center" v-if="!trash.length"><!--pnid:peSQutXRPpdTE30fcKzE52-->回收站是空的</div>
+    <div data-page-node-id="mvPz1Uaz50gKdUQJXwufdw" class="muted text-sm py-10 text-center" v-if="!filteredTrash.length"><!--pnid:peSQutXRPpdTE30fcKzE52-->{{ trash.length ? '没有匹配的回收站记录' : '回收站是空的' }}</div>
   </div>
 </div>
 </Transition>
@@ -3491,6 +3571,7 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
       <button :class="{on:dcTab==='io'}" @click="openDcTab('io')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 3v12m0 0-4-4m4 4 4-4M4 17v3h16v-3" stroke-linecap="round" stroke-linejoin="round"/></svg><span>导出与备份</span></button>
       <button :class="{on:dcTab==='ai'}" @click="openDcTab('ai')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 3l1.6 4.4L18 9l-4.4 1.6L12 15l-1.6-4.4L6 9l4.4-1.6L12 3zM18 15l.8 2.2L21 18l-2.2.8L18 21l-.8-2.2L15 18l2.2-.8L18 15z" stroke-linecap="round" stroke-linejoin="round"/></svg><span>AI 一键导入</span></button>
       <div class="set-side-hd" style="padding-top:1rem">安全</div>
+      <button :class="{on:dcTab==='checkup'}" @click="openDcTab('checkup')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 3v3m0 12v3M3 12h3m12 0h3M5.6 5.6l2.1 2.1m8.6 8.6 2.1 2.1m0-12.8-2.1 2.1M7.7 16.3l-2.1 2.1" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="12" r="3.5"/></svg><span>数据体检</span></button>
       <button :class="{on:dcTab==='snapshot'}" @click="openDcTab('snapshot')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M4 7h4l2-2h4l2 2h4v12H4V7z" stroke-linecap="round" stroke-linejoin="round"/><circle cx="12" cy="13" r="3"/></svg><span>快照恢复</span></button>
       <button :class="{on:dcTab==='trash'}" @click="openDcTab('trash')" class="set-item"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M4 7h16M9 7V4h6v3m-8 0 1 13h8l1-13" stroke-linecap="round" stroke-linejoin="round"/></svg><span>回收站设置</span></button>
       <button :class="{on:dcTab==='danger'}" @click="openDcTab('danger')" class="set-item" style="color:#B91C1C"><svg fill="none" stroke="currentColor" stroke-width="1.6" viewBox="0 0 24 24"><path d="M12 3 2 20h20L12 3zM12 9v5m0 3h.01" stroke-linecap="round" stroke-linejoin="round"/></svg><span>危险操作</span></button>
@@ -3555,6 +3636,25 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
             <button @click="copyTextBackup" class="btn-ghost rounded-lg px-3 py-1.5 text-sm" v-if="!isXhs">复制所有文字信息</button>
             <button @click="exportAllStills" class="btn-ghost rounded-lg px-3 py-1.5 text-sm" v-if="!isXhs">导出所有剧照</button>
           </div>
+          <div class="flex flex-wrap items-center gap-2 mt-2.5 text-xs">
+            <span class="muted">仅当前筛选结果（{{ sortedRecords.length }} 场）：</span>
+            <button @click="exportFilteredJSON" class="btn-ghost rounded-lg px-2.5 py-1">导出筛选 JSON</button>
+            <button @click="exportFilteredCSV" class="btn-ghost rounded-lg px-2.5 py-1">导出筛选 CSV</button>
+            <button @click="printFilteredList" class="btn-ghost rounded-lg px-2.5 py-1">打印筛选清单</button>
+          </div>
+        </div>
+        <div class="set-card" v-if="!isXhs">
+          <h4>自动本地 JSON 备份</h4>
+          <p class="text-xs muted leading-relaxed mb-2">选定本地文件夹后，每天首次编辑数据自动写入一份完整 JSON 备份，保留最近 {{ autoBk.keep }} 份；不影响手动导出与 CSV 同步。</p>
+          <div class="flex flex-wrap items-center gap-2">
+            <button @click="toggleAutoBackup" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">{{ autoBk.enabled?'关闭自动备份':'开启自动备份' }}</button>
+            <button @click="chooseAutoBkDir" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">选择备份文件夹</button>
+            <button @click="runAutoBackup(true)" class="btn-ghost rounded-lg px-3 py-1.5 text-sm">立即备份</button>
+            <select v-model.number="autoBk.keep" @change="saveAutoBkCfg" class="input !w-auto text-xs" aria-label="自动备份保留份数">
+              <option :value="3">保留 3 份</option><option :value="7">保留 7 份</option><option :value="15">保留 15 份</option>
+            </select>
+          </div>
+          <div class="text-xs muted mt-1.5">{{ autoBk.dirName ? ('文件夹：'+autoBk.dirName) : '尚未选择文件夹' }} · {{ autoBk.lastAt ? ('上次备份：'+fmtDateTime(autoBk.lastAt)) : '尚未自动备份' }}</div>
         </div>
         <div class="set-card">
           <h4>导入</h4>
@@ -3675,6 +3775,29 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
           <pre class="input text-xs whitespace-pre-wrap break-all max-h-40 overflow-auto" style="font-family:ui-monospace,monospace">{{ aiResult }}</pre>
         </div>
       </template>
+      <!-- 数据体检中心 -->
+      <template v-else-if="dcTab==='checkup'">
+        <h3 class="serif">数据体检中心</h3>
+        <p class="set-sub">全库扫描疑似重复、缺失日期 / 曲种、评分越界、演员未建档与超大图片，可逐条查看或一键修正。</p>
+        <div class="set-card">
+          <div class="flex flex-wrap items-center gap-2 mb-3 text-xs">
+            <button class="btn-ghost rounded-lg px-2.5 py-1" :class="{selected:healthType===''}" @click="healthType=''">全部 {{ healthIssues.length }}</button>
+            <button class="btn-ghost rounded-lg px-2.5 py-1" :class="{selected:healthType===t.k}" @click="healthType=t.k" v-for="t in healthTypes" :key="'ht'+t.k">{{ t.t }} {{ healthCount(t.k) }}</button>
+          </div>
+          <div class="space-y-1.5" v-if="shownHealthIssues.length">
+            <div :key="h.key" class="flex items-center gap-2 py-2 px-2 rounded-lg text-xs" v-for="h in shownHealthIssues" style="background:var(--surface)">
+              <span class="chip !cursor-default" style="color:var(--accent)">{{ h.label }}</span>
+              <span class="min-w-0 flex-1 truncate" :title="h.detail">{{ h.detail }}</span>
+              <button class="btn-ghost rounded-lg px-2 py-0.5 shrink-0" v-if="h.fix" @click="fixHealthIssue(h)">一键修正</button>
+              <button class="btn-ghost rounded-lg px-2 py-0.5 shrink-0" v-if="h.rec" @click="openDetail(h.rec.id)">查看</button>
+            </div>
+          </div>
+          <p class="text-xs muted" v-else>{{ healthIssues.length ? '该分类无异常' : '未发现异常，数据状态良好' }}</p>
+          <div class="flex flex-wrap gap-2 mt-3" v-if="autoFixableCount">
+            <button class="btn-ghost rounded-lg px-3 py-1.5 text-sm" @click="fixAllHealthIssues">一键修正全部可自动处理项（{{ autoFixableCount }}）</button>
+          </div>
+        </div>
+      </template>
       <!-- 快照恢复 -->
       <template v-else-if="dcTab==='snapshot'">
         <h3 class="serif">快照恢复</h3>
@@ -3687,7 +3810,8 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
           <div class="space-y-1.5" v-if="snapshotsInfo.length">
             <div :key="s.at" class="flex items-center gap-2 py-1.5 px-2 rounded-lg text-sm" v-for="(s,i) in snapshotsInfo" style="background:var(--surface)">
               <span class="text-xs muted mr-auto">{{ dayjs(s.at).format('YYYY-MM-DD HH:mm:ss') }} · {{ s.count }} 条记录<template v-if="s.range"> · {{ s.range }}</template></span>
-              <button @click="restoreSnapshotAsk(i)" class="btn-ghost rounded-lg px-2.5 py-1 text-xs">恢复此快照</button>
+              <button @click="openSnapPreview(i)" class="btn-ghost rounded-lg px-2.5 py-1 text-xs">预览 / 对比</button>
+              <button @click="openSnapPreview(i)" class="btn-ghost rounded-lg px-2.5 py-1 text-xs">恢复此快照</button>
             </div>
           </div>
           <p class="text-xs muted" v-else>暂无快照，编辑数据后会自动生成。</p>
@@ -5538,8 +5662,21 @@ achA('eggBias','egg','偏向史山行','两次及以上给一位演员的演出�
 achA('eggRich','egg','一掷千金','单场花费超过 ¥1000',1,'<path d="M4.5 15.5h15c0 2.5-2.5 4-7.5 4s-7.5-1.5-7.5-4z"/><path d="M7 15.5c0-4 2-6.5 5-6.5s5 2.5 5 6.5"/><path d="M18.5 4.5l.9 1.8M20.3 6.3l-1.8.9"/>',c=>{ const r=c.w.find(x=>c.cost(x)>1000); return r?{cur:1,date:c.d(r)}:{cur:0,date:null}; },true),
 ];
 
-const CHANGELOG_VERSION = 'v26.12.27';
+const CHANGELOG_VERSION = 'v26.12.28';
 const CHANGELOG = [
+  { ver:'v26.12.28', date:'2026-12-27 08:20', title:'网页端十项效率与安全优化', groups:[
+    { name:'效率', lines:[
+      {k:'新增', t:'搜索支持空格「且」、-排除、字段限定（city:、theater:、actor:、rating:<=3 等）与引号词组；筛选结果可单独导出 CSV / JSON 或打印清单。'},
+      {k:'新增', t:'记住上次的列表 / 卡片视图、排序、时间筛选与滚动位置，切回列表不再丢失浏览进度；回收站支持搜索、全选、批量还原与批量彻底删除。'}
+    ]},
+    { name:'数据安全', lines:[
+      {k:'新增', t:'数据中心新增「数据体检」：全库扫描疑似重复、缺日期 / 曲种、评分越界、演员未建档与超大图片，可逐条查看或一键修正。'},
+      {k:'新增', t:'快照恢复前可预览内容与差异（新增 / 缺失 / 改动条数）；新增自动本地 JSON 备份，选定文件夹后每天首次编辑自动落盘并保留最近若干份。'}
+    ]},
+    { name:'体验', lines:[
+      {k:'新增', t:'表单日期支持「今天 / 昨天」、常用开演时间与沿用剧场上次时间；图片优先压缩为 WebP 并显示预估体积；移动端列表行支持左滑 / 长按快捷标记已看、编辑与删除。'}
+    ]}
+  ]},
   { ver:'v26.12.27', date:'2026-12-24 08:30', title:'网页端十一项体验完善', groups:[
     { name:'数据安全', lines:[
       {k:'新增', t:'新增演出表单自动保存草稿，误关弹窗或刷新后自动恢复，保存或丢弃后清除；导出备份后记录时间，超过 30 天或新增 50 场时提醒备份。'},
@@ -6826,6 +6963,12 @@ const app = createApp({
       csvSyncIntervalMin: 5, csvSyncAfterImport: true,   // 每 5 分钟节流同步一次；批量导入后自动同步默认开启
       _csvLastWrite: 0,
       snapshotsInfo: [],
+      /* v26.12.28：十项体验优化状态 */
+      trashQuery: '', trashSelected: [],
+      snapPreviewIdx: -1, snapDiff: null,
+      autoBk: { enabled:false, dirName:'', keep:7, lastAt:0, lastDate:'' }, autoBkBusy: false,
+      uploadHint: '', swipeRowId: null, printListMode: false,
+      healthType: '',
       /* v26.12.26 网页端优化状态 */
       themeMode: 'light', dataRev: 0, listLimit: 80,
       savedFilters: [],
@@ -7184,18 +7327,13 @@ const app = createApp({
     csvSyncColor(){ if(!this.csvSyncEnabled) return '#B91C1C'; return {syncing:'#E8A020',synced:'#2E7D5B',error:'#B91C1C'}[this.csvSyncState]||'#E8A020'; },
     /** 按筛选条件过滤后的记录 */
     filteredRecords(){
-      const f=this.filters, q=f.q.toLowerCase();
+      const f=this.filters, q=String(f.q||'').trim().toLowerCase();
       // 演员别名反向表：搜索别名也能命中含标准演员名的记录
       const aliasRev={};
       Object.entries(this.aliases||{}).forEach(([al,can])=>{ (aliasRev[can] ||= []).push(al); });
+      const adv=q?this.parseAdvQuery(q):null;
       return this.records.filter(r=>{
-        if(q){
-          const hay=[r.name, r.brief||'', r.note||'', r.extrasNote||'', this.programsOf(r).join(' '),
-            this.tagsOf(r,'theaters').join(' '), this.tagsOf(r,'cities').join(' '),
-            this.tagsOf(r,'troupes').join(' '), (r.actors||[]).join(' ')]
-            .concat((r.actors||[]).flatMap(a=>aliasRev[a]||[])).join(' ').toLowerCase();
-          if(!this.matchQuery(hay, q)) return false;
-        }
+        if(adv && !this.matchAdvRecord(r,adv,aliasRev)) return false;
         if(f.genres.length && !this.genresOf(r).some(g=>f.genres.includes(g))) return false;
         if(f.cities.length && !this.tagsOf(r,'cities').some(c=>f.cities.includes(c))) return false;
         if(f.theaters.length && !this.tagsOf(r,'theaters').some(t=>f.theaters.includes(t))) return false;
@@ -7604,6 +7742,39 @@ const app = createApp({
         m[y].count++; m[y].cost+=this.costOf(r);
       });
       return Object.values(m).sort((a,b)=>b.year.localeCompare(a.year));
+    },
+    /* ===== v26.12.28：数据体检中心 / 回收站筛选 ===== */
+    healthTypes(){ return [
+      {k:'dup',t:'疑似重复'},{k:'nodate',t:'缺日期'},{k:'nogenre',t:'缺曲种'},
+      {k:'rating',t:'评分越界'},{k:'actor',t:'演员未建档'},{k:'bigimg',t:'超大图片'}
+    ]; },
+    healthIssues(){
+      const out=[], recs=this.records||[], seen={};
+      recs.forEach(r=>{
+        const d=(r.date||'').slice(0,10), th=(this.tagsOf(r,'theaters')||[]).sort().join('|');
+        [['n|'+r.name+'|'+d,!!d&&!!r.name],['t|'+d+'|'+th,!!d&&!!th]].forEach(([k,valid],idx)=>{
+          if(!valid) return;
+          if(seen[k]) out.push({key:'dup-'+k+'-'+r.id,type:'dup',label:'疑似重复',
+            detail:`${r.name}（${d}）与「${seen[k].name}」${idx?'同日同剧场':'同名同日'}`,rec:r});
+          else seen[k]=r;
+        });
+      });
+      recs.forEach(r=>{
+        if(!r.date || !/^\d{4}-\d{2}-\d{2}/.test(r.date)) out.push({key:'nd'+r.id,type:'nodate',label:'缺日期',detail:r.name+' 缺少有效日期',rec:r});
+        if(!this.genresOf(r).length) out.push({key:'ng'+r.id,type:'nogenre',label:'缺曲种',detail:r.name+' 未填写曲种',rec:r,fix:'genre'});
+        const rv=this.num(r.rating); if(rv<-5||rv>5) out.push({key:'ra'+r.id,type:'rating',label:'评分越界',detail:r.name+' 来凿了指数 '+rv,rec:r,fix:'rating'});
+        (r.actors||[]).forEach(a=>{ if(a && !this.actorProfiles[a]) out.push({key:'ac'+r.id+'|'+a,type:'actor',label:'演员未建档',detail:r.name+' · '+a,rec:r,fix:'actor',actor:a}); });
+        const big=[r.image,...(r.images||[])].filter(s=>this.imgBytes(s)>400*1024).length;
+        if(big) out.push({key:'bi'+r.id,type:'bigimg',label:'超大图片',detail:r.name+' 有 '+big+' 张图片超过 400KB，可在数据中心压缩',rec:r,fix:'compress'});
+      });
+      return out;
+    },
+    shownHealthIssues(){ return this.healthType ? this.healthIssues.filter(h=>h.type===this.healthType) : this.healthIssues; },
+    autoFixableCount(){ return this.healthIssues.filter(h=>h.fix==='genre'||h.fix==='rating'||h.fix==='actor').length; },
+    filteredTrash(){
+      const q=String(this.trashQuery||'').trim().toLowerCase();
+      if(!q) return this.trash||[];
+      return (this.trash||[]).filter(r=>this.matchQuery(this._searchHayOf(r)+' '+(r.deletedAt?this.fmtDateTime(r.deletedAt):''),q));
     },
   },
 
@@ -8097,11 +8268,12 @@ const app = createApp({
       const imgs=all.filter(f=>f && f.type && f.type.startsWith('image/'));
       if(!imgs.length){ this.toast(this.unsupportedImageHint(all)); return; }
       const arr=replace?[]:this.formImages.slice();
-      let ok=0;
+      let ok=0, total=0;
       for(const f of imgs){
         const src=await this.compressAsync(f);
-        if(src){ arr.push(src); ok++; }
+        if(src){ arr.push(src); ok++; total+=this.imgBytes(src); }
       }
+      if(ok && imgs.length>1) this.uploadHint='已添加 '+ok+' 张，压缩后合计约 '+this.fmtBytes(total)+'（WebP 优先）';
       this.setFormImages(arr);
       if(ok) this.toast('已添加 '+ok+' 张图片');
       if(ok<imgs.length){
@@ -8792,6 +8964,11 @@ const app = createApp({
       const action=d.action, payload=d.payload;
       this.cancelConfirm();
       if(action==='purge') this.purgeNow(payload);
+      else if(action==='purgeMany'){
+        const ids=new Set(payload||[]);
+        this.trash=this.trash.filter(r=>!ids.has(r.id));
+        this.trashSelected=[]; this.saveData(); this.toast('已彻底删除 '+ids.size+' 条记录');
+      }
       else if(action==='clearTrash') this.clearTrashNow();
       else if(action==='clearAll') this.clearAllNow();
       else if(action==='delAvatar') this.removeActorAvatar(payload);
@@ -9100,7 +9277,23 @@ const app = createApp({
       if(!f.type.startsWith('image/')){ this.toast('仅支持图片文件'); return; }
       this.compressImageFile(f,v=>{ this.aiImage=v; this.toast('图片已导入，可开始识别'); });
     },
-    /* ---------- 图片压缩：剧照 / 票根 ---------- */
+    /* ---------- 图片压缩：剧照 / 票根（v26.12.28 优先 WebP，失败或更大则回退 JPEG） ---------- */
+    canWebP(){
+      if(this._canWebP===undefined){
+        try{ const c=document.createElement('canvas'); c.width=c.height=1;
+          this._canWebP=c.toDataURL('image/webp',0.82).startsWith('data:image/webp'); }catch(e){ this._canWebP=false; }
+      }
+      return this._canWebP;
+    },
+    bestDataUrl(c){
+      const jpeg=c.toDataURL('image/jpeg',0.82);
+      if(!this.canWebP()) return jpeg;
+      try{
+        const webp=c.toDataURL('image/webp',0.82);
+        if(webp.startsWith('data:image/webp') && this.imgBytes(webp)<this.imgBytes(jpeg)) return webp;
+      }catch(e){}
+      return jpeg;
+    },
     compressImageFile(f,done){
       if(!f || !f.type.startsWith('image/')){ this.toast('请选择图片文件'); return; }
       if(f.size>20*1024*1024){ this.toast('图片过大（>20MB），请换一张'); return; }
@@ -9111,7 +9304,9 @@ const app = createApp({
           const w=Math.max(1,Math.round(img.width*scale)), h=Math.max(1,Math.round(img.height*scale));
           const c=document.createElement('canvas'); c.width=w; c.height=h;
           const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h); ctx.drawImage(img,0,0,w,h);
-          done(c.toDataURL('image/jpeg',0.82));
+          const out=this.bestDataUrl(c);
+          this.uploadHint='压缩后约 '+this.fmtBytes(this.imgBytes(out))+'（原图 '+this.fmtBytes(f.size)+' · '+(out.startsWith('data:image/webp')?'WebP':'JPEG')+'）';
+          done(out);
         }catch(err){ this.toast('图片处理失败：'+err.message); }
         URL.revokeObjectURL(url);
       };
@@ -9187,7 +9382,7 @@ const app = createApp({
             const w=Math.max(1,Math.round(img.width*scale)), h=Math.max(1,Math.round(img.height*scale));
             const c=document.createElement('canvas'); c.width=w; c.height=h;
             const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h); ctx.drawImage(img,0,0,w,h);
-            const out=c.toDataURL('image/jpeg',0.82);
+            const out=this.bestDataUrl(c);
             res(this.imgBytes(out)>0?out:null);
           }catch(e){ res(null); }
         };
@@ -9226,6 +9421,7 @@ const app = createApp({
     /* ---------- 视图 / 日历 ---------- */
     switchView(v, noPush){
       const prev=this.view;
+      if(prev==='list' && v!=='list') this.saveViewState();
       if(!noPush && v!==prev){
         this._viewStack=this._viewStack||[];
         this._viewStack.push(prev);
@@ -9238,7 +9434,7 @@ const app = createApp({
       // 否则残留的 scrollY 会让 sticky 工具栏与左栏按旧滚动位置测量，出现「方框偏上」错位。
       if(v==='list' && prev!=='list'){
         window.scrollTo(0,0);
-        this.$nextTick(()=>this.$nextTick(()=>this.updatePaneTop()));
+        this.$nextTick(()=>this.$nextTick(()=>{ this.updatePaneTop(); this.applySavedScroll(); }));
       }
     },
     openMobileItem(k){
@@ -10306,11 +10502,266 @@ const app = createApp({
       }
     },
     /* ---------- 搜索增强：拼音首字母 + 筛选方案 ---------- */
+    /* v26.12.28：高级搜索语法——空格「且」、-排除、字段限定（city:/theater:/actor:/genre:/rating:<=3 等）、引号词组 */
+    parseAdvQuery(q){
+      const out=[], re=/"([^"]+)"|(-?)([\w\u4e00-\u9fa5]+):("[^"]+"|\S+)|(-?)(\S+)/g;
+      let m;
+      while((m=re.exec(String(q||'').trim()))){
+        if(m[1]!==undefined) out.push({neg:false,val:m[1].toLowerCase()});
+        else if(m[3]!==undefined) out.push({neg:!!m[2],field:m[3].toLowerCase(),val:m[4].replace(/^"|"$/g,'').toLowerCase()});
+        else if(m[6]!==undefined) out.push({neg:!!m[5],val:m[6].replace(/^"|"$/g,'').toLowerCase()});
+      }
+      return out;
+    },
+    _advFieldKey(f){
+      const map={ name:'name',title:'name',剧名:'name',演出:'name',program:'programs',programs:'programs',剧目:'programs',
+        genre:'genres',genres:'genres',曲种:'genres',city:'cities',cities:'cities',城市:'cities',
+        theater:'theaters',theaters:'theaters',剧场:'theaters',troupe:'troupes',troupes:'troupes',团体:'troupes',剧团:'troupes',
+        actor:'actors',actors:'actors',演员:'actors',status:'status',状态:'status',date:'date',日期:'date',
+        rating:'rating',指数:'rating',评分:'rating',cost:'cost',花费:'cost',tag:'tag',标签:'tag',note:'note',备注:'note' };
+      return map[f]||'';
+    },
+    _searchHayOf(r,aliasRev){
+      return [r.name, r.date||'', r.brief||'', r.note||'', r.extrasNote||'', this.programsOf(r).join(' '),
+        this.genresOf(r).join(' '), this.tagsOf(r,'theaters').join(' '), this.tagsOf(r,'cities').join(' '),
+        this.tagsOf(r,'troupes').join(' '), (r.actors||[]).join(' ')]
+        .concat((r.actors||[]).flatMap(a=>(aliasRev&&aliasRev[a])||[])).join(' ').toLowerCase();
+    },
+    matchAdvRecord(r,tokens,aliasRev){
+      const rev=aliasRev||{};
+      const actors=[...(r.actors||[]),...(r.actors||[]).flatMap(a=>rev[a]||[])];
+      const F={ name:[r.name], programs:this.programsOf(r), genres:this.genresOf(r),
+        cities:this.tagsOf(r,'cities'), theaters:this.tagsOf(r,'theaters'), troupes:this.tagsOf(r,'troupes'),
+        actors, status:[this.displayStatus(r),this.statusLabel(r)], date:[r.date||''], note:[r.note||'',r.brief||'',r.extrasNote||''] };
+      const hay=this._searchHayOf(r,rev);
+      const hit=(src,v)=>{ const s=String(src||'').toLowerCase(); return s.includes(v)||(/^[a-z0-9]+$/.test(v)&&pinyinInitials(s).includes(v)); };
+      const cmp=(num,v)=>{ const m=String(v).match(/^(>=|<=|>|<|=)?\s*(-?\d+(?:\.\d+)?)$/); if(!m) return null;
+        const op=m[1]||'=', x=Number(m[2]);
+        return op==='>='?num>=x:op==='<='?num<=x:op==='>'?num>x:op==='<'?num<x:Math.abs(num-x)<1e-9; };
+      for(const t of tokens){
+        let ok;
+        if(t.field){
+          const fk=this._advFieldKey(t.field);
+          if(fk==='rating') ok=cmp(this.num(r.rating),t.val)===true;
+          else if(fk==='cost') ok=cmp(this.costOf(r),t.val)===true;
+          else ok=(F[fk]||[]).some(x=>hit(x,t.val));
+          if((fk==='tag'||fk==='') && !ok) ok=hit(hay,t.val);
+        }else ok=hit(hay,t.val);
+        if(t.neg ? ok : !ok) return false;
+      }
+      return true;
+    },
     matchQuery(hay, q){
       if(!q) return true;
-      if(hay.includes(q)) return true;
-      if(/^[a-z0-9]+$/.test(q)) return pinyinInitials(hay).includes(q);
-      return false;
+      const s=String(hay||'').toLowerCase();
+      for(const t of this.parseAdvQuery(q)){
+        const v=t.val;
+        const ok=s.includes(v)||(/^[a-z0-9]+$/.test(v)&&pinyinInitials(s).includes(v));
+        if(t.neg ? ok : !ok) return false;
+      }
+      return true;
+    },
+    /* ===== v26.12.28：数据体检 ===== */
+    healthCount(k){ return this.healthIssues.filter(h=>h.type===k).length; },
+    fixHealthIssue(h){
+      if(!h||!h.fix||!h.rec) return;
+      if(h.fix==='genre'){ h.rec.genres=['京剧']; h.rec.genre='京剧'; this.toast('已补默认曲种「京剧」，请按需修改'); }
+      else if(h.fix==='rating'){ h.rec.rating=Math.max(-5,Math.min(5,this.num(h.rec.rating))); this.toast('已将评分修正至有效范围'); }
+      else if(h.fix==='actor'){ this.ensureProfile(h.actor); this.toast('已为「'+h.actor+'」建立演员档案'); }
+      else if(h.fix==='compress'){ this.migrateCompressImages(true); return; }
+      this.saveData();
+    },
+    fixAllHealthIssues(){
+      const fixable=this.healthIssues.filter(h=>['genre','rating','actor'].includes(h.fix));
+      if(!fixable.length) return;
+      fixable.forEach(h=>this.fixHealthIssue(h));
+      this.toast('已自动修正 '+fixable.length+' 项');
+    },
+    /* ===== v26.12.28：快照预览与差异对比 ===== */
+    async openSnapPreview(i){
+      const list=await this.idbGet('snapshots');
+      const snap=Array.isArray(list)?list[i]:null;
+      if(!snap||!snap.payload){ this.toast('快照不存在'); return; }
+      const sr=(Array.isArray(snap.payload.records)?snap.payload.records:[]).map(r=>this.normalizeRecord(r));
+      const sm=new Map(sr.map(r=>[r.id,JSON.stringify(r)]));
+      const cm=new Map(this.records.map(r=>[r.id,JSON.stringify(r)]));
+      let added=0,removed=0,changed=0;
+      cm.forEach((v,id)=>{ if(!sm.has(id)) added++; else if(sm.get(id)!==v) changed++; });
+      sm.forEach((v,id)=>{ if(!cm.has(id)) removed++; });
+      const info=this.snapshotsInfo[i]||{};
+      this.snapDiff={ idx:i, time:dayjs(info.at||snap.at).format('YYYY-MM-DD HH:mm:ss'),
+        count:sr.length, range:info.range||'', added, removed, changed, names:sr.map(r=>r.name||'未命名') };
+      this.openModal('snapPreview');
+    },
+    /* ===== v26.12.28：自动本地 JSON 备份 ===== */
+    loadAutoBkCfg(){
+      try{ const d=JSON.parse(localStorage.getItem('opera-tracker-autobackup')||'{}');
+        this.autoBk.enabled=!!d.enabled; this.autoBk.keep=[3,7,15].includes(d.keep)?d.keep:7;
+        this.autoBk.lastAt=Number(d.lastAt)||0; this.autoBk.lastDate=String(d.lastDate||'');
+      }catch(e){}
+    },
+    saveAutoBkCfg(){
+      try{ localStorage.setItem('opera-tracker-autobackup',JSON.stringify({
+        enabled:this.autoBk.enabled, keep:this.autoBk.keep, lastAt:this.autoBk.lastAt, lastDate:this.autoBk.lastDate })); }catch(e){}
+    },
+    async chooseAutoBkDir(){
+      if(typeof window.showDirectoryPicker!=='function'){ this.toast('当前浏览器不支持选择文件夹，请使用 Chrome / Edge'); return null; }
+      try{
+        const dir=await window.showDirectoryPicker({mode:'readwrite'});
+        await this.idbPut('autoBkDir',dir);
+        this.autoBk.dirName=dir.name||'本地文件夹';
+        this.toast('已选择备份文件夹：'+this.autoBk.dirName);
+        return dir;
+      }catch(e){ if(e&&e.name!=='AbortError') this.toast('选择文件夹失败：'+(e&&e.message||e)); return null; }
+    },
+    async toggleAutoBackup(){
+      if(this.autoBk.enabled){ this.autoBk.enabled=false; this.saveAutoBkCfg(); this.toast('已关闭自动本地备份'); return; }
+      let dir=await this.idbGet('autoBkDir');
+      if(!dir) dir=await this.chooseAutoBkDir();
+      if(!dir){ this.toast('需先选择备份文件夹'); return; }
+      this.autoBk.dirName=dir.name||'本地文件夹';
+      this.autoBk.enabled=true; this.saveAutoBkCfg();
+      await this.runAutoBackup(true);
+      this.toast('已开启自动本地 JSON 备份');
+    },
+    scheduleAutoBackup(){
+      if(!this.autoBk.enabled) return;
+      clearTimeout(this._autoBkTimer);
+      this._autoBkTimer=setTimeout(()=>this.runAutoBackup(false),1500);
+    },
+    async runAutoBackup(force){
+      if(this.autoBkBusy || (!force && !this.autoBk.enabled)) return;
+      const today=dayjs().format('YYYY-MM-DD');
+      if(!force && this.autoBk.lastDate===today) return;
+      let dir=await this.idbGet('autoBkDir');
+      if(!dir && force) dir=await this.chooseAutoBkDir();
+      if(!dir) return;
+      this.autoBkBusy=true;
+      try{
+        const name=`看戏去_备份_${dayjs().format('YYYYMMDD')}.json`;
+        const fh=await dir.getFileHandle(name,{create:true});
+        const w=await fh.createWritable();
+        await w.write(JSON.stringify(this.backupPayload(),null,2));
+        await w.close();
+        this.autoBk.lastAt=Date.now(); this.autoBk.lastDate=today; this.saveAutoBkCfg();
+        await this.pruneAutoBackups(dir);
+        this.toast('已自动备份：'+name);
+      }catch(e){ this.toast('自动备份失败：'+(e&&e.message||e)); }
+      finally{ this.autoBkBusy=false; }
+    },
+    async pruneAutoBackups(dir){
+      if(!dir||!dir.entries) return;
+      const names=[];
+      for await (const [n] of dir.entries()){ if(/^看戏去_备份_\d{8}\.json$/.test(n)) names.push(n); }
+      names.sort().reverse();
+      const keep=Math.max(1,Number(this.autoBk.keep)||7);
+      for(const n of names.slice(keep)){ try{ await dir.removeEntry(n); }catch(e){} }
+    },
+    /* ===== v26.12.28：记住浏览状态 ===== */
+    saveViewState(){
+      try{
+        const el=document.querySelector('.split-left');
+        localStorage.setItem('opera-tracker-viewstate',JSON.stringify({
+          listMode:this.listMode, sort:this.filters.sort, timeFilter:this.timeFilter,
+          dateFrom:this.filters.dateFrom, dateTo:this.filters.dateTo,
+          scrollTop:el?Math.round(el.scrollTop):Math.round(window.scrollY||0)
+        }));
+      }catch(e){}
+    },
+    restoreViewState(){
+      try{
+        const d=JSON.parse(localStorage.getItem('opera-tracker-viewstate')||'{}');
+        if(['list','card'].includes(d.listMode)){ this.listMode=d.listMode; document.body.classList.toggle('card-mode',this.listMode==='card'); }
+        if(['dateDesc','dateAsc','watchedFirst','unwatchedFirst','ratingDesc','ratingAsc','costDesc','costAsc'].includes(d.sort)) this.filters.sort=d.sort;
+        if(['all','watched','unwatched','canceled'].includes(d.timeFilter)) this.timeFilter=d.timeFilter;
+        if(d.dateFrom) this.filters.dateFrom=d.dateFrom;
+        if(d.dateTo) this.filters.dateTo=d.dateTo;
+        this._savedScroll=Number(d.scrollTop)||0;
+        this.$nextTick(()=>this.$nextTick(()=>this.applySavedScroll()));
+      }catch(e){}
+    },
+    applySavedScroll(){
+      const y=this._savedScroll||0; if(!y||this.view!=='list') return;
+      const el=document.querySelector('.split-left');
+      if(el) el.scrollTop=y; else window.scrollTo(0,y);
+    },
+    rememberScrollPos(){
+      if(this.view!=='list') return;
+      clearTimeout(this._scrollSaveTimer);
+      this._scrollSaveTimer=setTimeout(()=>this.saveViewState(),300);
+    },
+    /* ===== v26.12.28：表单快捷输入 ===== */
+    setFormDateQuick(k){
+      const d=k==='yesterday'?dayjs().subtract(1,'day'):dayjs();
+      const t=String(this.form.date||'').slice(11,16)||'19:30';
+      this.form.date=d.format('YYYY-MM-DD')+'T'+t;
+    },
+    setFormTimeQuick(t){
+      const day=String(this.form.date||'').slice(0,10)||dayjs().format('YYYY-MM-DD');
+      this.form.date=day+'T'+t;
+    },
+    applyTheaterLastTime(){
+      const th=(this.form.theaters||[])[0]||'';
+      if(!th){ this.toast('请先选择剧场'); return; }
+      const found=this.records
+        .filter(r=>this.tagsOf(r,'theaters').includes(th)&&/^\d{4}-\d{2}-\d{2}[T ]\d{2}:\d{2}/.test(r.date||''))
+        .sort((a,b)=>b.date.localeCompare(a.date))[0];
+      if(!found){ this.toast('未找到「'+th+'」的历史开演时间'); return; }
+      this.setFormTimeQuick(found.date.slice(11,16));
+      this.toast('已沿用「'+th+'」上次开演时间 '+found.date.slice(11,16));
+    },
+    /* ===== v26.12.28：回收站搜索与批量还原 ===== */
+    selectAllTrash(){ this.trashSelected=this.filteredTrash.map(r=>r.id); },
+    restoreSelectedTrash(){
+      const ids=new Set(this.trashSelected);
+      const picked=this.trash.filter(r=>ids.has(r.id));
+      if(!picked.length){ this.toast('请先选择要还原的记录'); return; }
+      picked.forEach(r=>{ delete r.deletedAt; this.records.push(r); });
+      this.trash=this.trash.filter(r=>!ids.has(r.id));
+      this.trashSelected=[]; this.saveData(); this.toast('已批量还原 '+picked.length+' 场演出');
+    },
+    purgeSelectedTrash(){
+      const ids=new Set(this.trashSelected);
+      if(!ids.size){ this.toast('请先选择要彻底删除的记录'); return; }
+      this.askConfirm({ steps:[{ title:'批量彻底删除',
+        message:`彻底删除选中的 ${ids.size} 条记录吗？此操作不可恢复。`, confirmText:'彻底删除', danger:true }],
+        action:'purgeMany', payload:[...ids] });
+    },
+    /* ===== v26.12.28：移动端列表行左滑 / 长按快捷操作 ===== */
+    onRowTouchStart(e,id){
+      if(!this.isMobile || this.selectMode) return;
+      const t=e.touches[0]||{};
+      this._rowTouch={ id, x:t.clientX||0, y:t.clientY||0, dx:0, dy:0, long:false };
+      clearTimeout(this._rowLongTimer);
+      this._rowLongTimer=setTimeout(()=>{
+        if(this._rowTouch && this._rowTouch.id===id && Math.abs(this._rowTouch.dx)<12 && Math.abs(this._rowTouch.dy)<12){
+          this._rowTouch.long=true; this.swipeRowId=id;
+        }
+      },520);
+    },
+    onRowTouchMove(e,id){
+      const s=this._rowTouch; if(!s||s.id!==id) return;
+      const t=e.touches[0]||{}; s.dx=(t.clientX||0)-s.x; s.dy=(t.clientY||0)-s.y;
+      if(Math.abs(s.dy)>14 && Math.abs(s.dy)>Math.abs(s.dx)){ clearTimeout(this._rowLongTimer); return; }
+      if(s.dx<-36 && Math.abs(s.dx)>Math.abs(s.dy)){ clearTimeout(this._rowLongTimer); this.swipeRowId=id; }
+    },
+    onRowTouchEnd(e,id){
+      clearTimeout(this._rowLongTimer);
+      const s=this._rowTouch; if(!s||s.id!==id) return;
+      const isLong=s.long, isSwipe=s.dx<-52 && Math.abs(s.dx)>Math.abs(s.dy);
+      this._rowTouch=null;
+      if(isLong||isSwipe) this.swipeRowId=id;
+      else if(this.swipeRowId===id) this.swipeRowId=null;
+    },
+    swipeAction(id,act){
+      const r=this.records.find(x=>x.id===id);
+      this.swipeRowId=null;
+      if(!r) return;
+      if(act==='watched'){
+        if(r.status==='已看'){ this.toast('该场已标记已看'); return; }
+        r.status='已看'; this.saveData(); this.toast('已标记已看：'+r.name);
+      }else if(act==='edit'){ this.openForm(r); }
+      else if(act==='delete'){ this.confirmDelete(r); }
     },
     loadSavedFilters(){ try{ const a = JSON.parse(localStorage.getItem(SAVED_FILTER_KEY)||'[]'); this.savedFilters = Array.isArray(a) ? a.filter(x=>x && x.f) : []; }catch(e){ this.savedFilters = []; } },
     persistSavedFilters(){ try{ localStorage.setItem(SAVED_FILTER_KEY, JSON.stringify((this.savedFilters||[]).slice(0,12))); }catch(e){} },
@@ -10455,6 +10906,7 @@ const app = createApp({
       this.schedulePersist();          // 完整载荷（图片转 Blob）合并写入 IndexedDB
       this.scheduleCharts();
       this.scheduleCsvWrite();
+      this.scheduleAutoBackup();       // v26.12.28：每天首次变更自动写一份本地 JSON 备份
       this.snapshotData(false);
     },
     /* ---------- 自动快照（存 IndexedDB，不占 localStorage 配额） ---------- */
@@ -11707,7 +12159,29 @@ const app = createApp({
       try{ p.checksum = hashText(JSON.stringify(p.records)); }catch(e){ p.checksum = ''; }
       return p;
     },
-    exportJSON(){ this.download(`看戏去_${dayjs().format('YYYYMMDD')}.json`,JSON.stringify(this.backupPayload(),null,2),'application/json'); this.markBackup(); this.toast('已导出 JSON'); },
+    exportJSON(scope){
+      const p=this.backupPayload();
+      if(scope==='filtered'){
+        p.records=this.sortedRecords.map(r=>({...r})); p.trash=[]; p.filteredExport=true;
+        try{ p.checksum=hashText(JSON.stringify(p.records)); }catch(e){ p.checksum=''; }
+      }
+      this.download(`看戏去${scope==='filtered'?'_筛选结果':''}_${dayjs().format('YYYYMMDD')}.json`,JSON.stringify(p,null,2),'application/json');
+      if(scope!=='filtered') this.markBackup();
+      this.toast('已导出 '+(scope==='filtered'?'当前筛选结果 JSON（'+p.records.length+' 场）':'JSON'));
+    },
+    exportFilteredCSV(){ this.exportCSV('filtered'); },
+    exportFilteredJSON(){ this.exportJSON('filtered'); },
+    /** 仅打印当前筛选结果清单 */
+    printFilteredList(){
+      const list=this.sortedRecords;
+      if(!list.length){ this.toast('当前筛选结果为空'); return; }
+      this.printListMode=true;
+      document.body.classList.add('printing-list');
+      const done=()=>{ this.printListMode=false; document.body.classList.remove('printing-list'); window.removeEventListener('afterprint',done); };
+      window.addEventListener('afterprint',done);
+      setTimeout(()=>{ try{ window.print(); }catch(e){ done(); this.toast('打印失败：'+(e&&e.message||e)); } },80);
+      setTimeout(done,10000);
+    },
 
     /** 纯文字备份：去掉所有图片字段（票根剧照 / 海报 / 演员头像），便于粘贴分享或查看 */
     textOnlyPayload(){
@@ -11785,10 +12259,11 @@ const app = createApp({
       });
       return out;
     },
-    exportCSV(){
-      this.download(`看戏去_${dayjs().format('YYYYMMDD')}.csv`,this.csvText(),'text/csv');
-      this.markBackup();
-      this.toast('已导出 CSV（含图集 / 演员评分头像 / 戏词 / 卡片设置）');
+    exportCSV(scope){
+      const list=(scope==='filtered')?this.sortedRecords:this.records;
+      this.download(`看戏去${scope==='filtered'?'_筛选结果':''}_${dayjs().format('YYYYMMDD')}.csv`,this.csvText(list),'text/csv');
+      if(scope!=='filtered') this.markBackup();
+      this.toast(scope==='filtered' ? ('已导出当前筛选结果 CSV（'+list.length+' 场）') : '已导出 CSV（含图集 / 演员评分头像 / 戏词 / 卡片设置）');
     },
     downloadTemplate(){
       const head=this.csvHead();
@@ -12515,6 +12990,7 @@ const app = createApp({
     this.loadPalette();
     this.loadWallpaper();
     this.loadData();
+    this.restoreViewState(); // v26.12.28：恢复上次的列表视图 / 排序 / 时间筛选 / 滚动位置
     this.loadCsvPrefs(); // 同步开关必须在 IDB 句柄回调之前恢复，避免竞态导致状态卡在「未开启」
     this.initThemeMode();
     this.initHistory();
@@ -12536,6 +13012,7 @@ const app = createApp({
       this.loadAiCfg();
       this.loadSavedFilters();
       this.loadKeymap();
+      this.loadAutoBkCfg();
       this.loadBackupInfo();
       this.checkBackupReminder();
       this.loadRemindCfg();
@@ -12571,6 +13048,7 @@ const app = createApp({
       const inner=Math.max(document.querySelector('.split-left')?.scrollTop||0, document.querySelector('.card-waterfall')?.scrollTop||0);
       this.showTopBtn = Math.max(win,inner) > 320;
       this.checkLoadMore();                 // 列表滚到近底部时自动续载
+      this.rememberScrollPos();             // v26.12.28：节流记住浏览滚动位置
     };
     window.addEventListener('scroll',this._onScroll,{passive:true});
     // 任意滚动容器滚动时收起固定定位的三点菜单，避免菜单悬空错位；同时更新回顶按钮
@@ -12579,6 +13057,7 @@ const app = createApp({
       if(e&&e.target&&e.target!==document) this._onScroll();
     };
     document.addEventListener('scroll',this._onAnyScroll,{capture:true,passive:true});
+    this.$watch(()=>[this.listMode,this.filters.sort,this.timeFilter,this.filters.dateFrom,this.filters.dateTo],()=>this.saveViewState());
     window.addEventListener('resize',this.onViewportResize,{passive:true});
     this.updatePaneTop();
     // 字体 / 布局稳定后再测一次，确保首屏即拿到真实导航栏高度
