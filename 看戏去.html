@@ -9,7 +9,7 @@
 <script data-page-node-id="8fQtfNeg3GGkdziHacpx23" data-pnid-children="uFqzGalrCrtd9aDMNT18zp">
 /* 构建版本自检：版本变化时以新参数重载一次，绕开浏览器对旧 HTML 的缓存 */
 (function(){
-  var V='v26.12.28';
+  var V='v26.12.29';
   try{
     var u=new URL(location.href);
     if(!u.searchParams.has('__v')){
@@ -528,8 +528,8 @@ mark.hl-q{background:#FFE9A8;color:#6b4b00;border-radius:2px;padding:0 1px}
 /* 所有点击弹出的窗口统一去掉描边细线框 */
 /* ===== 演员档案管理（三栏：上栏信息 + 左栏团体/雷达 + 右栏列表；窗口高度恒定） ===== */
 .amgr-box{width:min(1080px,100%);height:min(700px,calc(100vh - 2rem));display:flex;flex-direction:column;overflow:hidden;background:var(--surface);border-radius:18px;box-shadow:0 24px 70px rgba(0,0,0,.26)}
-.amgr-head{display:flex;align-items:center;gap:.6rem;min-height:2.9rem;padding:.55rem 1.1rem;border-bottom:1px solid var(--border);flex:none}
-.amgr-closebtn{margin-left:auto;display:inline-flex;align-items:center;justify-content:center;width:1.8rem;height:1.8rem;border-radius:.5rem;border:0;background:transparent;color:var(--muted);cursor:pointer;transition:background .18s,color .18s}
+.amgr-head{position:relative;z-index:30;display:flex;align-items:center;gap:.6rem;min-height:2.9rem;padding:.55rem 1.1rem;border-bottom:1px solid var(--border);flex:none}
+.amgr-closebtn{margin-left:auto;flex:none;position:relative;z-index:2;display:inline-flex;align-items:center;justify-content:center;width:1.8rem;height:1.8rem;border-radius:.5rem;border:0;background:transparent;color:var(--muted);cursor:pointer;transition:background .18s,color .18s}
 .amgr-closebtn:hover{background:var(--surface-2);color:var(--accent)}
 .amgr-head h2{margin:0;font-size:1.1rem;font-weight:700}
 .amgr-head .amgr-sub{font-size:.7rem;color:var(--muted)}
@@ -541,6 +541,9 @@ mark.hl-q{background:#FFE9A8;color:#6b4b00;border-radius:2px;padding:0 1px}
 .amgr-troupe-item:hover{background:var(--surface)}
 .amgr-troupe-item.on{background:var(--accent);color:#fff}
 .amgr-troupe-item .cnt{margin-left:auto;font-size:.68rem;opacity:.65}
+.amgr-tsort{display:flex;flex-wrap:wrap;gap:.25rem;margin:.2rem 0 .55rem}
+.amgr-tsort .chip{font-size:.64rem;padding:.16rem .42rem;border-radius:999px}
+.amgr-tsort .chip.on{color:#fff}
 .amgr-main{min-height:0;overflow-y:auto;overscroll-behavior:contain;padding:1rem 1.2rem}
 .amgr-group-hd{display:flex;align-items:center;gap:.5rem;font-size:.78rem;font-weight:600;color:var(--accent);margin:1rem 0 .55rem}
 .amgr-group-hd:first-child{margin-top:0}
@@ -551,9 +554,9 @@ mark.hl-q{background:#FFE9A8;color:#6b4b00;border-radius:2px;padding:0 1px}
 .amgr-actor-row:hover{box-shadow:0 0 0 1.5px var(--accent)}
 .amgr-actor-row .nm{font-size:.8rem;font-weight:500;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .amgr-actor-row .meta{font-size:.64rem;color:var(--muted)}
-.amgr-top{position:relative;grid-column:1/-1;grid-row:1;border-bottom:1px solid var(--border);padding:.9rem 1.2rem 1.6rem;overflow-y:auto;max-height:320px;min-height:0;background:var(--surface)}
-.amgr-edit-btn{position:absolute;right:1.1rem;bottom:.45rem;display:inline-flex;align-items:center;gap:.25rem;border:0;background:transparent;color:var(--accent);font-size:.66rem;opacity:.5;cursor:pointer;transition:opacity .18s}
-.amgr-edit-btn:hover{opacity:1}
+.amgr-top{position:relative;grid-column:1/-1;grid-row:1;border-bottom:1px solid var(--border);padding:.85rem 2.8rem 1.05rem 1.15rem;overflow-y:auto;max-height:320px;min-height:0;background:var(--surface)}
+.amgr-edit-btn{display:inline-flex;align-items:center;gap:.25rem;border:0;background:var(--accent-soft);color:var(--accent);font-size:.72rem;padding:.28rem .62rem;border-radius:var(--r);cursor:pointer;transition:background .18s}
+.amgr-edit-btn:hover{background:var(--accent);color:#fff}
 .amgr-body.has-sel .amgr-side,.amgr-body.has-sel .amgr-main{grid-row:2}
 .amgr-frow{display:flex;align-items:flex-start;gap:.45rem;margin-top:.5rem;font-size:.78rem;min-width:0}
 .amgr-flab{flex:none;width:3.6rem;color:var(--muted);font-size:.7rem;padding-top:.28rem;display:flex;align-items:center;gap:.3rem}
@@ -561,6 +564,16 @@ mark.hl-q{background:#FFE9A8;color:#6b4b00;border-radius:2px;padding:0 1px}
 .amgr-chip{display:inline-flex;align-items:center;gap:.25rem;padding:.12rem .5rem;border-radius:999px;font-size:.68rem;background:var(--accent-soft);color:var(--accent);border:1px solid var(--accent);margin:0 .3rem .3rem 0;white-space:nowrap}
 .amgr-chip-x{display:inline-flex;align-items:center;justify-content:center;width:.85rem;height:.85rem;border-radius:50%;background:transparent;border:0;cursor:pointer;color:inherit;font-size:.7rem;line-height:1;padding:0}
 .amgr-chip-x:hover{background:var(--accent);color:#fff}
+.ae-chips{display:flex;flex-wrap:wrap;gap:0;margin:.3rem 0 .45rem;min-height:1.6rem;align-items:flex-start}
+.ae-chips .amgr-chip{margin:0 .3rem .3rem 0}
+.ae-rename{cursor:pointer}
+.ae-rename:hover{text-decoration:underline}
+.ae-link{border:0;background:transparent;color:var(--accent);font-size:.72rem;cursor:pointer;padding:0}
+.ae-link:hover{opacity:.75}
+.ae-note{margin:.35rem 0 0;font-size:.68rem;color:var(--muted)}
+.ae-section{padding-top:.65rem}
+.ae-hist{display:flex;flex-direction:column;gap:.4rem;margin-top:.4rem}
+.ae-hist .input{min-width:0}
 .amgr-inline-add{display:inline-flex;align-items:center;gap:.3rem;margin-bottom:.3rem}
 .amgr-inline-add .input{height:1.7rem;font-size:.7rem;padding:.1rem .5rem;width:9.5rem}
 .amgr-bio{margin:.15rem 0 0;font-size:.76rem;line-height:1.55;color:var(--text);display:-webkit-box;-webkit-line-clamp:1;-webkit-box-orient:vertical;overflow:hidden;cursor:text;border-radius:.4rem;transition:background .18s}
@@ -595,11 +608,11 @@ mark.hl-q{background:#FFE9A8;color:#6b4b00;border-radius:2px;padding:0 1px}
 .amgr-dim-hint .amgr-dim-hint-g{color:var(--accent);font-weight:600;margin-right:.35rem}
 /* 综合分分段评价（霞鹜文楷大字）+ 问号公式注释 */
 .amgr-overall{position:relative;font-family:var(--title-font)}
-.amgr-overall-tier{font-size:2rem;line-height:1;font-weight:700;color:var(--accent);letter-spacing:.04em;user-select:none}
+.amgr-overall-tier{font-size:1.8rem;line-height:1;font-weight:700;color:var(--accent);letter-spacing:.04em;user-select:none}
 .amgr-overall-tier.bad{color:#C0392B}
 .amgr-overall-q{display:inline-flex;align-items:center;justify-content:center;width:1rem;height:1rem;border-radius:50%;border:1px solid var(--border);background:transparent;color:var(--muted);font-size:.66rem;line-height:1;cursor:pointer;padding:0;font-family:ui-sans-serif,system-ui}
 .amgr-overall-q:hover{border-color:var(--accent);color:var(--accent)}
-.amgr-formula-tip{position:absolute;z-index:40;width:19rem;background:var(--surface);border:1px solid var(--border);border-radius:.65rem;box-shadow:0 12px 34px rgba(0,0,0,.2);padding:.6rem .75rem;font-size:.7rem;line-height:1.75;color:var(--text);text-align:left;letter-spacing:0;cursor:default;pointer-events:none}
+.amgr-formula-tip{position:absolute;z-index:25;width:19rem;background:var(--surface);border:1px solid var(--border);border-radius:.65rem;box-shadow:0 12px 34px rgba(0,0,0,.2);padding:.6rem .75rem;font-size:.7rem;line-height:1.75;color:var(--text);text-align:left;letter-spacing:0;cursor:default;pointer-events:none}
 .tipFade-enter-active,.tipFade-leave-active{transition:opacity .2s ease,transform .2s ease}
 .tipFade-enter-from,.tipFade-leave-to{opacity:0;transform:translateY(-6px)}
 .amgr-formula-tip .ft-t{font-weight:700;color:var(--accent);margin-bottom:.15rem}
@@ -1924,7 +1937,8 @@ body.rpt-open{overflow:hidden!important}
   /* 演员管理：全屏页面 + 左右双栏 */
   .amgr-layer{padding:0!important}
   .amgr-layer>.amgr-box{position:fixed;inset:0;width:100vw!important;height:100dvh!important;max-height:none!important;border-radius:0!important;z-index:70}
-  .amgr-box .amgr-head{padding:.45rem .4rem!important;gap:.2rem!important;min-height:2.6rem}
+  .amgr-box .amgr-head{padding:.45rem .55rem!important;gap:.2rem!important;min-height:2.6rem}
+  .amgr-box .amgr-head h2{padding-right:1.4rem}
   .amgr-box .amgr-body{grid-template-columns:96px minmax(0,1fr)!important;grid-template-rows:minmax(0,1fr)!important}
   .amgr-box .amgr-body.has-sel{grid-template-columns:96px minmax(0,1fr)!important;grid-template-rows:auto minmax(0,1fr)!important}
   .amgr-box .amgr-body.has-sel .amgr-side,.amgr-box .amgr-body.has-sel .amgr-main{grid-row:2}
@@ -1932,9 +1946,12 @@ body.rpt-open{overflow:hidden!important}
   .amgr-box .amgr-side-hd{font-size:.58rem!important;padding:.2rem .2rem .4rem!important;text-align:center}
   .amgr-box .amgr-side .input{font-size:.62rem!important;padding:.25rem .3rem!important;margin-bottom:.35rem!important}
   .amgr-box .amgr-troupe-item{font-size:.64rem!important;padding:.35rem .25rem!important;gap:.2rem!important}
+  .amgr-box .amgr-tsort{flex-direction:column!important;align-items:stretch!important;gap:.18rem!important;margin:.2rem 0 .45rem!important}
+  .amgr-box .amgr-tsort .chip{font-size:.56rem!important;padding:.18rem .15rem!important;justify-content:center}
   .amgr-box .amgr-troupe-item .cnt{font-size:.52rem!important;margin-left:0!important;white-space:nowrap}
   .amgr-box .amgr-main{padding:.55rem .5rem!important}
   .amgr-box .amgr-top{max-height:none!important;padding:.6rem .55rem 1.2rem!important}
+  .amgr-box .amgr-edit-btn{font-size:.68rem!important;padding:.24rem .45rem!important}
   .amgr-box .amgr-grid{grid-template-columns:repeat(auto-fill,minmax(92px,1fr))!important;gap:.35rem!important}
   .amgr-box .amgr-rec-row{font-size:.64rem;gap:.3rem!important;padding:.4rem!important}
   .amgr-box .amgr-radar-wrap{padding:.2rem 0 .4rem!important}
@@ -3138,7 +3155,7 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
 
       <!--pnid:KUTuOZ2S1z1aKY7CPmhcsC--><!-- 其他费用（合并为一项） -->
       <div data-page-node-id="c8MQf3oroqdVLduwesSy2T" class="sm:col-span-2 card p-3" style="background:var(--surface-2); box-shadow:none">
-        <label data-page-node-id="lXFmEz7XN25A6LUxhwNsAO" class="lab !mb-2"><!--pnid:Ji13Q1ots2HKdEP7erVjsC-->其他费用（交通 / 住宿 / 餐饮 / 周边等，合并填写，¥）</label>
+        <label data-page-node-id="lXFmEz7XN25A6LUxhwNsAO" class="lab !mb-2"><!--pnid:Ji13Q1ots2HKdEP7erVjsC-->其他费用（¥）</label>
         <div data-page-node-id="OImIU6E4q0JJZKdLiYcraI" class="grid sm:grid-cols-2 gap-2">
           <input data-page-node-id="6XdSr8BGfxrKtTMSuQbgWf" class="input text-sm" min="0" placeholder="合计金额，如 215" step="0.01" type="number" v-model="form.extras.other">
           <input data-page-node-id="LE6ZzBzapH8oWfJHMdgolk" class="input text-sm" placeholder="明细备注，如：高铁 55、住宿 120、餐饮 40" v-model.trim="form.extrasNote">
@@ -3146,7 +3163,7 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
       </div>
 
       <div data-page-node-id="0uqUcf7Zedf0ueGDOa7Wav">
-        <label data-page-node-id="NHLCDdaoG76JM7XhbXGkv0" class="lab"><!--pnid:myNfUkW2oo4OGcyMLPTdkj-->来凿了指数（{{ form.rating===0?'未评':form.rating }} / ±5，可半星，点 +/− 切换正负）</label>
+        <label data-page-node-id="NHLCDdaoG76JM7XhbXGkv0" class="lab"><!--pnid:myNfUkW2oo4OGcyMLPTdkj-->来凿了指数（{{ form.rating===0?'未评':form.rating }} / ±5）</label>
         <div data-page-node-id="dVbIZ5WP9lHoQVbDa5m1WC" class="flex items-center gap-0.5 pt-1">
           <star-rate data-page-node-id="zPqlMB5w9sZ1mSa6l61L3Y" :size="26" :value="form.rating" @update="v=>form.rating=v" negative v-if="form.status!=='取消'"></star-rate>
         <span data-page-node-id="kWK2Tr7fZFMZ6M0ZaXdjSL" class="text-sm muted" v-else><!--pnid:rIQsuCGsh4KFxomEB6Ad0q-->已取消的演出不可打分</span>
@@ -3157,10 +3174,9 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
         <div data-page-node-id="DSTP8S0pLA6OrtGwMfoB2x" class="flex gap-1.5 pt-1">
           <span data-page-node-id="Z4DQKv6dc8GEqOI3yRLcol" :class="{on:form.status===o.v}" :key="o.v" @click="form.status=o.v" class="chip" v-for="o in formStatusOptions()"><!--pnid:bWGNNqN0UFYMEFmAbl5n22-->{{ o.t }}</span>
         </div>
-        <p data-page-node-id="YafmOMW6Mur8qy0lSKREfj" class="text-[.68rem] muted mt-1" v-if="isPastDate(form.date)"><!--pnid:N3WISlJjBUH2zzxPbmczpb-->演出时间已过，仅可标记为「已观看」或「已取消」。</p>
       </div>
       <div data-page-node-id="UTgjpM73om64eLNM1O4q28" class="sm:col-span-2">
-        <label data-page-node-id="wHEehJYwCGDr1KX4KN8mFR" class="lab"><!--pnid:OJN4E0jkkoqZKIsXAlfrDx-->一句话简评（选填，列表右下角 / 卡片日期下方以半透明色展示）</label>
+        <label data-page-node-id="wHEehJYwCGDr1KX4KN8mFR" class="lab"><!--pnid:OJN4E0jkkoqZKIsXAlfrDx-->一句话简评（选填）</label>
         <input data-page-node-id="MB5qhRCYc5UitFQsKqN1cl" class="input text-sm" placeholder="如：这一场，值了" v-model.trim="form.brief">
       </div>
       <div data-page-node-id="BvGD4nZdG7qv1bMnO2fwWz" class="sm:col-span-2">
@@ -3168,7 +3184,7 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
         <textarea data-page-node-id="Qx26gG2tbrsPZZM2yrbw8p" class="input text-sm" placeholder="观演感受、座位、卡司阵容……" rows="3" v-model="form.note"></textarea>
       </div>
       <div data-page-node-id="WiCF5YdiKZJ03ogxOJlsSA" class="sm:col-span-2">
-        <label data-page-node-id="2XwNwwevTHkEFM2TX1yv0y" class="lab"><!--pnid:S0Z8uywVNC62lHnyrlwvql-->海报 / 票根 / 剧照（第一张为海报，显示在卡片与日历中；支持拖拽上传、选择文件夹，可拖动排序）</label>
+        <label data-page-node-id="2XwNwwevTHkEFM2TX1yv0y" class="lab"><!--pnid:S0Z8uywVNC62lHnyrlwvql-->海报 / 票根 / 剧照（第一张为海报）</label>
         <p class="text-xs muted mb-1.5" v-if="uploadHint">{{ uploadHint }}</p>
         <div data-page-node-id="ikh1kQB2BhrwwUzpX4npQ2" :class="{over:imgDragOver}" @dragenter="onFormImagesDragOver($event)" @dragleave="onFormImagesDragLeave($event)" @dragover="onFormImagesDragOver($event)" @drop="onFormImagesDrop($event)" class="img-drop">
           <div data-page-node-id="qQw8gqRljIp3wOXSg7zKbX" class="flex flex-wrap gap-2">
@@ -3191,7 +3207,6 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
             </label>
           </div>
           <input data-page-node-id="RAUKAOoWHUojc7Upv8TCoo" class="input text-sm mt-2" placeholder="也可粘贴海报图片 URL" v-model.trim="form.image">
-          <p data-page-node-id="7w5pOlbIwaBgzYND6GX6j1" class="text-[.64rem] muted mt-1"><!--pnid:HXHcBxqHXlJ6s9o3qWxaiU-->可将图片或整个文件夹直接拖入虚线框上传 · 拖动缩略图排序 · 第一张为海报</p>
         </div>
       </div>
     </div>
@@ -4414,6 +4429,9 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
       <div data-page-node-id="NsgXPvG8QrPndXILBiMAiV" class="amgr-side">
         <template data-page-node-id="kKuPeXg1VMbjqn6Tvii7KY" v-if="!amgrSel">
           <div data-page-node-id="CvkChQcYOeE8HLR90PfuOR" class="amgr-side-hd"><!--pnid:bbaG74d7K8SamR0KdvhuVb-->演出团体</div>
+          <div class="amgr-tsort" title="再次点击同一项切换正序 / 倒序">
+            <button :class="{on:amgrTroupeSort.field===o.k}" :key="o.k" @click="setAmgrTroupeSort(o.k)" class="chip" v-for="o in amgrTroupeSortOpts">{{ o.t }}<span class="text-[.7rem]" v-if="amgrTroupeSort.field===o.k">{{ amgrTroupeSort.dir==='asc'?'↑':'↓' }}</span></button>
+          </div>
           <input data-page-node-id="3RTqclol8ksbjwG1k8mPoW" class="input mb-2" placeholder="搜索演员…" v-model.trim="amgrSearch">
           <button data-page-node-id="NjctXa1z4sVGApr1qVgqn4" :class="{on:(!amgrTroupe||amgrTroupe==='__all__')}" @click="amgrTroupe='__all__'" class="amgr-troupe-item">
             <span data-page-node-id="YKGTzbpAJ8Ct7e2S3A1jr3" class="truncate"><!--pnid:VK0nsK4waUFpFClOHSUijR-->全部</span><span data-page-node-id="4LHhSsBndU6jTwp07SWtIS" class="cnt"><!--pnid:EXhGTyimnAs3jnhpTLqAHz-->{{ amgrActorTotal }} 人</span>
@@ -4518,7 +4536,6 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
       </div>
       <!--pnid:0cw5wp95nFDiTYtihgb8F5--><!-- 上栏：选中演员时的档案信息（头像 / 姓名 / 绰号 / 院团 / 师承 / 简介） -->
       <div data-page-node-id="MLqKxWR1OD7V0GWADaAvbf" class="amgr-top" v-if="amgrSel">
-        <button data-page-node-id="i2Tt9y4iq2ZayzFsyX3v8I" @click="openActorEdit" class="amgr-edit-btn" title="编辑姓名 / 别名 / 演出团体"><svg data-page-node-id="CIWNl3n9bFLcDqf4LvlMMQ" class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path data-page-node-id="MudtjCLc597rzkQFghseMO" d="M16.86 4.49a1.75 1.75 0 012.65 2.28l-9.02 10.9-3.9 1.13 1.12-3.9 9.15-10.41zM12 9l3 3" stroke-linecap="round" stroke-linejoin="round"/></svg><!--pnid:0ELiIjLPXxQLqOFXEIIcPX-->编辑资料</button>
         <div data-page-node-id="MXL78j0coBIpIY4pl7CLFq" class="flex items-start gap-3">
           <label data-page-node-id="AK6Bi98FUVq2Ar3ZNSmkUt" class="relative cursor-pointer shrink-0" title="点击头像即可更换（自动裁切圆角）">
             <img data-page-node-id="hWSE07NLbc7Fgidzos6zNL" :src="actorAvatars[amgrSel]" class="avatar w-20 h-20 !rounded-2xl" v-if="actorAvatars[amgrSel]">
@@ -4529,7 +4546,8 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
             <div data-page-node-id="pLHdUBVWmZQVPWxQrw3Bzu" class="flex items-center gap-2 flex-wrap">
               <h2 data-page-node-id="mASTtt6jWrZXYpfw6RmyzG" class="serif text-xl font-bold m-0"><!--pnid:LvAXKSPsF2AeLh6LKnLXxc-->{{ amgrSel }}</h2>
               <span data-page-node-id="AWe9zruIxymw4RaljjVdIB" class="text-xs muted"><!--pnid:PSzePwzts7CHngNbL93bDs-->参演 {{ amgrRecords.length }} 场 · 平均指数 {{ actorAvgOf(amgrSel) }}</span>
-              <div data-page-node-id="9AxjZ67rukVuCmFfC9Vl3j" class="amgr-overall ml-auto flex items-start gap-1">
+              <button data-page-node-id="i2Tt9y4iq2ZayzFsyX3v8I" @click="openActorEdit" class="amgr-edit-btn" title="编辑姓名 / 别名 / 演出团体"><svg class="w-3 h-3" fill="none" stroke="currentColor" stroke-width="1.8" viewBox="0 0 24 24"><path d="M16.86 4.49a1.75 1.75 0 012.65 2.28l-9.02 10.9-3.9 1.13 1.12-3.9 9.15-10.41zM12 9l3 3" stroke-linecap="round" stroke-linejoin="round"/></svg><!--pnid:0ELiIjLPXxQLqOFXEIIcPX-->编辑资料</button>
+              <div data-page-node-id="9AxjZ67rukVuCmFfC9Vl3j" class="amgr-overall flex items-start gap-1">
                 <span data-page-node-id="9Ao8ywvhEQzGBA6Jp03Lgv" :class="{bad:amgrOverallTier()==='屎'}" class="amgr-overall-tier"><!--pnid:FkXJ09px02O2u8p7gBJ2Vx-->{{ amgrOverallTier() }}</span>
                 <button data-page-node-id="GCVRLiK56IISN7l2sXsQOF" @mouseenter="amgrFormulaPlace($event);amgrFormulaOpen=true" @mouseleave="amgrFormulaOpen=false" class="amgr-overall-q" title="鼠标悬浮查看综合分算法"><!--pnid:UOporyRKg2B36BwcA40yxs-->?</button>
               </div>
@@ -4568,15 +4586,52 @@ body.card-mode .show-card.watched .p-2\.5,body.card-mode .show-card.canceled .p-
       <h2 data-page-node-id="TnBvUiihY4FsxQEshJhwKb" class="serif text-xl font-bold"><!--pnid:G3x0Wp5BZv4wZe4hsl2TfO-->编辑演员资料</h2>
       <button data-page-node-id="Xhvxmm09sQrDfmAqIPHJZp" @click="closeActorEdit" aria-label="关闭" class="p-1.5 btn-ghost rounded-lg"><svg data-page-node-id="W3HxEVOZNz4mubs1wtJwGm" class="w-5 h-5" fill="none" stroke="currentColor" stroke-width="1.5" viewBox="0 0 24 24"><path data-page-node-id="1wkcy7dcJ7S8XmyZ2Wsjxd" d="M6 18L18 6M6 6l12 12" stroke-linecap="round" stroke-linejoin="round"/></svg></button>
     </div>
-    <div data-page-node-id="ravw4W1hBG0lTYLdby6eyl" class="form-scroll px-5 py-4 space-y-3">
+    <div data-page-node-id="ravw4W1hBG0lTYLdby6eyl" class="form-scroll px-5 py-4 space-y-4">
       <div data-page-node-id="58UaDqvY1k7aFPTA0s6CnG"><label data-page-node-id="jUHpAri2VjoX8ihHqtkSKf" class="lab"><!--pnid:jHYHMS6WXqLu87UfgtdFty-->演员姓名（标准名）</label><input data-page-node-id="ZLuFquEztIvkUsbH3MPj3k" class="input text-sm" placeholder="输入姓名" v-model.trim="actorEditForm.name"></div>
-      <div data-page-node-id="UdueYtEkpHx21KXhLyvlx5"><label data-page-node-id="GpDRROzfgyZefBWKgtIFaL" class="lab"><!--pnid:JQ3bLrDQLKcxO0rjQEihcS-->别名（多个用顿号 / 逗号分隔）</label><input data-page-node-id="cFVotMqp9CWGWE4E5I029f" class="input text-sm" placeholder="如：甲老板、老甲" v-model.trim="actorEditForm.aliasText"></div>
+      <div data-page-node-id="UdueYtEkpHx21KXhLyvlx5">
+        <label data-page-node-id="GpDRROzfgyZefBWKgtIFaL" class="lab"><!--pnid:JQ3bLrDQLKcxO0rjQEihcS-->别名</label>
+        <div class="ae-chips">
+          <span :key="a" class="amgr-chip" v-for="a in actorEditForm.aliases">{{ a }}<button @click="actorEditRemoveAlias(a)" class="amgr-chip-x" title="删除别名">×</button></span>
+          <span class="text-xs muted" v-if="!actorEditForm.aliases.length && !actorEditForm.aliasText">暂无别名</span>
+        </div>
+        <div class="flex gap-2 mt-1">
+          <input data-page-node-id="cFVotMqp9CWGWE4E5I029f" @keyup.enter="actorEditAddAlias" class="input text-sm" placeholder="输入别名后回车添加" v-model.trim="actorEditForm.aliasText">
+          <button @click="actorEditAddAlias" class="btn-ghost rounded-lg px-3 text-sm flex-none" type="button">添加</button>
+        </div>
+      </div>
       <div data-page-node-id="1sCmdyznElMQYwIVokXwhc">
-        <label data-page-node-id="rZ1i9DGuEJq6txvE5B3qnB" class="lab"><!--pnid:eMf8BBMF0Eg3LlBoNnkyaI-->演出团体（输入后回车添加）</label>
-        <input data-page-node-id="Qw7PR1axHZtdrOoT89AX2r" @keyup.enter="actorEditAddTroupe" class="input text-sm" placeholder="输入院团名称" v-model.trim="actorEditForm.troupeText">
-        <div data-page-node-id="aiTcyBvNzyW416lb3JHqiv" class="flex flex-wrap gap-1 mt-2">
-          <span data-page-node-id="6Vp1foVK3GsTKxQJAqi3vo" :key="t" class="amgr-chip" v-for="t in actorEditForm.troupes"><!--pnid:eVR6t8iZoaPA4WAgx267uY-->{{ t }}<button data-page-node-id="w6OqJh82vVJM5a8RFKDmwc" @click="actorEditRemoveTroupe(t)" class="amgr-chip-x" title="移除"><!--pnid:FTx4T8dX53hK32Dzm8UEih-->×</button></span>
-          <span data-page-node-id="vMi2pSp0nquPDYK5kt11Vg" class="text-xs muted" v-if="!actorEditForm.troupes.length"><!--pnid:rCcUUtkW5sOQZS9BR8QXbm-->未手动设置归属院团（按观演记录自动归类）</span>
+        <div class="flex items-center justify-between gap-2">
+          <label data-page-node-id="rZ1i9DGuEJq6txvE5B3qnB" class="lab"><!--pnid:eMf8BBMF0Eg3LlBoNnkyaI-->演出团体</label>
+          <button @click="actorEditSyncAutoTroupes" class="ae-link" type="button">按观演记录归类</button>
+        </div>
+        <div data-page-node-id="aiTcyBvNzyW416lb3JHqiv" class="ae-chips">
+          <span :key="t" class="amgr-chip" v-for="t in actorEditForm.troupes"><span @click="actorEditRenameTroupe(t)" class="ae-rename" title="点击改名（同步全部数据）">{{ t }}</span><button @click="actorEditRemoveTroupe(t)" class="amgr-chip-x" title="从档案移除">×</button></span>
+          <span class="text-xs muted" v-if="!actorEditForm.troupes.length">未设置归属院团（按观演记录自动归类）</span>
+        </div>
+        <input data-page-node-id="Qw7PR1axHZtdrOoT89AX2r" @keyup.enter="actorEditAddTroupe" :list="'amgrTroupeDatalist'" class="input text-sm" placeholder="输入院团名称后回车添加" v-model.trim="actorEditForm.troupeText">
+        <datalist id="amgrTroupeDatalist"><option :value="t" v-for="t in allTroupeNames"></option></datalist>
+        <p class="ae-note" v-if="actorEditForm.troupeRename">正在改名「{{ actorEditForm.troupeRename }}」，修改后回车保存并同步全部数据</p>
+      </div>
+      <div class="ae-section">
+        <div class="flex items-center justify-between gap-2">
+          <label class="lab">院团履历</label>
+          <button @click="actorEditForm.history.push({from:'',to:'',troupe:''})" class="ae-link" type="button">+ 添加</button>
+        </div>
+        <div class="ae-hist" v-if="actorEditForm.history.length">
+          <div class="flex items-center gap-1.5" :key="i" v-for="(h,i) in actorEditForm.history">
+            <input class="input text-sm" placeholder="起始年月" v-model.trim="h.from">
+            <input class="input text-sm" placeholder="结束年月" v-model.trim="h.to">
+            <input class="input text-sm" :list="'amgrTroupeDatalist'" placeholder="院团" v-model.trim="h.troupe">
+            <button @click="actorEditForm.history.splice(i,1)" class="btn-ghost rounded-lg px-2 flex-none" type="button" title="删除">×</button>
+          </div>
+        </div>
+        <p class="ae-note" v-else>填写跳槽履历后按最新院团归类，历史演出记录不动</p>
+      </div>
+      <div class="ae-section">
+        <label class="lab">同名区分</label>
+        <div class="flex items-center gap-2 flex-wrap">
+          <button @click="actorEditDistinctName" class="btn-ghost rounded-lg px-3 text-sm" type="button">按院团 / 别名生成区分名</button>
+          <span class="ae-note" v-if="amgrSameNameCount>1">当前有 {{ amgrSameNameCount }} 个同名分身</span>
         </div>
       </div>
     </div>
@@ -5520,6 +5575,8 @@ const REMIND_QUEUE_KEY = 'opera-tracker-remind-queue';    // 待同步队列（�
 const REMIND_MAX_SHOWS = 5000;                           // 与 Worker 一致的资源保护上限
 const REMIND_MAX_BODY_BYTES = 512 * 1024;                 // 与 Worker 一致的请求体积上限（UTF-8 字节）
 const CSV_ONBOARD_KEY = 'opera-tracker-csv-onboard';   // 首次打开本地 CSV 绑定引导（bound / skipped）
+/* 演员档案：演出团体排序偏好 */
+const AMGR_TROUPE_SORT_KEY='opera-tracker-amgr-troupe-sort';
 /* 演员档案六维（雷达图维度与顺序） */
 const ACTOR_DIMS=[{k:'sing',t:'唱念'},{k:'act',t:'做打'},{k:'shape',t:'塑造'},{k:'stage',t:'控场'},{k:'look',t:'扮相'},{k:'manner',t:'态度'}];
 /* 演员六维打分参考标准（1.0～5.0，每 0.5 一档），编辑分数时展示对应档位提示 */
@@ -5666,8 +5723,18 @@ achA('eggBias','egg','偏向史山行','两次及以上给一位演员的演出�
 achA('eggRich','egg','一掷千金','单场花费超过 ¥1000',1,'<path d="M4.5 15.5h15c0 2.5-2.5 4-7.5 4s-7.5-1.5-7.5-4z"/><path d="M7 15.5c0-4 2-6.5 5-6.5s5 2.5 5 6.5"/><path d="M18.5 4.5l.9 1.8M20.3 6.3l-1.8.9"/>',c=>{ const r=c.w.find(x=>c.cost(x)>1000); return r?{cur:1,date:c.d(r)}:{cur:0,date:null}; },true),
 ];
 
-const CHANGELOG_VERSION = 'v26.12.28';
+const CHANGELOG_VERSION = 'v26.12.29';
 const CHANGELOG = [
+  { ver:'v26.12.29', date:'2026-12-30 11:40', title:'演员档案与表单精简', groups:[
+    { name:'界面', lines:[
+      {k:'优化', t:'精简演出表单中的冗余小字注释；重做演员档案信息栏与关闭按钮布局，右上角关闭按钮独立置顶不被遮挡。'},
+      {k:'重做', t:'演员资料编辑弹窗直接展示已有别名与演出团体，支持别名增删、院团改名与按观演记录归类；删除或修改院团即时同步到演员档案分组，不改写历史演出记录。'}
+    ]},
+    { name:'演员档案', lines:[
+      {k:'新增', t:'演出团体支持按名称、人数、演出平均分、演员六维均分（未评六维不计入）、综合分与花费排序，点击同项切换正倒序并记忆上次关闭时的排序方式。'},
+      {k:'新增', t:'演员档案分配唯一 ID，支持填写院团履历与「按院团 / 别名生成区分名」，为同名演员与跳槽提供区分方案，历史演出团体保持不变。'}
+    ]}
+  ]},
   { ver:'v26.12.28', date:'2026-12-27 08:20', title:'网页端十项效率与安全优化', groups:[
     { name:'效率', lines:[
       {k:'新增', t:'搜索支持空格「且」、-排除、字段限定（city:、theater:、actor:、rating:<=3 等）与引号词组；筛选结果可单独导出 CSV / JSON 或打印清单。'},
@@ -6884,10 +6951,12 @@ const app = createApp({
       /* 演员档案管理界面状态 */
       amgrSel:'', amgrTroupe:'__all__', amgrSearch:'',
       amgrSort:{field:'date',dir:'desc'},
+      amgrTroupeSort:{field:'count',dir:'desc'},
+      amgrTroupeSortOpts:[{k:'name',t:'名称'},{k:'count',t:'人数'},{k:'perf',t:'演出分'},{k:'dim',t:'六维分'},{k:'overall',t:'综合分'},{k:'cost',t:'花费'}],
       amgrTroupeInput:'',
       amgrBioEdit:false, amgrBioDraft:'',
       amgrStacked:false, amgrReturn:null, amgrFormulaOpen:false, amgrFormulaPos:{left:'0px',top:'0px'},
-      actorEditForm:{name:'',aliasText:'',troupeText:'',troupes:[]},
+      actorEditForm:{name:'',aliases:[],aliasText:'',troupeText:'',troupeRename:'',troupes:[],history:[]},
       amgrDimEdit:'', amgrDims:ACTOR_DIMS,
       actorAvatars: {},     // 演员头像：{ 标准名: base64 }
       lyrics: [...DEFAULT_LYRICS], // 戏词签名列表
@@ -7505,6 +7574,12 @@ const app = createApp({
       Object.entries(this.aliases||{}).forEach(([al,can])=>{ if(can===this.amgrSel && al!==this.amgrProfileData.nick) out.push(al); });
       return out;
     },
+    /** 与本名相同的分身数量（用于提示同名演员区分） */
+    amgrSameNameCount(){
+      if(!this.amgrSel) return 0;
+      const c=this.actorCanonicalOf(this.amgrSel);
+      return this.allActors.filter(n=>this.actorCanonicalOf(n)===c).length;
+    },
     /** 当前演员档案（未创建时返回空结构，不写入数据） */
     amgrProfileData(){
       const p=this.actorProfiles[this.amgrSel];
@@ -7520,32 +7595,68 @@ const app = createApp({
       });
       return pts.every(p=>p.startsWith('160.0,132.0')) ? '' : pts.join(' ');
     },
-    /** 左栏团体列表：手动归属优先，其次按观演记录自动归类；末尾追加「未分类」 */
+    /** 团体维度指标：演出平均分（来凿了指数）、累计花费 */
+    amgrTroupeMetrics(){
+      const perf={}, cost={};
+      this.records.forEach(r=>{
+        const c=this.costOf(r), sc=this.num(r.rating);
+        this.tagsOf(r,'troupes').forEach(t=>{
+          if(!t) return;
+          if(!perf[t]) perf[t]={sum:0,cnt:0};
+          if(sc!==0){ perf[t].sum+=sc; perf[t].cnt++; }
+          cost[t]=(cost[t]||0)+c;
+        });
+      });
+      return {perf,cost};
+    },
+    /** 左栏团体列表：手动归属优先，其次按观演记录自动归类；按所选排序方式排列，末尾追加「未分类」 */
     amgrTroupeRows(){
       const map={};
       this.allActors.forEach(n=>{ this.amgrBelongOf(n).forEach(k=>{ map[k]=(map[k]||0)+1; }); });
-      const rows=Object.keys(map).filter(k=>k!=='__none__')
-        .map(k=>({key:k,name:k,count:map[k]}))
-        .sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'zh-CN'));
+      const m=this.amgrTroupeMetrics, s=this.amgrTroupeSort, sign=s.dir==='asc'?1:-1;
+      const rows=Object.keys(map).filter(k=>k!=='__none__').map(k=>{
+        const actors=this.allActors.filter(n=>this.amgrBelongOf(n).includes(k));
+        const dims=actors.map(n=>this.actorDimTotalOf(n)).filter(v=>v>0);
+        const ovs=actors.map(n=>this.actorOverallOf(n)).filter(o=>o.dim>0).map(o=>o.score);
+        const p=m.perf[k];
+        return {key:k,name:k,count:map[k],
+          perf:p&&p.cnt?p.sum/p.cnt:null,
+          dim:dims.length?dims.reduce((a,b)=>a+b,0)/dims.length/6:null,
+          overall:ovs.length?ovs.reduce((a,b)=>a+b,0)/ovs.length:null,
+          cost:m.cost[k]||0};
+      });
+      rows.sort((a,b)=>{
+        if(s.field==='name') return a.name.localeCompare(b.name,'zh-CN')*sign;
+        const av=a[s.field], bv=b[s.field], an=av===null, bn=bv===null;
+        if(an||bn) return an&&bn?0:(an?1:-1); // 无评分的团体始终排末尾
+        return (av-bv)*sign || a.name.localeCompare(b.name,'zh-CN');
+      });
       if(map['__none__']) rows.push({key:'__none__',name:'未分类',count:map['__none__']});
       return rows;
     },
-    /** 右栏演员分组（按左栏选中团体过滤 + 搜索过滤） */
+    /** 右栏演员分组（按左栏选中团体过滤 + 搜索过滤；组内排序跟随团体排序指标） */
     amgrActorGroups(){
       const q=(this.amgrSearch||'').toLowerCase();
       const stats=this.allActors.map(n=>{
-        let cnt=0,sum=0,sc=0;
-        this.records.forEach(r=>{ if((r.actors||[]).includes(n)){ cnt++; const v=this.num((r.actorScores||{})[n]); if(v!==0){ sum+=v; sc++; } } });
-        return {name:n,count:cnt,avg:sc?(sum/sc).toFixed(1):'—'};
+        let cnt=0,sum=0,sc=0,cost=0;
+        this.records.forEach(r=>{ if((r.actors||[]).includes(n)){ cnt++; cost+=this.costOf(r); const v=this.num((r.actorScores||{})[n]); if(v!==0){ sum+=v; sc++; } } });
+        return {name:n,count:cnt,avg:sc?(sum/sc).toFixed(1):'—',scoreAvg:sc?sum/sc:null,
+          dim:this.actorDimTotalOf(n)/6||null, overall:this.actorOverallOf(n).dim>0?this.actorOverallOf(n).score:null, cost};
       }).filter(s=>!q||s.name.toLowerCase().includes(q));
       const sel=this.amgrTroupe||'__all__';
-      const rows=this.amgrTroupeRows;
+      const rows=this.amgrTroupeRows, f=this.amgrTroupeSort.field, sign=this.amgrTroupeSort.dir==='asc'?1:-1;
       const keys=sel==='__all__'?rows.map(r=>r.key):[sel];
       return keys.map(k=>{
         const row=rows.find(r=>r.key===k);
-        return {key:k,name:row?row.name:'未分类',
-          actors:stats.filter(s=>this.amgrBelongOf(s.name).includes(k))
-            .sort((a,b)=>b.count-a.count||a.name.localeCompare(b.name,'zh-CN'))};
+        const actors=stats.filter(s=>this.amgrBelongOf(s.name).includes(k));
+        actors.sort((a,b)=>{
+          if(f==='name') return a.name.localeCompare(b.name,'zh-CN')*sign;
+          const av=a[f==='perf'?'scoreAvg':f], bv=b[f==='perf'?'scoreAvg':f];
+          const an=av===null||av===undefined, bn=bv===null||bv===undefined;
+          if(an||bn) return an&&bn?0:(an?1:-1);
+          return (av-bv)*sign || a.name.localeCompare(b.name,'zh-CN');
+        });
+        return {key:k,name:row?row.name:'未分类',actors};
       });
     },
     /** 当前演员参演记录（支持时间 / 个人评分排序与正倒序） */
@@ -8455,20 +8566,30 @@ const app = createApp({
     },
     /** 窗口右上角关闭：从外部页面跳入时同样回原页面，不落到团体列表 */
     amgrClose(){
+      this.saveAmgrTroupeSort();
       if(this.amgrStacked){ this.amgrReturnTo(); return; }
       this.closeModal();
     },
-    /** 确保档案存在：新建时 troupes 默认按观演记录自动归类 */
+    /** 确保档案存在：分配唯一 ID；新建时 troupes 默认按观演记录自动归类 */
     ensureProfile(name){
       if(!this.actorProfiles[name]){
-        this.actorProfiles[name]={ nick:'', troupes:this.amgrAutoTroupes(name), bio:'',
+        this.actorProfiles[name]={ id:'act_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7),
+          canonicalName:name, nick:'', troupes:this.amgrAutoTroupes(name), troupeHistory:[], bio:'',
           dims:{sing:0,act:0,shape:0,stage:0,look:0,manner:0} };
       }
       const p=this.actorProfiles[name];
+      if(!p.id) p.id='act_'+Date.now().toString(36)+'_'+Math.random().toString(36).slice(2,7);
+      if(!p.canonicalName) p.canonicalName=this.actorCanonicalOf(name);
       if(!p.dims||typeof p.dims!=='object') p.dims={sing:0,act:0,shape:0,stage:0,look:0,manner:0};
       ACTOR_DIMS.forEach(d=>{ if(!this.num(p.dims[d.k])) p.dims[d.k]=0; });
       if(!Array.isArray(p.troupes)) p.troupes=[];
+      if(!Array.isArray(p.troupeHistory)) p.troupeHistory=[];
       return p;
+    },
+    /** 演员本名（用于同名分身归并识别：去掉「（院团/别名）」后缀） */
+    actorCanonicalOf(name){
+      const p=this.actorProfiles[name];
+      return (p&&p.canonicalName) || String(name||'').replace(/（[^）]*）$/,'');
     },
     /** 从观演记录推导该演员出现过的演出团体（合演 / 跳槽会得到多个团体） */
     amgrAutoTroupes(name){
@@ -8476,10 +8597,15 @@ const app = createApp({
       this.records.forEach(r=>{ if((r.actors||[]).includes(name)) this.tagsOf(r,'troupes').forEach(t=>set.add(t)); });
       return [...set].sort((a,b)=>a.localeCompare(b,'zh-CN'));
     },
-    /** 演员归属团体：手动设置优先；未手动设置时按观演记录自动归类（无记录归「未分类」） */
+    /** 演员归属团体：手动设置优先 → 院团履历最新一条 → 未设置按观演记录自动归类；手动清空不回灌 */
     amgrBelongOf(name){
       const p=this.actorProfiles[name];
       if(p && Array.isArray(p.troupes) && p.troupes.length) return p.troupes.slice();
+      if(p && Array.isArray(p.troupeHistory) && p.troupeHistory.length){
+        const h=p.troupeHistory.filter(x=>x&&x.troupe).sort((a,b)=>String(a.from||'').localeCompare(String(b.from||'')));
+        if(h.length) return [h[h.length-1].troupe];
+      }
+      if(p && p.noAutoTroupes) return ['__none__'];
       const auto=this.amgrAutoTroupes(name);
       return auto.length?auto:['__none__'];
     },
@@ -8625,6 +8751,7 @@ const app = createApp({
     amgrRemoveTroupe(t){
       const p=this.ensureProfile(this.amgrSel);
       p.troupes=p.troupes.filter(x=>x!==t);
+      p.noAutoTroupes=!p.troupes.length;
       this.saveData();
     },
     amgrAutoTroupeBtn(){
@@ -8635,23 +8762,62 @@ const app = createApp({
       this.saveData();
       this.toast('已按观演记录自动归类 '+auto.length+' 个院团');
     },
-    /** 编辑演员资料：姓名 / 别名 / 演出团体（入口隐藏在上栏右下角） */
+    /** 编辑演员资料：姓名 / 别名 / 演出团体（已有别名与团体均直接展示与编辑） */
     openActorEdit(){
       if(!this.amgrSel) return;
       const name=this.amgrSel, p=this.ensureProfile(name);
       this.actorEditForm={ original:name, name,
-        aliasText:Object.entries(this.aliases||{}).filter(([,c])=>c===name).map(([a])=>a).join('、'),
-        troupeText:'', troupes:(p.troupes||[]).slice() };
+        aliases:Object.entries(this.aliases||{}).filter(([,c])=>c===name).map(([a])=>a),
+        aliasText:'', troupeText:'', troupeRename:'',
+        troupes:(p.troupes||[]).slice(), history:(p.troupeHistory||[]).map(h=>({...h})) };
       this.modal='actorEdit';
     },
-    closeActorEdit(){ this.modal='actorMgr'; this.actorEditForm.troupes=[]; },
+    closeActorEdit(){ this.modal='actorMgr'; this.actorEditForm.troupes=[]; this.actorEditForm.history=[]; this.actorEditForm.troupeRename=''; },
+    actorEditAddAlias(){
+      const f=this.actorEditForm;
+      String(f.aliasText||'').split(/[、,，;；\s]+/).map(s=>s.trim()).filter(Boolean).forEach(a=>{
+        if(a===f.name) return;
+        if(!f.aliases.includes(a)) f.aliases.push(a);
+      });
+      f.aliasText='';
+    },
+    actorEditRemoveAlias(a){ this.actorEditForm.aliases=this.actorEditForm.aliases.filter(x=>x!==a); },
+    actorEditRenameTroupe(t){
+      this.actorEditForm.troupeRename=t;
+      this.actorEditForm.troupeText=t;
+    },
+    actorEditSyncAutoTroupes(){
+      const auto=this.amgrAutoTroupes(this.amgrSel);
+      this.actorEditForm.troupes=[...new Set([...(this.actorEditForm.troupes||[]),...auto])];
+      this.actorEditForm.troupeRename='';
+      this.toast('已合并观演记录中的 '+auto.length+' 个院团');
+    },
     actorEditAddTroupe(){
-      const t=(this.actorEditForm.troupeText||'').trim();
+      const f=this.actorEditForm, t=(f.troupeText||'').trim();
       if(!t) return;
-      if(this.actorEditForm.troupes.includes(t)){ this.toast('已在演出团体中'); return; }
-      this.actorEditForm.troupes.push(t); this.actorEditForm.troupeText='';
+      if(f.troupeRename){
+        const old=f.troupeRename;
+        f.troupeRename=''; f.troupeText='';
+        if(t===old) return;
+        if(this.tagNames('troupes').includes(t)){ this.toast('「'+t+'」已是已有院团'); return; }
+        this.renameTag('troupes',old,{target:{value:t}});
+        f.troupes=f.troupes.map(x=>x===old?t:x);
+        this.toast('院团已改名为「'+t+'」，并同步全部数据');
+        return;
+      }
+      if(f.troupes.includes(t)){ this.toast('已在演出团体中'); return; }
+      f.troupes.push(t); f.troupeText='';
     },
     actorEditRemoveTroupe(t){ this.actorEditForm.troupes=this.actorEditForm.troupes.filter(x=>x!==t); },
+    /** 同名区分：用院团或别名生成限定名，保存后同步该演员全部演出记录 */
+    actorEditDistinctName(){
+      const f=this.actorEditForm;
+      const s=(f.troupes[0]||f.aliases[0]||'分身').slice(0,10);
+      const candidate=this.actorCanonicalOf(f.name)+'（'+s+'）';
+      if(candidate!==f.name && this.tagNames('actors').includes(candidate)){ this.toast('「'+candidate+'」已存在，请手动修改姓名'); return; }
+      f.name=candidate;
+      this.toast('已生成区分名「'+candidate+'」，保存后同步全部演出记录');
+    },
     saveActorEdit(){
       const f=this.actorEditForm, old=this.amgrSel;
       const nn=(f.name||'').trim();
@@ -8662,10 +8828,18 @@ const app = createApp({
         this.renameTag('actors',old,{target:{value:nn}});
         name=nn; this.amgrSel=nn;
       }
-      const p=this.ensureProfile(name);
+      const p=this.ensureProfile(name), prev=p.troupes||[];
       p.troupes=(f.troupes||[]).slice();
+      p.troupeHistory=(f.history||[]).filter(h=>h&&h.troupe).map(h=>({troupe:String(h.troupe).trim(),from:String(h.from||'').trim(),to:String(h.to||'').trim()}));
+      p.noAutoTroupes=!p.troupes.length; // 手动清空归属时不再按观演记录自动回灌
       p.troupes.forEach(t=>{ if(!this.tagLib.troupes) this.tagLib.troupes={}; if(!this.tagLib.troupes[t]) this.tagLib.troupes[t]={color:''}; });
-      const aliasList=String(f.aliasText||'').split(/[、,，;；\s]+/).map(s=>s.trim()).filter(s=>s&&s!==name);
+      prev.filter(t=>!p.troupes.includes(t)).forEach(t=>{
+        const used=this.records.some(r=>this.tagsOf(r,'troupes').includes(t))
+          || Object.values(this.actorProfiles).some(q=>(q.troupes||[]).includes(t));
+        if(!used && this.tagLib.troupes && this.tagLib.troupes[t] && !this.tagLib.troupes[t].color) delete this.tagLib.troupes[t];
+      });
+      this.actorEditAddAlias();
+      const aliasList=[...new Set((f.aliases||[]).filter(a=>a&&a!==name))];
       for(const a of Object.keys(this.aliases||{})) if(this.aliases[a]===name && !aliasList.includes(a)) delete this.aliases[a];
       aliasList.forEach(a=>{
         if(this.aliases[a] && this.aliases[a]!==name) this.toast('「'+a+'」已是其他演员的别名');
@@ -8673,7 +8847,7 @@ const app = createApp({
       });
       if(this.actorProfiles[name]) this.actorProfiles[name].nick=aliasList[0]||'';
       this.saveData();
-      this.modal='actorMgr'; this.actorEditForm.troupes=[];
+      this.modal='actorMgr'; this.actorEditForm.troupes=[]; this.actorEditForm.troupeRename='';
       this.toast('已保存「'+name+'」的资料');
     },
     amgrStartBio(){ this.amgrBioDraft=this.amgrProfileData.bio||''; this.amgrBioEdit=true; },
@@ -8686,6 +8860,19 @@ const app = createApp({
     amgrSetSort(f){
       if(this.amgrSort.field===f) this.amgrSort.dir=this.amgrSort.dir==='asc'?'desc':'asc';
       else this.amgrSort={field:f,dir:'desc'};
+    },
+    /** 演出团体排序：名称 / 人数 / 演出平均分 / 演员六维均分 / 综合分 / 花费，同项再点切换正倒序并记忆 */
+    loadAmgrTroupeSort(){
+      try{
+        const v=JSON.parse(localStorage.getItem(AMGR_TROUPE_SORT_KEY)||'null');
+        if(v && this.amgrTroupeSortOpts.some(o=>o.k===v.field) && (v.dir==='asc'||v.dir==='desc')) this.amgrTroupeSort={field:v.field,dir:v.dir};
+      }catch(e){}
+    },
+    saveAmgrTroupeSort(){ try{ localStorage.setItem(AMGR_TROUPE_SORT_KEY,JSON.stringify(this.amgrTroupeSort)); }catch(e){} },
+    setAmgrTroupeSort(f){
+      if(this.amgrTroupeSort.field===f) this.amgrTroupeSort.dir=this.amgrTroupeSort.dir==='asc'?'desc':'asc';
+      else this.amgrTroupeSort={field:f,dir:f==='name'?'asc':'desc'};
+      this.saveAmgrTroupeSort();
     },
     /** 档案内打开观演详情：压栈后返回可回到档案页（保留当前选中演员） */
     amgrOpenRecord(id){
@@ -9328,7 +9515,7 @@ const app = createApp({
           const c=document.createElement('canvas'); c.width=w; c.height=h;
           const ctx=c.getContext('2d'); ctx.fillStyle='#fff'; ctx.fillRect(0,0,w,h); ctx.drawImage(img,0,0,w,h);
           const out=this.bestDataUrl(c);
-          this.uploadHint='压缩后约 '+this.fmtBytes(this.imgBytes(out))+'（原图 '+this.fmtBytes(f.size)+' · '+(out.startsWith('data:image/webp')?'WebP':'JPEG')+'）';
+          this.uploadHint='约 '+this.fmtBytes(this.imgBytes(out));
           done(out);
         }catch(err){ this.toast('图片处理失败：'+err.message); }
         URL.revokeObjectURL(url);
@@ -13051,6 +13238,7 @@ const app = createApp({
     this.loadWallpaper();
     this.loadData();
     this.restoreViewState(); // v26.12.28：恢复上次的列表视图 / 排序 / 时间筛选 / 滚动位置
+    this.loadAmgrTroupeSort();
     this.loadCsvPrefs(); // 同步开关必须在 IDB 句柄回调之前恢复，避免竞态导致状态卡在「未开启」
     this.initThemeMode();
     this.initHistory();
